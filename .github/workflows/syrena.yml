@@ -2,15 +2,39 @@ name: Poranna Syrena PRL
 
 on:
   schedule:
-    # 6:50 UTC to dokładnie 8:50 czasu letniego w Polsce (CEST).
-    - cron: '50 6 * * *'
-  workflow_dispatch: 
+    # GitHub uruchamia harmonogramy w czasie UTC i często z opóźnieniem (nawet 30-60 min),
+    # dlatego robot startuje WCZEŚNIEJ, a potem sam czeka do równej 17:00 czasu polskiego
+    # (skrypt sam pilnuje czasu zimowego i letniego).
+    #  13:17 UTC = 14:17 zimą / 15:17 latem  (główny start)
+    #  14:47 UTC = 15:47 zimą / 16:47 latem  (zapasowy start, gdyby GitHub pominął pierwszy)
+    # Syrena wyjdzie tylko RAZ dziennie - drugi start sprawdza, czy już wysłano.
+    - cron: '17 13 * * *'
+    - cron: '47 14 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: syrena
+  cancel-in-progress: false
 
 jobs:
+  # GitHub wyłącza harmonogramy po 60 dniach bez zmian w repozytorium.
+  # Ten krok codziennie "odnawia przepustkę", żeby syrena nigdy sama się nie wyłączyła.
+  podtrzymanie:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Odnowienie przepustki harmonogramu
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/syrena.yml/enable"
+
   budzik:
     runs-on: ubuntu-latest
-    
-    # Ta linijka mówi GitHubowi: "Tak, wiem o reformie, używaj silnika 24!"
+    timeout-minutes: 300
+
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
@@ -21,12 +45,14 @@ jobs:
       - name: Uruchomienie maszyny losującej (Setup Node.js)
         uses: actions/setup-node@v4
         with:
-          node-version: '24' # Zmieniliśmy z 20 na 24!
+          node-version: '24'
 
       - name: Pobieranie biurokratycznych narzędzi (NPM)
         run: npm install firebase-admin
 
-      - name: Odpalenie Syreny!
+      - name: Odpalenie Syreny o 17:00!
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          # Ręczne uruchomienie (przycisk "Run workflow") wysyła od razu, bez czekania.
+          WYSLIJ_OD_RAZU: ${{ github.event_name == 'workflow_dispatch' }}
         run: node send_notifications.js
