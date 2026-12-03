@@ -1,4 +1,4 @@
-const SW_VERSION = 'v130'; // <--- Podbita wersja, wymuszamy aktualizację Magazynu!
+const SW_VERSION = 'v131'; // <--- Podbita wersja, wymuszamy aktualizację Magazynu!
 const CACHE_NAME = 'prl-magazyn-' + SW_VERSION;
 
 // Podstawowe akta, które muszą być na stałe w szufladzie
@@ -43,13 +43,13 @@ messaging.onBackgroundMessage(function(payload) {
 // --- 3. OBSŁUGA KLIKNIĘCIA W POWIADOMIENIE ---
 self.addEventListener('notificationclick', function(event) {
   event.notification.close();
-  const targetUrl = 'https://martkasobie.github.io/P.R.L-Planer-Robot-Lokalnych/';
+  const targetUrl = self.registration.scope; // adres aplikacji (np. .../P.R.L-Planer-Robot-Lokalnych/)
 
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then(windowClients => {
-      for (var i = 0; i < windowClients.length; i++) {
-        var client = windowClients[i];
-        if (client.url === targetUrl && 'focus' in client) {
+      // Jeśli aplikacja jest już otwarta (dowolna podstrona, z ?parametrami czy #kotwicą) - przełączamy do niej
+      for (const client of windowClients) {
+        if (client.url.startsWith(targetUrl) && 'focus' in client) {
           return client.focus();
         }
       }

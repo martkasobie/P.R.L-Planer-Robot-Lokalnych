@@ -59,13 +59,24 @@ async function poczekajDoSyreny() {
 }
 
 // Pilnuje, żeby syrena wyszła tylko raz dziennie (jest zapasowy start).
+// Dzień jest "zaliczony" dopiero PO udanej wysyłce. Jeśli poprzedni przebieg padł
+// w trakcie (stan 'w_toku' albo 'blad'), zapasowy przebieg spróbuje jeszcze raz.
+// Przebiegi z harmonogramu nigdy nie działają równocześnie (grupa concurrency w syrena.yml).
+const WPIS = 'syrena/ostatniaWysylka';
+
 async function zarezerwujDzisiejszaSyrene() {
   const dzis = czasPolski().data;
-  const wynik = await db.ref('syrena/ostatniaWysylka').transaction(obecna => {
-    if (obecna === dzis) return; // już wysłano - przerywamy
-    return dzis;
+  const wynik = await db.ref(WPIS).transaction(obecna => {
+    const juzWyslano = obecna === dzis || // stary format zapisu (sama data)
+      (obecna && typeof obecna === 'object' && obecna.data === dzis && obecna.stan === 'wyslano');
+    if (juzWyslano) return; // przerywamy transakcję
+    return { data: dzis, stan: 'w_toku', od: Date.now() };
   });
   return wynik.committed;
+}
+
+async function oznaczDzien(stan) {
+  await db.ref(WPIS).set({ data: czasPolski().data, stan, od: Date.now() });
 }
 
 async function sendNotifications() {
@@ -79,13 +90,31 @@ async function sendNotifications() {
     }
   }
 
+  let wynik;
+  try {
+    wynik = await wyslijSyrene();
+  } catch (error) {
+    // Nic nie wyszło - zapasowy przebieg ma spróbować jeszcze raz
+    if (!wyslijOdRazu) await oznaczDzien('blad').catch(() => {});
+    throw error;
+  }
+
+  if (!wyslijOdRazu) {
+    // Sukces = coś dotarło albo wszystkie błędy dotyczyły martwych adresów (ponawianie nic nie da)
+    const udane = wynik.ok > 0 || wynik.bledy === wynik.martwe;
+    await oznaczDzien(udane ? 'wyslano' : 'blad');
+    if (!udane) throw new Error('Żadna syrena nie dotarła - zapasowy przebieg spróbuje ponownie.');
+  }
+}
+
+async function wyslijSyrene() {
   // 3. Odczytujemy listę obecności (tokeny z bazy)
   const snapshot = await db.ref('tokens').once('value');
   const tokensData = snapshot.val();
 
   if (!tokensData) {
     console.log("Brak aktywnych tokenów w bazie. Robot wraca spać.");
-    return;
+    return { ok: 0, bledy: 0, martwe: 0 };
   }
 
   const wpisy = Object.entries(tokensData).filter(([, t]) => t && t.token);
@@ -134,10 +163,16 @@ async function sendNotifications() {
   }
   console.log(`Raport z frontu: Wysłano pomyślnie ${ok}, Błędów: ${bledy}`);
 
-  for (const klucz of doUsuniecia) {
-    await db.ref('tokens/' + klucz).remove();
+  // Sprzątanie nie może zepsuć raportu o udanej wysyłce
+  try {
+    for (const klucz of doUsuniecia) {
+      await db.ref('tokens/' + klucz).remove();
+    }
+    if (doUsuniecia.length) console.log(`Wykreślono ${doUsuniecia.length} martwych adresów.`);
+  } catch (e) {
+    console.error('Nie udało się wykreślić martwych adresów:', e.message);
   }
-  if (doUsuniecia.length) console.log(`Wykreślono ${doUsuniecia.length} martwych adresów.`);
+  return { ok, bledy, martwe: doUsuniecia.length };
 }
 
 sendNotifications()

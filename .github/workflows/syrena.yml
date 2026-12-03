@@ -12,12 +12,14 @@ on:
     - cron: '47 14 * * *'
   workflow_dispatch:
 
-permissions:
-  contents: read
-  actions: write
+# Domyślnie zero uprawnień - każde zadanie dostaje tylko to, czego potrzebuje
+permissions: {}
 
+# Przebiegi z harmonogramu ustawiają się w kolejce jeden po drugim.
+# Ręczny przycisk "Run workflow" ma osobną kolejkę, więc wysyła od razu
+# i nie blokuje (ani nie podmienia) zapasowego startu.
 concurrency:
-  group: syrena
+  group: syrena-${{ github.event_name }}
   cancel-in-progress: false
 
 jobs:
@@ -25,6 +27,8 @@ jobs:
   # Ten krok codziennie "odnawia przepustkę", żeby syrena nigdy sama się nie wyłączyła.
   podtrzymanie:
     runs-on: ubuntu-latest
+    permissions:
+      actions: write
     steps:
       - name: Odnowienie przepustki harmonogramu
         env:
@@ -34,6 +38,8 @@ jobs:
   budzik:
     runs-on: ubuntu-latest
     timeout-minutes: 300
+    permissions:
+      contents: read
 
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -41,6 +47,8 @@ jobs:
     steps:
       - name: Klonowanie akt (Checkout)
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Uruchomienie maszyny losującej (Setup Node.js)
         uses: actions/setup-node@v4
