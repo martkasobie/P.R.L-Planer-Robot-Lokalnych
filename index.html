@@ -210,7 +210,7 @@
         /* ---- KOLEJKA ZADAŃ ---- */
         .drag-handle { display: inline-block; cursor: grab; touch-action: none; font-size: 18px; padding: 8px 4px; color: #57534e; user-select: none; flex-shrink: 0; z-index: 10; line-height: 1; }
         .drag-handle-placeholder { width: 22px; flex-shrink: 0; }
-        .task-item.dragging { opacity: 0.9; background: #fff8dc !important; box-shadow: 0 6px 16px rgba(0,0,0,0.35); z-index: 40; }
+        .task-item.dragging { opacity: 0.95; background: #fff8dc !important; box-shadow: 0 8px 20px rgba(0,0,0,0.35); z-index: 40; transition: none !important; will-change: transform; cursor: grabbing; }
         .task-item.drop-before { box-shadow: inset 0 4px 0 #8c1c1c; }
         .task-item.drop-after { box-shadow: inset 0 -4px 0 #8c1c1c; }
         .queue-nr { font-size: 9px; font-weight: bold; color: #8c1c1c; letter-spacing: 0.5px; }
@@ -247,9 +247,12 @@
         #prl-toast.show { transform: translate(-50%, 0); }
 
         /* ---- TRYB NOCNY (GODZINA MILICYJNA) ---- */
-        body.night-mode { background-color: #0d0d0d; background-image: none; }
-        body.night-mode .paper-sheet, body.night-mode #archive-fullscreen > .flex-1, body.night-mode .viewer-paper, body.night-mode .app-modal-window:not(.no-night) { filter: invert(0.92) hue-rotate(180deg); }
-        body.night-mode .paper-sheet img, body.night-mode #archive-fullscreen > .flex-1 img, body.night-mode .viewer-paper img, body.night-mode .app-modal-window:not(.no-night) img { filter: invert(1) hue-rotate(180deg); }
+        /* Zielony ekran jak w Dzienniku Telewizyjnym: jasne tło -> ciemna zieleń, ciemny tekst -> jasna zieleń */
+        body.night-mode { background-color: #0d120d; background-image: radial-gradient(#162016 15%, transparent 16%), radial-gradient(#162016 15%, transparent 16%); }
+        body.night-mode .paper-sheet, body.night-mode #archive-fullscreen > .flex-1, body.night-mode .viewer-paper, body.night-mode .app-modal-window:not(.no-night) { filter: invert(1) grayscale(1) sepia(1) hue-rotate(55deg) saturate(1.6) brightness(0.95); }
+        body.night-mode .paper-sheet img, body.night-mode #archive-fullscreen > .flex-1 img, body.night-mode .viewer-paper img, body.night-mode .app-modal-window:not(.no-night) img { filter: invert(1); }
+        body.night-mode #prl-toast { background: #0d120d; color: #d8f0d0; border-color: #3f5f3f; }
+        body.night-mode #archive-fullscreen, body.night-mode #note-viewer-overlay { background-color: #0d120d; }
     </style>
 </head>
 <body>
@@ -444,7 +447,7 @@
 
                     <div id="kartki-section" class="border-2 border-gray-500 p-4 bg-[#e7dcc4] relative shadow-sm">
                         <div class="flex justify-between items-center bg-[#15803d] text-white px-2 py-1 mb-3"><h3 class="text-xs font-bold uppercase">Kartki na zachcianki</h3><span class="text-xs font-bold">Na koncie: <span id="kartki-balance">0</span></span></div>
-                        <p class="text-[9px] mb-2 leading-tight">Każde wykonane zadanie = 1 kartka. Wymieniaj je na nagrody, które sama ustalasz.</p>
+                        <p class="text-[9px] mb-1 leading-tight">Każdy dzień, w którym wykonasz <b>wszystkie</b> zadania (ze wszystkich wydziałów) = 1 kartka. Wymieniaj je na nagrody, które sama ustalasz.</p><p id="kartki-today" class="text-[10px] font-bold mb-2"></p>
                         <ul id="kartki-rewards" class="space-y-1 mb-3 max-h-56 overflow-y-auto custom-scrollbar"></ul>
                         <div class="flex gap-1 items-end border-t border-dashed border-gray-500 pt-2"><input type="text" id="reward-name" maxlength="60" placeholder="np. Kawa na mieście" class="sc-input flex-1 mb-0 bg-white/40 selectable-text" aria-label="Nazwa nagrody"><input type="number" id="reward-cost" min="1" placeholder="cena" class="sc-input w-16 mb-0 bg-white/40 text-center" aria-label="Cena w kartkach"><button onclick="addReward()" class="bg-[#292524] text-white text-[10px] font-bold uppercase px-2 py-2 shrink-0">Dodaj</button></div>
                         <div class="mt-3 text-[9px]"><span class="font-bold uppercase">Ostatnio wydane:</span><ul id="kartki-history" class="mt-1 space-y-0.5 font-mono"></ul></div>
@@ -657,6 +660,7 @@
             out.rewards = arr(d.rewards).map(r => ({ id: num(r.id), name: String(r.name ?? '').substring(0, 60), cost: Math.max(1, Math.floor(Number(r.cost)) || 1) }));
             out.redemptions = arr(d.redemptions).map(r => ({ id: num(r.id), name: String(r.name ?? ''), cost: Number(r.cost) || 0, date: String(r.date ?? '') }));
             out.credits = Math.max(0, Math.floor(Number(d.credits)) || 0);
+            out.creditDays = {}; if (d.creditDays && typeof d.creditDays === 'object') { for (const k in d.creditDays) { if (/^\d{4}-\d{2}-\d{2}$/.test(k)) out.creditDays[k] = true; } }
             out.stats = (d.stats && typeof d.stats === 'object' && !Array.isArray(d.stats)) ? d.stats : {};
             out.activeNoteId = null;
             return out;
@@ -773,7 +777,6 @@
         }
 
 
-        function deleteTask(id) { state.tasks = state.tasks.filter(t => t.id !== id); saveState(); renderTasks(); }
         
         function startEditingTask(id, el) {
             const t = state.tasks.find(x => x.id === id); if (!t || t.done) return;

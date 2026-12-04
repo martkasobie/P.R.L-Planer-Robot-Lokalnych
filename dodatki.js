@@ -52,20 +52,21 @@ function processRepeatingTasks() {
     const today = todayYmd(); let changed = false;
     state.tasks.forEach(t => {
         if (t.done && t.repeat && t.repeat !== 'none' && t.nextDue && t.nextDue <= today) {
-            t.done = false; t.stamp = null; t.doneAt = null; t.creditLock = false; changed = true;
+            t.done = false; t.stamp = null; t.doneAt = null; changed = true;
         }
     });
-    if (changed) { saveState(); renderTasks(); }
+    if (changed) { saveState(); renderTasks(); renderKartki(); }
 }
 
 function addTask() {
     const i = document.getElementById('task-input'); if (!i || !i.value.trim()) return showAlert("Obywatelu! Pusty wniosek odrzucono.");
     const rs = document.getElementById('task-repeat'), repeat = rs && REPEAT_LABELS[rs.value] ? rs.value : 'none';
     const dep = state.activeDepartment || 'ogolny';
-    state.tasks.push({ id: Date.now(), text: i.value.trim(), done: false, stamp: null, stampRotation: 0, department: dep, repeat });
+    let newId = Date.now(); while (state.tasks.some(t => t.id === newId)) newId++; // unikalny numer nawet przy szybkim dodawaniu
+    state.tasks.push({ id: newId, text: i.value.trim(), done: false, stamp: null, stampRotation: 0, department: dep, repeat });
     bumpStat(todayYmd(), dep, 'added', 1);
     i.value = ''; if (rs) rs.value = 'none';
-    saveState(); renderTasks(); if (document.activeElement) document.activeElement.blur();
+    saveState(); renderTasks(); renderKartki(); if (document.activeElement) document.activeElement.blur();
 }
 
 function toggleTask(id) {
@@ -73,8 +74,6 @@ function toggleTask(id) {
     const today = todayYmd();
     if (!t.done) {
         t.done = true; t.doneAt = Date.now();
-        // Kartka tylko raz za wykonanie (odznaczenie ją zabiera - nie da się "nabić" kartek)
-        if (!t.creditLock) { state.credits = credits() + 1; t.creditLock = true; }
         bumpStat(today, t.department, 'done', 1);
         if (t.repeat && t.repeat !== 'none') t.nextDue = nextDueDate(today, t.repeat);
         const sid = state.stampSelectionMode === 'random' ? stampDefinitions[Math.floor(Math.random() * stampDefinitions.length)].id : (state.selectedStampIds[Math.floor(Math.random() * state.selectedStampIds.length)] || 2);
@@ -83,10 +82,27 @@ function toggleTask(id) {
         playSound('stamp');
     } else {
         if (t.doneAt) bumpStat(ymd(new Date(t.doneAt)), t.department, 'done', -1);
-        if (t.creditLock) { state.credits = Math.max(0, credits() - 1); t.creditLock = false; }
         t.done = false; t.stamp = null; t.doneAt = null; t.nextDue = null;
+        revokeDailyCard();
     }
+    checkDailyCard();
     saveState(); renderTasks(); renderKartki();
+}
+
+// KARTKA DZIENNA: 1 kartka za dzień, w którym wykonano WSZYSTKIE zadania (ze wszystkich wydziałów).
+// Odznaczenie zadania tego samego dnia zabiera dzisiejszą kartkę.
+function openTasksCount() { return (state.tasks || []).filter(t => !t.done).length; }
+function doneTodayCount() { const s = (state.stats || {})[todayYmd()]; return s ? Number(s.done) || 0 : 0; }
+function checkDailyCard() {
+    if (!state.creditDays || typeof state.creditDays !== 'object') state.creditDays = {};
+    const today = todayYmd();
+    if (state.creditDays[today] || !(state.tasks || []).length || openTasksCount() > 0 || doneTodayCount() === 0) return;
+    state.creditDays[today] = true; state.credits = credits() + 1;
+    setTimeout(() => showToast('🎟 WSZYSTKO WYKONANE! Dzisiejsza kartka przydzielona.'), 400);
+}
+function revokeDailyCard() {
+    const today = todayYmd();
+    if (state.creditDays && state.creditDays[today]) { delete state.creditDays[today]; state.credits = Math.max(0, credits() - 1); showToast('Dzisiejsza kartka cofnięta – w kolejce znów jest zadanie.'); }
 }
 
 function taskItemHtml(t, nr) {
@@ -115,6 +131,8 @@ function renderTasks() {
     updateTaskProgress();
 }
 
+function deleteTask(id) { state.tasks = state.tasks.filter(t => t.id !== id); checkDailyCard(); saveState(); renderTasks(); renderKartki(); }
+
 // Zmiana kolejności: przeciąganie za uchwyt ☰ (palcem lub myszką)
 function applyQueueOrder(orderedIds) {
     const dep = state.activeDepartment || 'ogolny';
@@ -132,36 +150,48 @@ function initTaskDrag() {
         const h = e.target.closest('.drag-handle'); if (!h) return;
         const li = h.closest('li'); if (!li) return;
         e.preventDefault();
-        // W trakcie ruchu zadanie przesuwa się tylko wizualnie (transform) - przestawianie elementów
-        // w liście podczas dotyku przerywa gest na telefonach. Kolejność zapisujemy po puszczeniu.
+        // W trakcie ruchu zadanie przesuwa się tylko wizualnie (transform), a pozostałe płynnie
+        // robią mu miejsce. Kolejność zapisujemy dopiero po puszczeniu palca.
         const pid = e.pointerId;
         const queue = [...list.querySelectorAll('li[data-queue]')];
+        const from = queue.indexOf(li);
         const others = queue.filter(x => x !== li);
+        const rects = queue.map(x => x.getBoundingClientRect());
+        const slot = queue.length > 1 ? Math.abs(rects[1].top - rects[0].top) : rects[0].height;
         const mids = others.map(it => { const r = it.getBoundingClientRect(); return r.top + window.scrollY + r.height / 2; });
         const startY = e.clientY + window.scrollY;
-        let target = queue.indexOf(li), lastY = e.clientY, scrollTimer = null;
+        let target = from, lastY = e.clientY, scrollTimer = null, frame = 0;
         li.classList.add('dragging');
+        others.forEach(it => { it.style.transition = 'transform 0.18s ease'; it.style.willChange = 'transform'; });
         const update = () => {
+            frame = 0;
             const py = lastY + window.scrollY;
-            li.style.transform = `translateY(${py - startY}px)`;
-            target = mids.filter(m => m < py).length;
-            others.forEach((it, i) => { it.classList.toggle('drop-before', i === target); it.classList.toggle('drop-after', target === others.length && i === others.length - 1); });
+            li.style.transform = `translate3d(0, ${py - startY}px, 0)`;
+            const t = mids.filter(m => m < py).length;
+            if (t === target) return;
+            target = t;
+            others.forEach((it, k) => {
+                const shift = (k >= target && k < from) ? slot : ((k >= from && k < target) ? -slot : 0);
+                it.style.transform = shift ? `translate3d(0, ${shift}px, 0)` : '';
+            });
         };
+        const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
         const move = ev => {
             if (ev.pointerId !== pid) return;
             ev.preventDefault();
-            lastY = ev.clientY; update();
-            clearInterval(scrollTimer);
-            if (lastY < 60) scrollTimer = setInterval(() => { window.scrollBy(0, -12); update(); }, 16);
-            else if (lastY > window.innerHeight - 60) scrollTimer = setInterval(() => { window.scrollBy(0, 12); update(); }, 16);
+            lastY = ev.clientY; schedule();
+            clearInterval(scrollTimer); scrollTimer = null;
+            if (lastY < 60) scrollTimer = setInterval(() => { window.scrollBy(0, -10); schedule(); }, 16);
+            else if (lastY > window.innerHeight - 60) scrollTimer = setInterval(() => { window.scrollBy(0, 10); schedule(); }, 16);
         };
         const finish = (ev, commit) => {
             if (ev.pointerId !== pid) return;
-            clearInterval(scrollTimer);
+            clearInterval(scrollTimer); if (frame) cancelAnimationFrame(frame);
             window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onCancel);
+            if (commit) update();
             li.classList.remove('dragging'); li.style.transform = '';
-            others.forEach(it => it.classList.remove('drop-before', 'drop-after'));
-            if (!commit) return;
+            others.forEach(it => { it.style.transform = ''; it.style.transition = ''; it.style.willChange = ''; });
+            if (!commit || target === from) return;
             const ids = others.map(x => Number(x.dataset.id)); ids.splice(target, 0, Number(li.dataset.id));
             applyQueueOrder(ids);
         };
@@ -200,6 +230,14 @@ function moveTaskToFront() {
 // ---------- KARTKI NA ZACHCIANKI ----------
 function renderKartki() {
     const bal = document.getElementById('kartki-balance'); if (bal) bal.innerText = credits();
+    const st = document.getElementById('kartki-today');
+    if (st) {
+        const open = openTasksCount();
+        if (state.creditDays && state.creditDays[todayYmd()]) { st.innerText = '✓ Dzisiejsza kartka zdobyta!'; st.className = 'text-[10px] font-bold mb-2 text-[#15803d]'; }
+        else if (!(state.tasks || []).length) { st.innerText = 'Dziś: brak zadań w kolejce – dodaj plan na dziś.'; st.className = 'text-[10px] font-bold mb-2 text-gray-700'; }
+        else if (open > 0) { st.innerText = `Dziś: do kartki zostało ${open} ${open === 1 ? 'zadanie' : (open < 5 ? 'zadania' : 'zadań')} (wszystkie wydziały).`; st.className = 'text-[10px] font-bold mb-2 text-[#8c1c1c]'; }
+        else { st.innerText = 'Dziś: odhacz choć jedno zadanie, żeby zdobyć kartkę.'; st.className = 'text-[10px] font-bold mb-2 text-gray-700'; }
+    }
     const list = document.getElementById('kartki-rewards'); if (!list) return;
     const rewards = Array.isArray(state.rewards) ? state.rewards : [];
     if (rewards.length === 0) list.innerHTML = '<li class="text-[10px] italic text-gray-600 text-center py-2">Brak towarów w asortymencie. Dodaj pierwszą nagrodę poniżej.</li>';
@@ -285,6 +323,7 @@ function renderRaport() {
             <tr><td>Cele długoterminowe osiągnięte</td><td class="text-right font-bold">${goals.length}</td></tr>
             <tr><td>Notatki złożone do akt</td><td class="text-right font-bold">${notes}</td></tr>
             <tr><td>Raporty samokrytyki</td><td class="text-right font-bold">${reports}</td></tr>
+            <tr><td>Dni z kompletem zadań (zdobyte kartki)</td><td class="text-right font-bold">${Object.keys(state.creditDays || {}).filter(d => { const x = parseYmd(d); return !isNaN(x) && inRange(x.getTime()); }).length}</td></tr>
             <tr><td>Kartki wydane na zachcianki</td><td class="text-right font-bold">${spent.reduce((a, r) => a + (Number(r.cost) || 0), 0)}</td></tr>
         </table>
         ${goals.length ? `<div class="text-[10px] mt-2"><span class="font-bold uppercase">Osiągnięte cele:</span> ${goals.map(g => esc(g.text)).join(', ')}</div>` : ''}
@@ -510,6 +549,7 @@ function prlAfterInit() {
     const sc = state.selfCriticism || {};
     const s = document.getElementById('sc-subject'); if (s && sc.subject && [...s.options].some(o => o.value === sc.subject)) s.value = sc.subject;
     [['sc-desc', 'desc'], ['sc-reason', 'reason'], ['sc-fix', 'fix']].forEach(([id, k]) => { const el = document.getElementById(id); if (el && typeof sc[k] === 'string') el.value = sc[k]; });
+    if (!state.kartkiV2) { state.kartkiV2 = true; state.credits = 0; state.creditDays = {}; (state.tasks || []).forEach(t => { delete t.creditLock; }); }
     if (!Array.isArray(state.rewards)) state.rewards = [];
     if (!Array.isArray(state.redemptions)) state.redemptions = [];
     renderKartki(); renderBackupInfo(); applyNightMode();
