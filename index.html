@@ -206,6 +206,50 @@
         .bar-track:active { background: rgba(255,255,255,0.5); border-color: #8c1c1c; }
         .archive-item:active { background-color: rgba(255,255,255,0.5); }
         .folder-item:active { background-color: rgba(0,0,0,0.05); }
+
+        /* ---- KOLEJKA ZADAŃ ---- */
+        .drag-handle { display: inline-block; cursor: grab; touch-action: none; font-size: 18px; padding: 8px 4px; color: #57534e; user-select: none; flex-shrink: 0; z-index: 10; line-height: 1; }
+        .drag-handle-placeholder { width: 22px; flex-shrink: 0; }
+        .task-item.dragging { opacity: 0.9; background: #fff8dc !important; box-shadow: 0 6px 16px rgba(0,0,0,0.35); z-index: 40; }
+        .task-item.drop-before { box-shadow: inset 0 4px 0 #8c1c1c; }
+        .task-item.drop-after { box-shadow: inset 0 -4px 0 #8c1c1c; }
+        .queue-nr { font-size: 9px; font-weight: bold; color: #8c1c1c; letter-spacing: 0.5px; }
+        .task-badge { font-size: 9px; font-weight: bold; color: #1e3a8a; }
+        .task-more { font-weight: bold; font-size: 20px; padding: 4px 8px; color: #292524; border: 1px solid transparent; flex-shrink: 0; line-height: 1; }
+        .task-more:hover, .task-more:active { border-color: #292524; background: rgba(255,255,255,0.4); }
+        .flash-hit { animation: flashHit 0.7s ease-in-out 3; }
+        @keyframes flashHit { 50% { background-color: #fde68a; } }
+        .prl-small-btn { background: #292524; color: #dcd0c0; font-size: 10px; font-weight: bold; padding: 4px 8px; text-transform: uppercase; box-shadow: 0 2px 4px rgba(0,0,0,0.3); border: 1px solid #1a1a1a; white-space: nowrap; }
+        .prl-small-btn:hover, .prl-small-btn:active { background: #000; }
+
+        /* ---- WYSZUKIWARKA ---- */
+        .search-hit { padding: 8px; border-bottom: 1px dashed #a8a29e; cursor: pointer; text-align: left; }
+        .search-hit:hover, .search-hit:active { background: rgba(255,255,255,0.6); }
+        .search-hit mark { background: #fca5a5; color: inherit; padding: 0 1px; }
+
+        /* ---- SPRAWOZDANIE ---- */
+        .report-paper { background: #f5eedc; padding: 14px; text-align: left; border: 1px solid #57534e; box-shadow: inset 0 0 20px rgba(80,40,0,0.08); }
+        .report-table td { padding: 3px 2px; border-bottom: 1px dotted #78716c; }
+        .report-stamp { position: absolute; right: 8px; top: 8px; border: 4px double currentColor; padding: 6px 10px; font-family: 'Special Elite', cursive; font-size: 17px; font-weight: 900; transform: rotate(-8deg); opacity: 0.85; mix-blend-mode: multiply; text-transform: uppercase; }
+
+        /* ---- DZIENNIK TELEWIZYJNY ---- */
+        #dt-modal .app-modal-window { background: #1a1a1a; border-color: #444; color: #e5e5e5; max-width: 440px; width: 94%; }
+        .dt-screen { background: radial-gradient(ellipse at center, #2b3a2b 0%, #0d120d 100%); border: 10px solid #3b2f22; border-radius: 22px; padding: 14px; position: relative; text-align: left; box-shadow: inset 0 0 40px rgba(0,0,0,0.9); font-family: 'Courier Prime', monospace; color: #d8f0d0; max-height: 62vh; overflow-y: auto; }
+        .dt-screen::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,0.25) 0 1px, transparent 1px 3px); }
+        .dt-title { font-family: 'Oswald', sans-serif; letter-spacing: 3px; font-size: 22px; text-align: center; color: #fff; text-shadow: 0 0 8px rgba(200,255,200,0.6); text-transform: uppercase; }
+        .dt-date { font-size: 11px; text-align: center; text-transform: uppercase; margin-bottom: 10px; color: #a3c9a0; }
+        .dt-item { font-size: 12px; margin-bottom: 8px; line-height: 1.4; }
+        .dt-item b { color: #fff; }
+        .dt-outro { text-align: center; font-weight: bold; margin-top: 10px; text-transform: uppercase; font-size: 12px; color: #fff; }
+
+        /* ---- KOMUNIKAT NA DOLE EKRANU ---- */
+        #prl-toast { position: fixed; left: 50%; bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 200%); background: #1a1a1a; color: #dcd0c0; border: 2px solid #8c1c1c; padding: 10px 14px; font-family: 'Courier Prime', monospace; font-size: 12px; font-weight: bold; z-index: 100001; width: max-content; max-width: 90%; text-align: center; transition: transform 0.3s; box-shadow: 4px 4px 0 rgba(0,0,0,0.5); pointer-events: none; }
+        #prl-toast.show { transform: translate(-50%, 0); }
+
+        /* ---- TRYB NOCNY (GODZINA MILICYJNA) ---- */
+        body.night-mode { background-color: #0d0d0d; background-image: none; }
+        body.night-mode .paper-sheet, body.night-mode #archive-fullscreen > .flex-1, body.night-mode .viewer-paper, body.night-mode .app-modal-window:not(.no-night) { filter: invert(0.92) hue-rotate(180deg); }
+        body.night-mode .paper-sheet img, body.night-mode #archive-fullscreen > .flex-1 img, body.night-mode .viewer-paper img, body.night-mode .app-modal-window:not(.no-night) img { filter: invert(1) hue-rotate(180deg); }
     </style>
 </head>
 <body>
@@ -307,6 +351,11 @@
                                 <button id="install-button" onclick="installPWA()" class="bg-[#1e3a8a] text-white text-[10px] font-bold px-2 py-1 uppercase shadow-md hover:bg-blue-800 active:bg-blue-800 transition">INSTALACJA SYSTEMU</button>
                                 <button onclick="window.requestFCMToken()" class="bg-[#8c1c1c] text-white text-[10px] font-bold px-2 py-1 uppercase shadow-md hover:bg-[#631212] active:bg-[#631212] transition">WŁĄCZ POWIADOMIENIA</button>
                             </div>
+                            <div class="flex flex-row flex-wrap justify-end gap-2 mt-2">
+                                <button onclick="openSearch()" class="prl-small-btn">🔍 Szukaj</button>
+                                <button onclick="openDziennik(false)" class="prl-small-btn">📺 Dziennik</button>
+                                <button id="night-toggle" onclick="cycleNightMode()" class="prl-small-btn">🌙 Noc: auto</button>
+                            </div>
                         </div>
                     </div>
                     <h2 class="text-xl font-bold text-[#292524] mb-6">Planer Robót Lokalnych</h2>
@@ -337,8 +386,9 @@
                             <button onclick="switchDepartment('sluzbowy')" id="dep-btn-sluzbowy" class="dep-btn bg-[#dcd0c0] text-[#1c1917] border-2 border-[#1c1917] px-2 py-1 text-[10px] sm:text-xs font-bold uppercase transition hover:scale-105 active:scale-95 shadow-sm opacity-60 hover:opacity-100">Służbowy</button>
                         </div>
                         
-                        <div class="flex gap-2 mb-4">
-                            <input type="text" id="task-input" class="prl-input flex-1 text-base bg-white/20" placeholder="Wpisz zadanie ogólne...">
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <input type="text" id="task-input" class="prl-input flex-1 min-w-[160px] text-base bg-white/20" placeholder="Wpisz zadanie ogólne...">
+                            <select id="task-repeat" class="bg-white/40 border border-[#57534e] text-xs font-mono px-1 h-9" title="Powtarzanie zadania" aria-label="Powtarzanie zadania"><option value="none">jednorazowe</option><option value="daily">🔁 codziennie</option><option value="2d">🔁 co 2 dni</option><option value="3d">🔁 co 3 dni</option><option value="weekly">🔁 co tydzień</option><option value="monthly">🔁 co miesiąc</option></select>
                             <button onclick="addTask()" class="bg-[#292524] text-[#e7e5e4] border border-[#1c1917] px-4 py-2 font-bold uppercase text-xs hover:bg-black active:bg-black transition shadow-sm">Zatwierdź</button>
                         </div>
 
@@ -349,6 +399,8 @@
                                 <span>Wykonanie Zadań (Wszystkie Wydziały):</span><span id="task-progress-text">0%</span>
                             </div>
                             <div class="h-4 border border-[#44403c] p-[1px] bg-white/30"><div id="task-progress-bar" class="h-full bg-[#1e3a8a] w-0 transition-all duration-500"></div></div>
+                            <p class="text-[9px] mt-1 text-gray-700 italic">Przeciągnij ☰, aby zmienić kolejność. ⋯ – opcje zadania (powtarzanie, wydział).</p>
+                            <button onclick="openRaport()" class="w-full mt-3 bg-[#1e3a8a] text-white font-bold uppercase text-xs py-2 border border-[#0f1f4a] shadow-sm hover:bg-[#162c6b] active:bg-[#162c6b] transition font-['Oswald'] tracking-wider">📊 Sprawozdanie z wykonania planu</button>
                         </div>
                     </div>
                     
@@ -390,10 +442,20 @@
                         <p class="text-[9px] mt-2 text-center leading-tight border-t border-gray-500 pt-2"><span class="font-bold">ZASADY:</span> wszystkie wzory są dostępne bezpłatnie.</p>
                     </div>
 
+                    <div id="kartki-section" class="border-2 border-gray-500 p-4 bg-[#e7dcc4] relative shadow-sm">
+                        <div class="flex justify-between items-center bg-[#15803d] text-white px-2 py-1 mb-3"><h3 class="text-xs font-bold uppercase">Kartki na zachcianki</h3><span class="text-xs font-bold">Na koncie: <span id="kartki-balance">0</span></span></div>
+                        <p class="text-[9px] mb-2 leading-tight">Każde wykonane zadanie = 1 kartka. Wymieniaj je na nagrody, które sama ustalasz.</p>
+                        <ul id="kartki-rewards" class="space-y-1 mb-3 max-h-56 overflow-y-auto custom-scrollbar"></ul>
+                        <div class="flex gap-1 items-end border-t border-dashed border-gray-500 pt-2"><input type="text" id="reward-name" maxlength="60" placeholder="np. Kawa na mieście" class="sc-input flex-1 mb-0 bg-white/40 selectable-text" aria-label="Nazwa nagrody"><input type="number" id="reward-cost" min="1" placeholder="cena" class="sc-input w-16 mb-0 bg-white/40 text-center" aria-label="Cena w kartkach"><button onclick="addReward()" class="bg-[#292524] text-white text-[10px] font-bold uppercase px-2 py-2 shrink-0">Dodaj</button></div>
+                        <div class="mt-3 text-[9px]"><span class="font-bold uppercase">Ostatnio wydane:</span><ul id="kartki-history" class="mt-1 space-y-0.5 font-mono"></ul></div>
+                    </div>
+
                     <div class="border-2 border-gray-500 p-4 bg-white/30 relative shadow-sm">
                         <h3 class="text-sm font-bold uppercase text-[#4b7db8] mb-2 pl-2 border-l-4 border-[#4b7db8]">Bezpieczeństwo Danych</h3>
                         <div class="flex flex-row gap-2"><button onclick="exportData()" class="flex-1 bg-[#292524] text-[#dcd0c0] font-bold text-[10px] uppercase border border-[#1a1a1a] py-2 shadow-sm hover:bg-black active:bg-black transition">POBIERZ KOPIĘ</button><button onclick="document.getElementById('import-upload').click()" class="flex-1 bg-[#dcd0c0] text-[#1a1a1a] font-bold text-[10px] uppercase border border-[#1a1a1a] py-2 shadow-sm hover:bg-gray-300 active:bg-gray-300 transition">WGRAJ KOPIĘ</button><input type="file" id="import-upload" class="hidden" accept=".json" onchange="importData(this)"></div>
-                        <p class="text-[9px] mt-2 text-center leading-tight border-t border-gray-500 pt-2 text-gray-700 italic">Ochrona akt to Twój obowiązek!</p>
+                        <div class="flex flex-row gap-2 mt-2"><button id="btn-share-backup" onclick="shareBackup()" class="hidden flex-1 bg-[#4b7db8] text-white font-bold text-[10px] uppercase border border-[#1a1a1a] py-2 shadow-sm hover:bg-[#3a6597] active:bg-[#3a6597] transition">WYŚLIJ KOPIĘ (Dysk, e-mail)</button><button onclick="openBackups()" class="flex-1 bg-white/60 text-[#1a1a1a] font-bold text-[10px] uppercase border border-[#1a1a1a] py-2 shadow-sm hover:bg-white active:bg-white transition">KOPIE AUTOMATYCZNE</button></div>
+                        <p id="backup-info" class="text-[9px] mt-2 text-center font-bold leading-tight"></p>
+                        <p class="text-[9px] mt-1 text-center leading-tight border-t border-gray-500 pt-2 text-gray-700 italic">Telefon sam robi kopię codziennie (5 ostatnich dni). Raz w tygodniu przypomni o kopii poza telefonem.</p>
                     </div>
                 </div>
             </div>
@@ -411,10 +473,46 @@
         <select id="jump-month" class="w-2/4 bg-white border-2 border-gray-600 p-2 font-mono outline-none text-sm shadow-inner cursor-pointer"><option value="0">Styczeń</option><option value="1">Luty</option><option value="2">Marzec</option><option value="3">Kwiecień</option><option value="4">Maj</option><option value="5">Czerwiec</option><option value="6">Lipiec</option><option value="7">Sierpień</option><option value="8">Wrzesień</option><option value="9">Październik</option><option value="10">Listopad</option><option value="11">Grudzień</option></select>
         <input type="number" id="jump-year" class="w-1/4 bg-white border-2 border-gray-600 p-2 font-mono outline-none text-sm shadow-inner text-center">
     </div><div class="flex gap-2"><button type="button" onclick="closeModalUI('jump-date-modal')" class="flex-1 px-2 py-2 border-2 border-[#2b2b2b] font-bold uppercase hover:bg-gray-300 active:bg-gray-300 transition text-xs">Anuluj</button><button type="button" onclick="executeJumpToToday()" class="flex-1 px-2 py-2 bg-[#8c1c1c] text-white font-bold uppercase hover:bg-[#631212] active:bg-[#631212] transition text-xs">Dziś</button><button type="button" onclick="executeJumpDate()" class="flex-1 px-2 py-2 bg-[#4b7db8] text-white font-bold uppercase hover:bg-[#3a6597] active:bg-[#3a6597] transition text-xs">Przenieś</button></div></div></div>
-    <div id="diploma-modal" class="app-modal-overlay" style="align-items: flex-start; overflow-y: auto; padding-top: calc(2rem + env(safe-area-inset-top, 0px)); padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));"><div class="app-modal-window my-auto p-0 bg-transparent border-none shadow-none w-[95%] max-w-[500px] relative flex flex-col items-center shrink-0"><div id="diploma-capture-area" class="relative w-full shadow-[15px_15px_30px_rgba(0,0,0,0.9)] bg-white"><button id="btn-download-diploma" onclick="downloadDiploma()" class="absolute top-2 right-2 bg-[#8c1c1c] text-white border-2 border-[#dcd0c0] font-['Oswald'] tracking-wider px-3 py-1 text-xs sm:text-sm hover:bg-[#631212] transition z-50 shadow-[2px_2px_0_rgba(0,0,0,0.5)] active:translate-y-[1px] active:shadow-none flex items-center justify-center gap-1"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>ZAPISZ</button><img id="diploma-bg-img" src="diplomprl.png" alt="Dyplom P.R.L" class="w-full h-auto block rounded-sm border-2 border-[#1a1a1a]"><div id="diploma-goal" class="absolute text-center left-1/2 -translate-x-1/2 text-[#1a1a1a] font-['Courier_Prime'] font-bold text-base sm:text-xl md:text-2xl leading-tight" style="top: 48%;"></div><div id="diploma-citizen" class="absolute w-[85%] text-center left-1/2 -translate-x-1/2 text-[#1a1a1a] font-['Courier_Prime'] tracking-widest text-xl sm:text-2xl md:text-3xl" style="top: 69.5%;"></div><div id="diploma-left-text" class="absolute text-left text-[#1a1a1a] font-['Special_Elite'] transition-all duration-300" style="bottom: 15%; left: 10%;"><span class="text-[8px] sm:text-[10px] text-gray-700 block mb-1">Data nadania:</span><strong id="diploma-date" class="text-xs sm:text-sm md:text-base"></strong></div><div id="diploma-right-text" class="absolute text-right text-[#1a1a1a] font-['Special_Elite'] transition-all duration-300" style="bottom: 15%; right: 10%;"><span class="text-[8px] sm:text-[10px] text-gray-700 block mb-1">Z ramienia:</span><strong class="text-xs sm:text-sm md:text-base leading-tight block">P.R.L<br>Planer Robót Lokalnych</strong></div></div><button onclick="closeModalUI('diploma-modal')" class="w-full mt-6 bg-[#8c1c1c] text-white border-2 border-[#3d0808] font-bold py-3 text-sm hover:bg-[#631212] active:bg-[#631212] transition font-['Oswald'] tracking-wider uppercase shadow-[3px_3px_0_rgba(0,0,0,0.5)] active:translate-y-1 active:shadow-none">ZAMKNIJ</button></div></div>
+    <div id="diploma-modal" class="app-modal-overlay" style="align-items: flex-start; overflow-y: auto; padding-top: calc(2rem + env(safe-area-inset-top, 0px)); padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));"><div class="app-modal-window no-night my-auto p-0 bg-transparent border-none shadow-none w-[95%] max-w-[500px] relative flex flex-col items-center shrink-0"><div id="diploma-capture-area" class="relative w-full shadow-[15px_15px_30px_rgba(0,0,0,0.9)] bg-white"><button id="btn-download-diploma" onclick="downloadDiploma()" class="absolute top-2 right-2 bg-[#8c1c1c] text-white border-2 border-[#dcd0c0] font-['Oswald'] tracking-wider px-3 py-1 text-xs sm:text-sm hover:bg-[#631212] transition z-50 shadow-[2px_2px_0_rgba(0,0,0,0.5)] active:translate-y-[1px] active:shadow-none flex items-center justify-center gap-1"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>ZAPISZ</button><img id="diploma-bg-img" src="diplomprl.png" alt="Dyplom P.R.L" class="w-full h-auto block rounded-sm border-2 border-[#1a1a1a]"><div id="diploma-goal" class="absolute text-center left-1/2 -translate-x-1/2 text-[#1a1a1a] font-['Courier_Prime'] font-bold text-base sm:text-xl md:text-2xl leading-tight" style="top: 48%;"></div><div id="diploma-citizen" class="absolute w-[85%] text-center left-1/2 -translate-x-1/2 text-[#1a1a1a] font-['Courier_Prime'] tracking-widest text-xl sm:text-2xl md:text-3xl" style="top: 69.5%;"></div><div id="diploma-left-text" class="absolute text-left text-[#1a1a1a] font-['Special_Elite'] transition-all duration-300" style="bottom: 15%; left: 10%;"><span class="text-[8px] sm:text-[10px] text-gray-700 block mb-1">Data nadania:</span><strong id="diploma-date" class="text-xs sm:text-sm md:text-base"></strong></div><div id="diploma-right-text" class="absolute text-right text-[#1a1a1a] font-['Special_Elite'] transition-all duration-300" style="bottom: 15%; right: 10%;"><span class="text-[8px] sm:text-[10px] text-gray-700 block mb-1">Z ramienia:</span><strong class="text-xs sm:text-sm md:text-base leading-tight block">P.R.L<br>Planer Robót Lokalnych</strong></div></div><button onclick="closeModalUI('diploma-modal')" class="w-full mt-6 bg-[#8c1c1c] text-white border-2 border-[#3d0808] font-bold py-3 text-sm hover:bg-[#631212] active:bg-[#631212] transition font-['Oswald'] tracking-wider uppercase shadow-[3px_3px_0_rgba(0,0,0,0.5)] active:translate-y-1 active:shadow-none">ZAMKNIJ</button></div></div>
     <div id="event-modal" class="app-modal-overlay"><div class="app-modal-window" style="max-width: 400px; width: 95%;"><h3 class="font-bold text-xl mb-4 text-[#8c1c1c] uppercase border-b-2 border-gray-600 pb-2 font-['Oswald']">WEZWANIA NA DZIEŃ</h3><p class="text-sm font-bold mb-2 font-mono">DATA: <span id="event-date-display" class="text-[#8c1c1c] text-lg"></span></p><div id="existing-events-container" class="mb-4 max-h-60 overflow-y-auto custom-scrollbar border border-gray-400 bg-white/50 text-left p-2 hidden shadow-inner"><ul id="existing-events-list" class="space-y-2"></ul></div><label class="block text-[10px] uppercase font-bold mb-1 text-left">Nowe zgłoszenie:</label><textarea id="event-input" class="w-full bg-white border-2 border-gray-600 p-2 font-mono mb-2 outline-none text-sm shadow-inner resize-none custom-scrollbar selectable-text overflow-x-hidden" rows="6" placeholder="Treść zadania..."></textarea><label class="block text-[10px] uppercase font-bold mb-1 text-left">Powtarzalność:</label><select id="event-recurrence" class="w-full bg-white border-2 border-gray-600 p-1 font-mono mb-4 outline-none text-xs shadow-inner cursor-pointer"><option value="none">Nie powtarza się</option><option value="daily">Codziennie</option><option value="weekly">Co tydzień</option><option value="monthly">Co miesiąc</option><option value="yearly">Co rok</option></select><div class="flex gap-2"><button onclick="closeModalUI('event-modal')" class="flex-1 px-2 py-2 border-2 border-[#2b2b2b] font-bold uppercase hover:bg-gray-300 active:bg-gray-300 transition text-xs">Zamknij</button><button id="btn-save-event" onclick="saveNewEvent()" class="flex-1 px-2 py-2 bg-[#8c1c1c] text-white font-bold uppercase hover:bg-[#631212] active:bg-[#631212] transition text-xs">Dodaj</button></div></div></div>
     <div id="add-goal-modal" class="app-modal-overlay"><div class="app-modal-window"><h3 class="font-bold text-xl mb-4 text-[#8c1c1c] uppercase border-b-2 border-gray-600 pb-2 font-['Oswald']">NOWY CEL</h3><label class="block text-[10px] uppercase font-bold mb-1 text-left">Nazwa celu:</label><textarea id="goal-name" class="sc-input bg-white mb-2 resize-none custom-scrollbar selectable-text" rows="4" placeholder="np. Radio"></textarea><div class="flex gap-2"><div class="flex-1"><label class="block text-[10px] uppercase font-bold mb-1 text-left">Wartość Docelowa:</label><input type="number" id="goal-target" class="sc-input bg-white mb-2" placeholder="np. 500"></div><div class="w-1/3"><label class="block text-[10px] uppercase font-bold mb-1 text-left">Jedn.:</label><select id="goal-unit" class="sc-input bg-white mb-2 h-8"><option value="zł">zł</option><option value="str.">str.</option><option value="min.">min.</option><option value="ml">ml</option><option value="%">%</option><option value="km">km</option><option value="kg">kg</option><option value="szt.">szt.</option><option value="godz.">godz.</option><option value="pkt">pkt</option></select></div></div><div class="flex gap-4 mt-4"><button onclick="closeModalUI('add-goal-modal')" class="flex-1 px-2 py-2 border-2 border-[#2b2b2b] font-bold uppercase hover:bg-gray-300 active:bg-gray-300 transition">Anuluj</button><button onclick="saveNewGoal()" class="flex-1 px-2 py-2 bg-[#8c1c1c] text-white font-bold uppercase hover:bg-[#631212] active:bg-[#631212] transition">Zatwierdź</button></div></div></div>
     <div id="edit-goal-modal" class="app-modal-overlay"><div class="app-modal-window"><h3 class="font-bold text-xl mb-4 text-[#8c1c1c] uppercase border-b-2 border-gray-600 pb-2 font-['Oswald']">EDYCJA PLANU</h3><input type="hidden" id="edit-goal-id"><label class="block text-[10px] uppercase font-bold mb-1 text-left">Nazwa celu:</label><textarea id="edit-goal-name" class="sc-input bg-white mb-2 resize-none custom-scrollbar selectable-text" rows="4"></textarea><div class="flex gap-2 mb-2"><div class="flex-1"><label class="block text-[10px] uppercase font-bold mb-1 text-left">Wartość Docelowa:</label><input type="number" id="edit-goal-target" class="sc-input bg-white mb-2"></div><div class="w-1/3"><label class="block text-[10px] uppercase font-bold mb-1 text-left">Jedn.:</label><select id="edit-goal-unit" class="sc-input bg-white mb-2 h-8"><option value="zł">zł</option><option value="str.">str.</option><option value="min.">min.</option><option value="ml">ml</option><option value="%">%</option><option value="km">km</option><option value="kg">kg</option><option value="szt.">szt.</option><option value="godz.">godz.</option><option value="pkt">pkt</option></select></div></div><label class="block text-[10px] uppercase font-bold mb-1 text-left">Obecny stan wykonania (ręczna korekta):</label><input type="number" id="edit-goal-current" class="sc-input bg-white mb-4" placeholder="0"><div class="flex gap-4"><button onclick="closeModalUI('edit-goal-modal')" class="flex-1 px-2 py-2 border-2 border-[#2b2b2b] font-bold uppercase hover:bg-gray-300 active:bg-gray-300 transition">Anuluj</button><button onclick="saveEditedGoal()" class="flex-1 px-2 py-2 bg-[#4b7db8] text-white font-bold uppercase hover:bg-[#3a6597] active:bg-[#3a6597] transition">Aktualizuj</button></div></div></div>
+
+    <!-- OPCJE ZADANIA -->
+    <div id="task-options-modal" class="app-modal-overlay"><div class="app-modal-window" style="max-width: 380px; width: 92%;"><h3 class="font-bold text-xl mb-4 text-[#8c1c1c] uppercase border-b-2 border-gray-600 pb-2 font-['Oswald']">KARTA ZADANIA</h3>
+        <label class="block text-[10px] uppercase font-bold mb-1 text-left" for="to-text">Treść:</label><input type="text" id="to-text" class="w-full bg-white border-2 border-gray-600 p-2 font-mono mb-3 outline-none text-sm selectable-text">
+        <div class="flex gap-2 mb-3"><div class="flex-1"><label class="block text-[10px] uppercase font-bold mb-1 text-left" for="to-repeat">Powtarzanie:</label><select id="to-repeat" class="w-full bg-white border-2 border-gray-600 p-1 font-mono text-xs h-9"><option value="none">jednorazowe</option><option value="daily">codziennie</option><option value="2d">co 2 dni</option><option value="3d">co 3 dni</option><option value="weekly">co tydzień</option><option value="monthly">co miesiąc</option></select></div><div class="flex-1"><label class="block text-[10px] uppercase font-bold mb-1 text-left" for="to-dep">Wydział:</label><select id="to-dep" class="w-full bg-white border-2 border-gray-600 p-1 font-mono text-xs h-9"><option value="ogolny">Ogólny</option><option value="zaopatrzenie">Zaopatrzenie</option><option value="domowy">Domowy</option><option value="sluzbowy">Służbowy</option></select></div></div>
+        <p id="to-info" class="text-[10px] font-bold text-[#1e3a8a] mb-2 text-left"></p>
+        <button onclick="moveTaskToFront()" class="w-full mb-3 px-2 py-2 bg-[#2b2b2b] text-white font-bold uppercase text-xs hover:bg-black active:bg-black transition">⚡ Na początek kolejki</button>
+        <div class="flex gap-2"><button onclick="closeModalUI('task-options-modal')" class="flex-1 px-2 py-2 border-2 border-[#2b2b2b] font-bold uppercase hover:bg-gray-300 active:bg-gray-300 transition text-xs">Anuluj</button><button onclick="saveTaskOptions()" class="flex-1 px-2 py-2 bg-[#8c1c1c] text-white font-bold uppercase hover:bg-[#631212] active:bg-[#631212] transition text-xs">Zapisz</button></div>
+    </div></div>
+
+    <!-- WYSZUKIWARKA -->
+    <div id="search-modal" class="app-modal-overlay" style="align-items: flex-start; padding-top: calc(1.5rem + env(safe-area-inset-top, 0px));"><div class="app-modal-window" style="max-width: 520px; width: 94%; text-align: left;"><h3 class="font-bold text-xl mb-3 text-[#8c1c1c] uppercase border-b-2 border-gray-600 pb-2 font-['Oswald']">BIURO WYSZUKIWAŃ</h3>
+        <input type="search" id="search-input" oninput="renderSearch()" placeholder="Czego szukasz, obywatelko?" class="w-full bg-white border-2 border-gray-600 p-2 font-mono mb-3 outline-none text-sm selectable-text" aria-label="Szukaj">
+        <div id="search-results" class="max-h-[55vh] overflow-y-auto custom-scrollbar bg-white/40 border border-gray-400"></div>
+        <button onclick="closeModalUI('search-modal')" class="w-full mt-3 px-2 py-2 border-2 border-[#2b2b2b] font-bold uppercase hover:bg-gray-300 active:bg-gray-300 transition text-xs">Zamknij</button>
+    </div></div>
+
+    <!-- SPRAWOZDANIE -->
+    <div id="report-modal" class="app-modal-overlay" style="align-items: flex-start; overflow-y: auto; padding-top: calc(1rem + env(safe-area-inset-top, 0px)); padding-bottom: 1rem;"><div class="app-modal-window no-night my-auto" style="max-width: 480px; width: 94%;">
+        <div class="flex gap-2 items-center mb-3"><label class="text-[10px] uppercase font-bold" for="raport-period">Okres:</label><select id="raport-period" onchange="renderRaport()" class="flex-1 bg-white border-2 border-gray-600 p-1 font-mono text-xs h-9"><option value="m">Bieżący miesiąc</option><option value="pm">Poprzedni miesiąc</option><option value="q" selected>Bieżący kwartał</option><option value="pq">Poprzedni kwartał</option><option value="y">Bieżący rok</option></select></div>
+        <div id="report-doc" class="report-paper"></div>
+        <div class="flex gap-2 mt-3"><button onclick="closeModalUI('report-modal')" class="flex-1 px-2 py-2 border-2 border-[#2b2b2b] font-bold uppercase hover:bg-gray-300 active:bg-gray-300 transition text-xs">Zamknij</button><button onclick="downloadRaport()" class="flex-1 px-2 py-2 bg-[#8c1c1c] text-white font-bold uppercase hover:bg-[#631212] active:bg-[#631212] transition text-xs">Zapisz obraz</button></div>
+    </div></div>
+
+    <!-- DZIENNIK TELEWIZYJNY -->
+    <div id="dt-modal" class="app-modal-overlay"><div class="app-modal-window no-night">
+        <div class="dt-screen"><div class="dt-title">Dziennik Telewizyjny</div><div id="dt-content"></div></div>
+        <button onclick="closeDziennik()" class="w-full mt-4 px-2 py-3 bg-[#8c1c1c] text-white font-bold uppercase hover:bg-[#631212] active:bg-[#631212] transition text-sm font-['Oswald'] tracking-wider">Przyjąłem do wiadomości</button>
+    </div></div>
+
+    <!-- KOPIE AUTOMATYCZNE -->
+    <div id="backups-modal" class="app-modal-overlay"><div class="app-modal-window" style="max-width: 380px; width: 92%;"><h3 class="font-bold text-xl mb-2 text-[#8c1c1c] uppercase border-b-2 border-gray-600 pb-2 font-['Oswald']">SZUFLADA Z KOPIAMI</h3>
+        <p class="text-[10px] mb-3 text-left">Telefon zapisuje kopię akt raz dziennie przy pierwszym uruchomieniu i trzyma 5 ostatnich dni. Możesz cofnąć akta do wybranego dnia.</p>
+        <ul id="backups-list" class="space-y-1 max-h-72 overflow-y-auto custom-scrollbar mb-3"></ul>
+        <button onclick="closeModalUI('backups-modal')" class="w-full px-2 py-2 border-2 border-[#2b2b2b] font-bold uppercase hover:bg-gray-300 active:bg-gray-300 transition text-xs">Zamknij</button>
+    </div></div>
 
     <!-- LOGIKA JAVASCRIPT -->
     <script>
@@ -462,6 +560,8 @@
             modalStack.push(id); window.history.pushState({ modalId: id }, ""); if(document.activeElement) document.activeElement.blur();
         }
         function closeModalUI(id) { if (modalStack.length > 0 && modalStack[modalStack.length - 1] === id) { window.history.back(); } else { forceCloseModal(id); } }
+        // Zamyka okno i dopiero PO obsłużeniu kroku "wstecz" wykonuje dalszy krok (np. otwarcie kolejnego okna)
+        function closeModalThen(id, fn) { if (modalStack.length > 0 && modalStack[modalStack.length - 1] === id) { const h = () => { window.removeEventListener('popstate', h); setTimeout(fn, 0); }; window.addEventListener('popstate', h); window.history.back(); } else { forceCloseModal(id); fn(); } }
         function forceCloseModal(id) {
             const el = document.getElementById(id); if (el) { el.classList.remove('active'); if (el.id === 'event-modal' || el.id === 'archive-fullscreen' || el.id === 'diploma-modal') el.style.display = 'none'; }
             modalStack = modalStack.filter(m => m !== id);
@@ -476,7 +576,7 @@
         });
 
         function exitArchive() { const index = modalStack.indexOf('archive-fullscreen'); if (index > -1) { const steps = modalStack.length - index; forceCloseModal('archive-fullscreen'); modalStack.length = index; window.ignorePopstate = true; window.history.go(-steps); setTimeout(() => { window.ignorePopstate = false; }, 500); } else { forceCloseModal('archive-fullscreen'); } state.activeFolderId = 'all'; saveState(); renderArchiveFolders(); renderArchiveNotes(); }
-        let confirmCallback = null; function showAlert(text) { document.getElementById('alert-text').innerText = text; openModalUI('alert-modal'); } let confirmAltCallback = null; function resetConfirmButtons() { const a = document.getElementById('confirm-alt-btn'), o = document.getElementById('confirm-ok-btn'); if (a) { a.classList.add('hidden'); a.innerText = ''; } if (o) o.innerText = 'Zatwierdź'; } function showConfirm(text, callback) { resetConfirmButtons(); document.getElementById('confirm-text').innerText = text; confirmCallback = callback; confirmAltCallback = null; openModalUI('confirm-modal'); } function showChoice(text, labelA, cbA, labelB, cbB) { showConfirm(text, cbB); const a = document.getElementById('confirm-alt-btn'), o = document.getElementById('confirm-ok-btn'); if (a) { a.innerText = labelA; a.classList.remove('hidden'); } if (o) o.innerText = labelB; confirmAltCallback = cbA; } function resolveConfirm(result) { const cb = result === 'alt' ? confirmAltCallback : (result ? confirmCallback : null); closeModalUI('confirm-modal'); confirmCallback = null; confirmAltCallback = null; if (cb) cb(); }
+        let confirmCallback = null; function showAlert(text) { document.getElementById('alert-text').innerText = text; openModalUI('alert-modal'); } let confirmAltCallback = null; function resetConfirmButtons() { const a = document.getElementById('confirm-alt-btn'), o = document.getElementById('confirm-ok-btn'); if (a) { a.classList.add('hidden'); a.innerText = ''; } if (o) o.innerText = 'Zatwierdź'; } function showConfirm(text, callback) { resetConfirmButtons(); document.getElementById('confirm-text').innerText = text; confirmCallback = callback; confirmAltCallback = null; openModalUI('confirm-modal'); } function showChoice(text, labelA, cbA, labelB, cbB) { showConfirm(text, cbB); const a = document.getElementById('confirm-alt-btn'), o = document.getElementById('confirm-ok-btn'); if (a) { a.innerText = labelA; a.classList.remove('hidden'); } if (o) o.innerText = labelB; confirmAltCallback = cbA; } function resolveConfirm(result) { const cb = result === 'alt' ? confirmAltCallback : (result ? confirmCallback : null); confirmCallback = null; confirmAltCallback = null; if (cb) closeModalThen('confirm-modal', cb); else closeModalUI('confirm-modal'); }
         function downloadDiploma() { const captureArea = document.getElementById('diploma-capture-area'); const btn = document.getElementById('btn-download-diploma'); if(btn) btn.style.display = 'none'; html2canvas(captureArea, { scale: 2, useCORS: true, backgroundColor: null, scrollY: 0 }).then(canvas => { if(btn) btn.style.display = 'flex'; const link = document.createElement('a'); link.download = `Dyplom_${state.citizenName ? state.citizenName.replace(/\s+/g, '_') : 'Obywatel'}.png`; link.href = canvas.toDataURL('image/png'); link.click(); }).catch(err => { if(btn) btn.style.display = 'flex'; showAlert("Błąd aparatu."); }); }
 
         const AudioContext = window.AudioContext || window.webkitAudioContext; const audioCtx = new AudioContext(); let stampBuffer = null; fetch('freesound_community-stamp-81635.mp3').then(res => res.arrayBuffer()).then(data => audioCtx.decodeAudioData(data)).then(buffer => { stampBuffer = buffer; }).catch(e => console.log(e));
@@ -539,7 +639,6 @@
 
         function scheduleSave() { clearTimeout(saveTimeout); saveTimeout = setTimeout(saveState, 500); }
 
-        function exportData() { if(document.activeElement) document.activeElement.blur(); const dataStr = JSON.stringify(state); const dataBlob = new Blob([dataStr], { type: 'application/json' }); const url = URL.createObjectURL(dataBlob); const link = document.createElement('a'); link.href = url; const dObj = new Date(); const dStr = dObj.getFullYear() + String(dObj.getMonth()+1).padStart(2,'0') + String(dObj.getDate()).padStart(2,'0'); link.download = `PRL_Akta_${dStr}.json`; document.body.appendChild(link); link.click(); document.body.removeChild(link); URL.revokeObjectURL(url); showAlert("Pobrano plik!"); }
         function sanitizeImported(d) {
             if (!d || typeof d !== 'object' || Array.isArray(d)) { showAlert("To nie jest plik kopii P.R.L."); return null; }
             const arr = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : [];
@@ -555,13 +654,17 @@
             if (typeof out.scratchpad === 'string') out.scratchpad = safeHTML(out.scratchpad);
             if (typeof out.photo === 'string' && !out.photo.startsWith('data:image/')) delete out.photo;
             out.pinnedNoteIds = Array.isArray(d.pinnedNoteIds) ? d.pinnedNoteIds.map(Number).filter(Number.isFinite) : [];
+            out.rewards = arr(d.rewards).map(r => ({ id: num(r.id), name: String(r.name ?? '').substring(0, 60), cost: Math.max(1, Math.floor(Number(r.cost)) || 1) }));
+            out.redemptions = arr(d.redemptions).map(r => ({ id: num(r.id), name: String(r.name ?? ''), cost: Number(r.cost) || 0, date: String(r.date ?? '') }));
+            out.credits = Math.max(0, Math.floor(Number(d.credits)) || 0);
+            out.stats = (d.stats && typeof d.stats === 'object' && !Array.isArray(d.stats)) ? d.stats : {};
             out.activeNoteId = null;
             return out;
         }
         function importData(input) { if (!input.files || input.files.length === 0) return; const file = input.files[0]; const reader = new FileReader(); reader.onload = async (e) => { try { const importedState = sanitizeImported(JSON.parse(e.target.result)); if (importedState) { showConfirm("Trwale usunąć obecne i wgrać nowe?", async () => { state = { ...state, ...importedState }; await saveToDB(state); location.reload(); }); } } catch (err) { showAlert("Plik uszkodzony."); } input.value = ''; }; reader.readAsText(file); }
         function handleSwipe() { if (touchendX < touchstartX - 40) changeMonth(1); if (touchendX > touchstartX + 40) changeMonth(-1); }
         function initSplashScreen() { const bar = document.getElementById('splash-progress'), status = document.getElementById('splash-status'), loading = document.getElementById('loading-container'), start = document.getElementById('start-container'); setTimeout(() => { if(bar) bar.style.width = '100%'; }, 50); setTimeout(() => { if(status) status.innerText = "Weryfikacja tożsamości..."; }, 300); setTimeout(() => { if(status) status.innerText = "Pobieranie przydziałów z serwera..."; }, 600); setTimeout(() => { if(status) status.innerText = "Zatwierdzanie wniosków..."; }, 900); setTimeout(() => { if(loading) loading.style.display = 'none'; if(start) { start.classList.remove('hidden'); start.classList.add('flex'); } }, 1150); }
-        function enterApp() { const s = document.getElementById('splash-screen'); s.style.opacity = '0'; setTimeout(() => s.style.display = 'none', 1000); }
+        function enterApp() { const s = document.getElementById('splash-screen'); s.style.opacity = '0'; setTimeout(() => { s.style.display = 'none'; prlAfterEnter(); }, 1000); }
         
         async function init() {
             let loadedOk = false; try { loadedOk = await loadState(); } catch(e) { loadedOk = false; }
@@ -594,8 +697,10 @@
             renderPlans(); renderCalendar(); renderStampsGallery(); renderSelfCriticismHistory(); renderArchiveFolders(); renderArchiveNotes();
             renderPinnedNote(); 
             if (editedNote) { const fs = document.getElementById('note-folder-select'); if (fs) fs.value = editedNote.folderId || 'main'; }
+            prlAfterInit();
             // Zapis włączamy dopiero, gdy akta zostały poprawnie odczytane - inaczej pusty stan nadpisałby prawdziwe dane
             stateLoaded = loadedOk;
+            if (loadedOk) prlAfterLoad();
             if (!loadedOk) showAlert("UWAGA! Nie udało się otworzyć szuflady z aktami.\n\nAby nie nadpisać Twoich danych, zapisywanie jest WSTRZYMANE. Zamknij aplikację całkowicie i uruchom ją ponownie.");
             
             ['sc-subject', 'sc-desc', 'sc-reason', 'sc-fix'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('input', scheduleSave); });
@@ -667,21 +772,7 @@
             const input = document.getElementById('task-input'); if (input) input.placeholder = placeholders[activeDep] || 'Wpisz zadanie...';
         }
 
-        function addTask() { 
-            const i = document.getElementById('task-input'); if (!i || !i.value.trim()) return showAlert("Obywatelu! Pusty wniosek odrzucono."); 
-            const dep = state.activeDepartment || 'ogolny';
-            state.tasks.push({ id: Date.now(), text: i.value.trim(), done: false, stamp: null, stampRotation: 0, department: dep }); 
-            i.value = ''; saveState(); renderTasks(); if(document.activeElement) document.activeElement.blur(); 
-        }
 
-        function toggleTask(id) {
-            const t = state.tasks.find(x => x.id === id);
-            if (t) {
-                if (!t.done) { t.done = true; state.credits += 1; let sid = state.stampSelectionMode === 'random' ? stampDefinitions[Math.floor(Math.random() * stampDefinitions.length)].id : (state.selectedStampIds[Math.floor(Math.random() * state.selectedStampIds.length)] || 2); t.stamp = stampDefinitions.find(s => s.id === sid) || stampDefinitions[0]; t.stampRotation = Math.floor(Math.random() * 20) - 10; playSound('stamp'); }
-                else { t.done = false; t.stamp = null; }
-                saveState(); renderTasks();
-            }
-        }
         function deleteTask(id) { state.tasks = state.tasks.filter(t => t.id !== id); saveState(); renderTasks(); }
         
         function startEditingTask(id, el) {
@@ -691,16 +782,6 @@
             i.onblur = finish; i.onkeydown = (ev) => { if (ev.key === 'Enter') finish(); if (ev.key === 'Escape') renderTasks(); }; el.parentNode.replaceChild(i, el); i.focus();
         }
 
-        function renderTasks() {
-            const l = document.getElementById('task-list'); if (!l) return; l.innerHTML = '';
-            const dep = state.activeDepartment || 'ogolny';
-            const filteredTasks = (state.tasks || []).filter(t => (t.department || 'ogolny') === dep);
-            if (filteredTasks.length === 0) { l.innerHTML = '<div id="empty-tasks" class="absolute inset-0 flex items-center justify-center opacity-30 pointer-events-none"><span class="text-4xl font-bold -rotate-12 border-4 border-gray-500 p-4 text-center leading-none">CZYSTO</span></div>'; } else {
-                filteredTasks.forEach(t => { 
-                    l.innerHTML += `<li class="flex items-center gap-3 p-2 border-b border-gray-500 bg-white/20 relative group hover:bg-white/40 transition min-h-[50px]"><input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${Number(t.id)})" class="w-5 h-5 accent-[#44403c] cursor-pointer z-10"><span class="font-mono text-sm flex-1 ${t.done ? 'line-through opacity-50' : 'cursor-pointer'} z-10 selectable-text" onclick="startEditingTask(${Number(t.id)}, this)">${esc(t.text)}</span>${t.done && t.stamp ? `<div class="stamp-container" style="transform: rotate(${Number(t.stampRotation) || 0}deg); right: 50px; position: absolute;"><div class="stamp-border shape-${safeId(t.stamp.shape)} col-${safeId(t.stamp.color)}"></div><div class="stamp-inner col-${safeId(t.stamp.color)}"><div class="stamp-icon">${trustedStampIcon(t.stamp.icon)}</div><div style="margin-top:2px;">${esc(t.stamp.text)}</div></div></div>` : ''}<button onclick="deleteTask(${Number(t.id)})" class="text-[#8c1c1c] font-bold px-3 py-1 z-10 border border-transparent hover:border-[#8c1c1c] hover:bg-red-100 active:border-[#8c1c1c] active:bg-red-100 transition uppercase text-xs">USUŃ</button></li>`; 
-                });
-            } updateTaskProgress();
-        }
 
         function updateTaskProgress() { const p = (!state.tasks || state.tasks.length === 0) ? 0 : Math.round((state.tasks.filter(t => t.done).length / state.tasks.length) * 100); document.getElementById('task-progress-text').innerText = p + "%"; document.getElementById('task-progress-bar').style.width = p + "%"; updateAppBadge(); }
 
@@ -715,9 +796,9 @@
             const id = parseInt(document.getElementById('edit-goal-id').value); const n = document.getElementById('edit-goal-name').value.trim(); const t = parseFloat(document.getElementById('edit-goal-target').value); const u = document.getElementById('edit-goal-unit').value.trim(); const c = parseFloat(document.getElementById('edit-goal-current').value) || 0;
             if (!n || isNaN(t) || t <= 0 || !u) return showAlert("Obywatelu! Puste rubryki w dokumentacji korekty!");
             const gIndex = state.plans.findIndex(p => p.id === id);
-            if (gIndex > -1) { const wasComplete = state.plans[gIndex].currentValue >= state.plans[gIndex].targetValue; state.plans[gIndex].text = n; state.plans[gIndex].targetValue = t; state.plans[gIndex].unit = u; state.plans[gIndex].currentValue = Math.max(0, c); const isComplete = state.plans[gIndex].currentValue >= state.plans[gIndex].targetValue; saveState(); renderPlans(); closeModalUI('edit-goal-modal'); if (!wasComplete && isComplete) { setTimeout(() => showDiploma(n), 300); } }
+            if (gIndex > -1) { const wasComplete = state.plans[gIndex].currentValue >= state.plans[gIndex].targetValue; state.plans[gIndex].text = n; state.plans[gIndex].targetValue = t; state.plans[gIndex].unit = u; state.plans[gIndex].currentValue = Math.max(0, c); const isComplete = state.plans[gIndex].currentValue >= state.plans[gIndex].targetValue; if (!wasComplete && isComplete) state.plans[gIndex].completedAt = Date.now(); saveState(); renderPlans(); closeModalUI('edit-goal-modal'); if (!wasComplete && isComplete) { setTimeout(() => showDiploma(n), 300); } }
         }
-        function changeGoalProgress(ev, id, dir) { ev.stopPropagation(); const g = state.plans.find(p => p.id === id), i = parseFloat(document.getElementById('global-increment-input').value) || 10; if (g) { const wasComplete = g.currentValue >= g.targetValue; g.currentValue = Math.max(0, g.currentValue + (i * dir)); const isComplete = g.currentValue >= g.targetValue; saveState(); renderPlans(); if (!wasComplete && isComplete) { showDiploma(g.text); } } if(document.activeElement) document.activeElement.blur(); }
+        function changeGoalProgress(ev, id, dir) { ev.stopPropagation(); const g = state.plans.find(p => p.id === id), i = parseFloat(document.getElementById('global-increment-input').value) || 10; if (g) { const wasComplete = g.currentValue >= g.targetValue; g.currentValue = Math.max(0, g.currentValue + (i * dir)); const isComplete = g.currentValue >= g.targetValue; if (!wasComplete && isComplete) g.completedAt = Date.now(); saveState(); renderPlans(); if (!wasComplete && isComplete) { showDiploma(g.text); } } if(document.activeElement) document.activeElement.blur(); }
         function deleteGoal(ev, id) { ev.stopPropagation(); showConfirm("Zakończyć plan wykonania tego celu?", () => { state.plans = state.plans.filter(x => x.id !== id); saveState(); renderPlans(); }); if(document.activeElement) document.activeElement.blur(); }
         function showDiploma(goalText) {
             const g = document.getElementById('diploma-goal'), c = document.getElementById('diploma-citizen'), d = document.getElementById('diploma-date');
@@ -1020,6 +1101,7 @@
             else state.reports.forEach(r => { const i = document.createElement('li'); i.className = "relative text-[10px] font-mono border-b border-dashed border-gray-400 pb-2 mb-2 pr-6 selectable-text"; i.innerHTML = `<div class="font-bold text-[#b91c1c] mb-1">${esc(r.date)} - ${esc(r.subject)}</div><div><span class="font-bold">Czyn:</span> ${esc(r.desc)}</div>${r.reason ? `<div><span class="font-bold">Uzasadnienie:</span> ${esc(r.reason)}</div>` : ''} <div class="italic"><span class="font-bold">Poprawa:</span> ${esc(r.fix)}</div><button onclick="deleteReport(${Number(r.id)})" class="absolute top-0 right-0 text-red-700 font-bold hover:text-red-900 active:text-red-900 transition text-lg px-1">X</button>`; l.appendChild(i); });
         }
     </script>
+    <script src="dodatki.js"></script>
 
     <!-- POŁĄCZENIE Z CENTRALĄ (FIREBASE) -->
     <script type="module">

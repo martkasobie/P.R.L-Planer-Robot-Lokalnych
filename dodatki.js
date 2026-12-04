@@ -1,0 +1,529 @@
+// =====================================================================
+//  P.R.L - DODATKI (etap 1)
+//  Kolejka i zadania powtarzalne, kartki na zachcianki, sprawozdanie,
+//  wyszukiwarka, tryb nocny, Dziennik Telewizyjny, kopie zapasowe.
+//  Plik ładowany po głównym skrypcie w index.html - korzysta z jego
+//  zmiennych (state, stateLoaded, ...) i funkcji (saveState, esc, ...).
+// =====================================================================
+
+// ---------- NARZĘDZIA ----------
+const MIESIACE = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"];
+const MIESIACE_DOPELNIACZ = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
+const WYDZIALY = { ogolny: 'Ogólny', zaopatrzenie: 'Zaopatrzenie', domowy: 'Domowy', sluzbowy: 'Służbowy' };
+const REPEAT_LABELS = { none: 'jednorazowe', daily: 'codziennie', '2d': 'co 2 dni', '3d': 'co 3 dni', weekly: 'co tydzień', monthly: 'co miesiąc' };
+
+function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function parseYmd(s) { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); }
+function todayYmd() { return ymd(new Date()); }
+function fmtShort(s) { const d = parseYmd(s); return isNaN(d) ? '' : String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0'); }
+function fmtLong(d) { return d.getDate() + ' ' + MIESIACE_DOPELNIACZ[d.getMonth()] + ' ' + d.getFullYear(); }
+function daysInMonth(y, m) { return new Date(y, m + 1, 0).getDate(); }
+function credits() { const c = Number(state.credits); return Number.isFinite(c) && c > 0 ? Math.floor(c) : 0; }
+
+let toastTimer = null;
+function showToast(text) {
+    let el = document.getElementById('prl-toast');
+    if (!el) { el = document.createElement('div'); el.id = 'prl-toast'; document.body.appendChild(el); }
+    el.innerText = text; el.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 4000);
+}
+
+// ---------- EWIDENCJA (statystyki do sprawozdań) ----------
+function bumpStat(day, dep, key, n) {
+    if (!state.stats || typeof state.stats !== 'object') state.stats = {};
+    if (!state.statsSince) state.statsSince = todayYmd();
+    const s = state.stats[day] || (state.stats[day] = { done: 0, added: 0, dep: {} });
+    s[key] = Math.max(0, (Number(s[key]) || 0) + n);
+    if (key === 'done') { s.dep = s.dep || {}; const d = dep || 'ogolny'; s.dep[d] = Math.max(0, (Number(s.dep[d]) || 0) + n); }
+}
+
+// ---------- ZADANIA: KOLEJKA I POWTARZANIE ----------
+function nextDueDate(fromYmd, repeat) {
+    const d = parseYmd(fromYmd);
+    const add = { daily: 1, '2d': 2, '3d': 3, weekly: 7 }[repeat];
+    if (add) { d.setDate(d.getDate() + add); return ymd(d); }
+    if (repeat === 'monthly') { const y = d.getFullYear(), m = d.getMonth() + 1; return ymd(new Date(y, m, Math.min(d.getDate(), daysInMonth(y, m)))); }
+    return null;
+}
+
+// Zadania powtarzalne, którym minął termin, wracają do kolejki
+function processRepeatingTasks() {
+    if (!stateLoaded || !Array.isArray(state.tasks)) return;
+    const today = todayYmd(); let changed = false;
+    state.tasks.forEach(t => {
+        if (t.done && t.repeat && t.repeat !== 'none' && t.nextDue && t.nextDue <= today) {
+            t.done = false; t.stamp = null; t.doneAt = null; t.creditLock = false; changed = true;
+        }
+    });
+    if (changed) { saveState(); renderTasks(); }
+}
+
+function addTask() {
+    const i = document.getElementById('task-input'); if (!i || !i.value.trim()) return showAlert("Obywatelu! Pusty wniosek odrzucono.");
+    const rs = document.getElementById('task-repeat'), repeat = rs && REPEAT_LABELS[rs.value] ? rs.value : 'none';
+    const dep = state.activeDepartment || 'ogolny';
+    state.tasks.push({ id: Date.now(), text: i.value.trim(), done: false, stamp: null, stampRotation: 0, department: dep, repeat });
+    bumpStat(todayYmd(), dep, 'added', 1);
+    i.value = ''; if (rs) rs.value = 'none';
+    saveState(); renderTasks(); if (document.activeElement) document.activeElement.blur();
+}
+
+function toggleTask(id) {
+    const t = state.tasks.find(x => x.id === id); if (!t) return;
+    const today = todayYmd();
+    if (!t.done) {
+        t.done = true; t.doneAt = Date.now();
+        // Kartka tylko raz za wykonanie (odznaczenie ją zabiera - nie da się "nabić" kartek)
+        if (!t.creditLock) { state.credits = credits() + 1; t.creditLock = true; }
+        bumpStat(today, t.department, 'done', 1);
+        if (t.repeat && t.repeat !== 'none') t.nextDue = nextDueDate(today, t.repeat);
+        const sid = state.stampSelectionMode === 'random' ? stampDefinitions[Math.floor(Math.random() * stampDefinitions.length)].id : (state.selectedStampIds[Math.floor(Math.random() * state.selectedStampIds.length)] || 2);
+        t.stamp = stampDefinitions.find(s => s.id === sid) || stampDefinitions[0];
+        t.stampRotation = Math.floor(Math.random() * 20) - 10;
+        playSound('stamp');
+    } else {
+        if (t.doneAt) bumpStat(ymd(new Date(t.doneAt)), t.department, 'done', -1);
+        if (t.creditLock) { state.credits = Math.max(0, credits() - 1); t.creditLock = false; }
+        t.done = false; t.stamp = null; t.doneAt = null; t.nextDue = null;
+    }
+    saveState(); renderTasks(); renderKartki();
+}
+
+function taskItemHtml(t, nr) {
+    const id = Number(t.id);
+    const rep = t.repeat && t.repeat !== 'none' && REPEAT_LABELS[t.repeat]
+        ? `<span class="task-badge">🔁 ${REPEAT_LABELS[t.repeat]}${t.done && t.nextDue ? ' • wraca ' + esc(fmtShort(t.nextDue)) : ''}</span>` : '';
+    const handle = nr ? `<span class="drag-handle" title="Przeciągnij, aby zmienić miejsce w kolejce" aria-label="Przeciągnij">☰</span>` : `<span class="drag-handle-placeholder"></span>`;
+    const nrLbl = nr ? `<span class="queue-nr">NR ${nr} W KOLEJCE</span>` : '';
+    const stamp = t.done && t.stamp ? `<div class="stamp-container" style="transform: rotate(${Number(t.stampRotation) || 0}deg); right: 96px; position: absolute;"><div class="stamp-border shape-${safeId(t.stamp.shape)} col-${safeId(t.stamp.color)}"></div><div class="stamp-inner col-${safeId(t.stamp.color)}"><div class="stamp-icon">${trustedStampIcon(t.stamp.icon)}</div><div style="margin-top:2px;">${esc(t.stamp.text)}</div></div></div>` : '';
+    return `<li data-id="${id}"${nr ? ' data-queue="1"' : ''} class="task-item flex items-center gap-2 p-2 border-b border-gray-500 bg-white/20 relative group hover:bg-white/40 transition min-h-[50px]">${handle}<input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${id})" class="w-5 h-5 accent-[#44403c] cursor-pointer z-10 shrink-0" aria-label="Wykonane"><div class="flex-1 min-w-0 z-10"><span class="font-mono text-sm block break-words ${t.done ? 'line-through opacity-50' : 'cursor-pointer'} selectable-text" onclick="startEditingTask(${id}, this)">${esc(t.text)}</span>${nrLbl || rep ? `<div class="flex flex-wrap gap-x-2 items-center mt-0.5">${nrLbl}${rep}</div>` : ''}</div>${stamp}<button onclick="openTaskOptions(${id})" class="task-more z-10" title="Opcje zadania" aria-label="Opcje zadania">⋯</button><button onclick="deleteTask(${id})" class="text-[#8c1c1c] font-bold px-2 py-1 z-10 border border-transparent hover:border-[#8c1c1c] hover:bg-red-100 active:border-[#8c1c1c] active:bg-red-100 transition uppercase text-xs shrink-0">USUŃ</button></li>`;
+}
+
+function renderTasks() {
+    const l = document.getElementById('task-list'); if (!l) return;
+    const dep = state.activeDepartment || 'ogolny';
+    const all = (state.tasks || []).filter(t => (t.department || 'ogolny') === dep);
+    if (all.length === 0) {
+        l.innerHTML = '<div id="empty-tasks" class="absolute inset-0 flex items-center justify-center opacity-30 pointer-events-none"><span class="text-4xl font-bold -rotate-12 border-4 border-gray-500 p-4 text-center leading-none">CZYSTO</span></div>';
+    } else {
+        // Najpierw kolejka (niewykonane, w ustalonej kolejności), na dole wykonane
+        let html = ''; let nr = 0;
+        all.filter(t => !t.done).forEach(t => { html += taskItemHtml(t, ++nr); });
+        all.filter(t => t.done).forEach(t => { html += taskItemHtml(t, 0); });
+        l.innerHTML = html;
+    }
+    updateTaskProgress();
+}
+
+// Zmiana kolejności: przeciąganie za uchwyt ☰ (palcem lub myszką)
+function applyQueueOrder(orderedIds) {
+    const dep = state.activeDepartment || 'ogolny';
+    const isSlot = t => (t.department || 'ogolny') === dep && !t.done;
+    const byId = new Map(state.tasks.map(t => [t.id, t]));
+    const queue = orderedIds.map(id => byId.get(id)).filter(Boolean);
+    let k = 0;
+    state.tasks = state.tasks.map(t => isSlot(t) ? (queue[k++] || t) : t);
+    saveState(); renderTasks();
+}
+
+function initTaskDrag() {
+    const list = document.getElementById('task-list'); if (!list) return;
+    list.addEventListener('pointerdown', e => {
+        const h = e.target.closest('.drag-handle'); if (!h) return;
+        const li = h.closest('li'); if (!li) return;
+        e.preventDefault();
+        // W trakcie ruchu zadanie przesuwa się tylko wizualnie (transform) - przestawianie elementów
+        // w liście podczas dotyku przerywa gest na telefonach. Kolejność zapisujemy po puszczeniu.
+        const pid = e.pointerId;
+        const queue = [...list.querySelectorAll('li[data-queue]')];
+        const others = queue.filter(x => x !== li);
+        const mids = others.map(it => { const r = it.getBoundingClientRect(); return r.top + window.scrollY + r.height / 2; });
+        const startY = e.clientY + window.scrollY;
+        let target = queue.indexOf(li), lastY = e.clientY, scrollTimer = null;
+        li.classList.add('dragging');
+        const update = () => {
+            const py = lastY + window.scrollY;
+            li.style.transform = `translateY(${py - startY}px)`;
+            target = mids.filter(m => m < py).length;
+            others.forEach((it, i) => { it.classList.toggle('drop-before', i === target); it.classList.toggle('drop-after', target === others.length && i === others.length - 1); });
+        };
+        const move = ev => {
+            if (ev.pointerId !== pid) return;
+            ev.preventDefault();
+            lastY = ev.clientY; update();
+            clearInterval(scrollTimer);
+            if (lastY < 60) scrollTimer = setInterval(() => { window.scrollBy(0, -12); update(); }, 16);
+            else if (lastY > window.innerHeight - 60) scrollTimer = setInterval(() => { window.scrollBy(0, 12); update(); }, 16);
+        };
+        const finish = (ev, commit) => {
+            if (ev.pointerId !== pid) return;
+            clearInterval(scrollTimer);
+            window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onCancel);
+            li.classList.remove('dragging'); li.style.transform = '';
+            others.forEach(it => it.classList.remove('drop-before', 'drop-after'));
+            if (!commit) return;
+            const ids = others.map(x => Number(x.dataset.id)); ids.splice(target, 0, Number(li.dataset.id));
+            applyQueueOrder(ids);
+        };
+        const onUp = ev => finish(ev, true), onCancel = ev => finish(ev, false);
+        window.addEventListener('pointermove', move, { passive: false }); window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onCancel);
+    });
+}
+
+// Okno opcji zadania
+let editingTaskId = null;
+function openTaskOptions(id) {
+    const t = state.tasks.find(x => x.id === id); if (!t) return;
+    editingTaskId = id;
+    document.getElementById('to-text').value = t.text;
+    document.getElementById('to-repeat').value = REPEAT_LABELS[t.repeat] ? t.repeat : 'none';
+    document.getElementById('to-dep').value = WYDZIALY[t.department] ? t.department : 'ogolny';
+    const info = document.getElementById('to-info');
+    if (info) info.innerText = t.done && t.nextDue ? `Zadanie wróci do kolejki: ${fmtShort(t.nextDue)}` : '';
+    openModalUI('task-options-modal');
+}
+function saveTaskOptions() {
+    const t = state.tasks.find(x => x.id === editingTaskId); if (!t) return closeModalUI('task-options-modal');
+    const txt = document.getElementById('to-text').value.trim(); if (!txt) return showAlert("Obywatelu! Zadanie bez treści odrzucono.");
+    const rep = document.getElementById('to-repeat').value, dep = document.getElementById('to-dep').value;
+    t.text = txt;
+    if ((t.repeat || 'none') !== rep) { t.repeat = REPEAT_LABELS[rep] ? rep : 'none'; t.nextDue = t.done && t.repeat !== 'none' ? nextDueDate(ymd(new Date(t.doneAt || Date.now())), t.repeat) : null; }
+    if (WYDZIALY[dep]) t.department = dep;
+    saveState(); renderTasks(); closeModalUI('task-options-modal');
+}
+function moveTaskToFront() {
+    const i = state.tasks.findIndex(x => x.id === editingTaskId); if (i < 0) return;
+    const [t] = state.tasks.splice(i, 1); state.tasks.unshift(t);
+    saveState(); renderTasks(); closeModalUI('task-options-modal'); showToast('Zadanie przesunięte na początek kolejki.');
+}
+
+// ---------- KARTKI NA ZACHCIANKI ----------
+function renderKartki() {
+    const bal = document.getElementById('kartki-balance'); if (bal) bal.innerText = credits();
+    const list = document.getElementById('kartki-rewards'); if (!list) return;
+    const rewards = Array.isArray(state.rewards) ? state.rewards : [];
+    if (rewards.length === 0) list.innerHTML = '<li class="text-[10px] italic text-gray-600 text-center py-2">Brak towarów w asortymencie. Dodaj pierwszą nagrodę poniżej.</li>';
+    else list.innerHTML = rewards.map(r => {
+        const cost = Math.max(1, Number(r.cost) || 1), ok = credits() >= cost;
+        return `<li class="flex items-center gap-2 bg-white/50 border border-gray-400 p-2"><div class="flex-1 min-w-0"><div class="font-bold text-xs break-words">${esc(r.name)}</div><div class="text-[10px] text-gray-700">Cena: ${cost} ${cost === 1 ? 'kartka' : (cost < 5 ? 'kartki' : 'kartek')}</div></div><button onclick="redeemReward(${Number(r.id)})" class="text-[10px] font-bold uppercase px-2 py-2 border ${ok ? 'bg-[#15803d] text-white border-[#0f5a2a]' : 'bg-gray-300 text-gray-600 border-gray-400'}">Wymień</button><button onclick="deleteReward(${Number(r.id)})" class="text-[#8c1c1c] font-bold px-2 py-2 text-xs" aria-label="Usuń nagrodę">X</button></li>`;
+    }).join('');
+    const hist = document.getElementById('kartki-history');
+    if (hist) {
+        const red = Array.isArray(state.redemptions) ? state.redemptions.slice(0, 5) : [];
+        hist.innerHTML = red.length ? red.map(x => `<li>${esc(fmtShort(x.date))} – ${esc(x.name)} (−${Number(x.cost) || 0})</li>`).join('') : '<li class="italic">Jeszcze nic nie wydano.</li>';
+    }
+}
+function addReward() {
+    const n = document.getElementById('reward-name'), c = document.getElementById('reward-cost');
+    const name = n.value.trim(), cost = Math.floor(Number(c.value));
+    if (!name || !(cost >= 1)) return showAlert("Obywatelu! Podaj nazwę towaru i cenę w kartkach (co najmniej 1).");
+    if (!Array.isArray(state.rewards)) state.rewards = [];
+    state.rewards.push({ id: Date.now(), name: name.substring(0, 60), cost: Math.min(cost, 9999) });
+    n.value = ''; c.value = ''; saveState(); renderKartki();
+}
+function deleteReward(id) {
+    showConfirm("Wycofać ten towar z asortymentu?", () => { state.rewards = (state.rewards || []).filter(r => r.id !== id); saveState(); renderKartki(); });
+}
+function redeemReward(id) {
+    const r = (state.rewards || []).find(x => x.id === id); if (!r) return;
+    const cost = Math.max(1, Number(r.cost) || 1);
+    if (credits() < cost) return showAlert(`Brak kartek!\n\nNa ten towar potrzeba ${cost}, a na koncie jest ${credits()}. Brakuje ${cost - credits()}. Do roboty!`);
+    showConfirm(`Wymienić ${cost} kart. na: ${r.name}?`, () => {
+        state.credits = credits() - cost;
+        if (!Array.isArray(state.redemptions)) state.redemptions = [];
+        state.redemptions.unshift({ id: Date.now(), name: r.name, cost, date: todayYmd() });
+        state.redemptions = state.redemptions.slice(0, 200);
+        saveState(); renderKartki(); playSound('stamp');
+        showAlert(`TOWAR WYDANY!\n\n„${r.name}” – zasłużone. Smacznego/miłej zabawy, obywatelko!`);
+    });
+}
+
+// ---------- SPRAWOZDANIE Z WYKONANIA PLANU ----------
+function periodRange(kind) {
+    const now = new Date(), y = now.getFullYear(), m = now.getMonth(), q = Math.floor(m / 3);
+    const ROM = ['I', 'II', 'III', 'IV'];
+    switch (kind) {
+        case 'm': return { start: new Date(y, m, 1), end: new Date(y, m + 1, 1), label: `${MIESIACE[m]} ${y}` };
+        case 'pm': { const s = new Date(y, m - 1, 1); return { start: s, end: new Date(y, m, 1), label: `${MIESIACE[s.getMonth()]} ${s.getFullYear()}` }; }
+        case 'pq': { const s = new Date(y, q * 3 - 3, 1); return { start: s, end: new Date(y, q * 3, 1), label: `${ROM[Math.floor(s.getMonth() / 3)]} kwartał ${s.getFullYear()}` }; }
+        case 'y': return { start: new Date(y, 0, 1), end: new Date(y + 1, 0, 1), label: `Rok ${y}` };
+        default: return { start: new Date(y, q * 3, 1), end: new Date(y, q * 3 + 3, 1), label: `${ROM[q]} kwartał ${y}` };
+    }
+}
+function openRaport() { const s = document.getElementById('raport-period'); if (s && !s.value) s.value = 'q'; renderRaport(); openModalUI('report-modal'); }
+function renderRaport() {
+    const doc = document.getElementById('report-doc'); if (!doc) return;
+    const kind = (document.getElementById('raport-period') || {}).value || 'q';
+    const { start, end, label } = periodRange(kind);
+    const inRange = ms => Number.isFinite(ms) && ms >= start.getTime() && ms < end.getTime();
+    let done = 0, added = 0; const byDep = {}; let best = null;
+    for (const day in (state.stats || {})) {
+        const d = parseYmd(day); if (isNaN(d) || !inRange(d.getTime())) continue;
+        const s = state.stats[day] || {};
+        const dn = Number(s.done) || 0; done += dn; added += Number(s.added) || 0;
+        for (const k in (s.dep || {})) byDep[k] = (byDep[k] || 0) + (Number(s.dep[k]) || 0);
+        if (dn > 0 && (!best || dn > best.n)) best = { day, n: dn };
+    }
+    const goals = (state.plans || []).filter(p => inRange(Number(p.completedAt)));
+    const notes = (state.notes || []).filter(n => inRange(Number(n.id))).length;
+    const reports = (state.reports || []).filter(r => inRange(Number(r.id))).length;
+    const spent = (state.redemptions || []).filter(r => { const d = parseYmd(r.date); return !isNaN(d) && inRange(d.getTime()); });
+    const norm = added > 0 ? Math.round(done / added * 100) : (done > 0 ? 100 : 0);
+    const rating = norm >= 90 ? ['PRZODOWNIK PRACY', 'col-green'] : norm >= 60 ? ['WZOROWY OBYWATEL', 'col-blue'] : norm >= 30 ? ['WYMAGA NADZORU', 'col-violet'] : ['WYMAGA REEDUKACJI', 'col-red'];
+    const depRows = Object.keys(WYDZIALY).map(k => `<tr><td>Wydział ${WYDZIALY[k]}</td><td class="text-right font-bold">${byDep[k] || 0}</td></tr>`).join('');
+    const name = (document.getElementById('citizen-name')?.value || state.citizenName || 'OBYWATEL(KA)').trim();
+    doc.innerHTML = `
+        <div class="text-[9px] uppercase tracking-widest text-gray-700 flex justify-between"><span>Ministerstwo Administracji Publicznej</span><span>Egz. nr 1</span></div>
+        <h3 class="font-['Oswald'] text-xl sm:text-2xl text-[#8c1c1c] uppercase mt-2 leading-tight">Sprawozdanie z wykonania planu</h3>
+        <div class="text-xs font-bold uppercase border-b-2 border-double border-black pb-2 mb-3">Okres: ${esc(label)} • Obywatel(ka): ${esc(name)}</div>
+        <table class="w-full text-xs font-mono report-table">
+            <tr><td>Zadania przyjęte do realizacji</td><td class="text-right font-bold">${added}</td></tr>
+            <tr><td>Zadania wykonane</td><td class="text-right font-bold">${done}</td></tr>
+            ${depRows}
+            <tr><td>Wykonanie normy</td><td class="text-right font-bold">${norm}%</td></tr>
+            <tr><td>Najlepszy dzień</td><td class="text-right font-bold">${best ? esc(fmtShort(best.day)) + ' (' + best.n + ')' : '—'}</td></tr>
+            <tr><td>Cele długoterminowe osiągnięte</td><td class="text-right font-bold">${goals.length}</td></tr>
+            <tr><td>Notatki złożone do akt</td><td class="text-right font-bold">${notes}</td></tr>
+            <tr><td>Raporty samokrytyki</td><td class="text-right font-bold">${reports}</td></tr>
+            <tr><td>Kartki wydane na zachcianki</td><td class="text-right font-bold">${spent.reduce((a, r) => a + (Number(r.cost) || 0), 0)}</td></tr>
+        </table>
+        ${goals.length ? `<div class="text-[10px] mt-2"><span class="font-bold uppercase">Osiągnięte cele:</span> ${goals.map(g => esc(g.text)).join(', ')}</div>` : ''}
+        <div class="relative h-24 mt-3"><div class="report-stamp ${rating[1]}">${rating[0]}</div></div>
+        <div class="text-[9px] italic text-gray-700 border-t border-gray-500 pt-1">Ewidencja prowadzona od: ${state.statsSince ? esc(fmtShort(state.statsSince) + '.' + state.statsSince.slice(0, 4)) : 'dziś'}. Sporządzono: ${fmtLong(new Date())}.</div>`;
+}
+function downloadRaport() {
+    const doc = document.getElementById('report-doc'); if (!doc || typeof html2canvas === 'undefined') return showAlert("Aparat fotograficzny niedostępny (brak internetu?).");
+    html2canvas(doc, { scale: 2, backgroundColor: '#f5eedc' }).then(c => { const a = document.createElement('a'); a.download = `Sprawozdanie_PRL_${todayYmd()}.png`; a.href = c.toDataURL('image/png'); a.click(); }).catch(() => showAlert("Błąd aparatu."));
+}
+
+// ---------- WYSZUKIWARKA WSZYSTKIEGO ----------
+function openSearch() {
+    const i = document.getElementById('search-input'); if (i) i.value = '';
+    renderSearch(); openModalUI('search-modal');
+    setTimeout(() => { if (i) i.focus(); }, 60);
+}
+function hl(text, term) {
+    const safe = esc(text); if (!term) return safe;
+    const re = new RegExp(esc(term).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+    return safe.replace(re, m => `<mark>${m}</mark>`);
+}
+function snippet(text, term) {
+    const t = String(text || '').replace(/\s+/g, ' ').trim(); const i = t.toLowerCase().indexOf(term);
+    if (i < 0) return t.substring(0, 80);
+    const s = Math.max(0, i - 30); return (s > 0 ? '…' : '') + t.substring(s, i + term.length + 50) + (i + term.length + 50 < t.length ? '…' : '');
+}
+function renderSearch() {
+    const box = document.getElementById('search-results'); if (!box) return;
+    const term = (document.getElementById('search-input')?.value || '').toLowerCase().trim();
+    if (term.length < 2) { box.innerHTML = '<p class="text-xs italic text-gray-600 p-2">Wpisz co najmniej 2 litery. Przeszukam zadania, notatki, kalendarz, cele, samokrytykę i kartki.</p>'; return; }
+    const has = v => String(v || '').toLowerCase().includes(term);
+    const groups = [];
+    const tasks = (state.tasks || []).filter(t => has(t.text)).slice(0, 20).map(t => ({ kind: 'task', id: t.id, title: t.text, sub: `Wydział ${WYDZIALY[t.department] || 'Ogólny'}${t.done ? ' • wykonane' : ''}` }));
+    if (tasks.length) groups.push(['Czyn społeczny', tasks]);
+    const notes = (state.notes || []).map(n => ({ n, txt: plainText(n.content) })).filter(x => has(x.n.title) || has(x.n.tags) || has(x.txt)).slice(0, 20)
+        .map(x => ({ kind: 'note', id: x.n.id, title: x.n.title || 'Dokument bez tytułu', sub: snippet(has(x.txt) ? x.txt : (x.n.tags || ''), term) }));
+    if (notes.length) groups.push(['Notatnik archiwalny', notes]);
+    const evs = [];
+    for (const k in (state.events || {})) { if (!isDateKey(k) || !Array.isArray(state.events[k])) continue; state.events[k].forEach(e => { if (has(e.text)) { const [d, m, y] = k.split('-').map(Number); evs.push({ kind: 'event', key: k, title: e.text, sub: `${d} ${MIESIACE_DOPELNIACZ[m - 1]} ${y}${e.recurrence && e.recurrence !== 'none' ? ' (cykl)' : ''}` }); } }); }
+    if (evs.length) groups.push(['Kalendarz', evs.slice(0, 20)]);
+    const plans = (state.plans || []).filter(p => has(p.text)).map(p => ({ kind: 'plan', id: p.id, title: p.text, sub: `${p.currentValue} / ${p.targetValue} ${p.unit}` }));
+    if (plans.length) groups.push(['Plan długoterminowy', plans]);
+    const reps = (state.reports || []).filter(r => has(r.subject) || has(r.desc) || has(r.reason) || has(r.fix)).slice(0, 20).map(r => ({ kind: 'report', id: r.id, title: r.desc || r.subject, sub: `${r.date} • ${r.subject}` }));
+    if (reps.length) groups.push(['Archiwum przewinień', reps]);
+    const rew = (state.rewards || []).filter(r => has(r.name)).map(r => ({ kind: 'reward', id: r.id, title: r.name, sub: `${r.cost} kart.` }));
+    if (rew.length) groups.push(['Kartki na zachcianki', rew]);
+    if (!groups.length) { box.innerHTML = '<p class="text-xs font-bold text-center p-4">Brak wyników. Akta milczą.</p>'; return; }
+    box.innerHTML = groups.map(([name, items]) => `<div class="mb-3"><div class="text-[10px] font-bold uppercase bg-[#292524] text-[#dcd0c0] px-2 py-1">${name} (${items.length})</div><ul>${items.map(it => `<li class="search-hit" data-kind="${it.kind}" data-id="${it.id != null ? Number(it.id) : ''}" data-key="${it.key ? esc(it.key) : ''}"><div class="font-bold text-xs break-words">${hl(it.title, term)}</div><div class="text-[10px] text-gray-700 break-words">${hl(it.sub, term)}</div></li>`).join('')}</ul></div>`).join('');
+}
+function initSearch() {
+    const box = document.getElementById('search-results'); if (!box) return;
+    box.addEventListener('click', e => {
+        const li = e.target.closest('.search-hit'); if (!li) return;
+        const kind = li.dataset.kind, id = Number(li.dataset.id), key = li.dataset.key;
+        closeModalThen('search-modal', () => goToSearchHit(kind, id, key));
+    });
+}
+function flash(el) { if (!el) return; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('flash-hit'); setTimeout(() => el.classList.remove('flash-hit'), 2200); }
+function goToSearchHit(kind, id, key) {
+    if (kind === 'task') { const t = state.tasks.find(x => x.id === id); if (!t) return; if ((t.department || 'ogolny') !== state.activeDepartment) switchDepartment(t.department || 'ogolny'); setTimeout(() => flash(document.querySelector(`#task-list li[data-id="${id}"]`)), 50); }
+    else if (kind === 'note') viewNoteInternal(id);
+    else if (kind === 'event' && isDateKey(key)) { const [d, m, y] = key.split('-').map(Number); state.viewDate = new Date(y, m - 1, d); renderCalendar(); flash(document.getElementById('calendar-swipe-zone')); setTimeout(() => openEventModal(key), 300); }
+    else if (kind === 'plan') openEditGoalModal(id);
+    else if (kind === 'report') flash(document.getElementById('sc-history-list'));
+    else if (kind === 'reward') flash(document.getElementById('kartki-section'));
+}
+
+// ---------- TRYB NOCNY (GODZINA MILICYJNA) ----------
+function nightSetting() { const m = state.settings && state.settings.night; return ['auto', 'on', 'off'].includes(m) ? m : 'auto'; }
+function isCurfewHour() { const h = new Date().getHours(); return h >= 22 || h < 6; }
+function applyNightMode() {
+    const mode = nightSetting(), on = mode === 'on' || (mode === 'auto' && isCurfewHour());
+    document.body.classList.toggle('night-mode', on);
+    const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.setAttribute('content', on ? '#0d0d0d' : '#262626');
+    const b = document.getElementById('night-toggle'); if (b) b.innerText = mode === 'auto' ? '🌙 Noc: auto' : (mode === 'on' ? '🌙 Noc: wł.' : '☀ Noc: wył.');
+    // Komunikat o godzinie milicyjnej - raz na noc
+    const splash = document.getElementById('splash-screen'), splashGone = !splash || splash.style.display === 'none';
+    if (on && mode === 'auto' && splashGone && stateLoaded) {
+        const d = new Date(); if (d.getHours() < 6) d.setDate(d.getDate() - 1);
+        const nightKey = ymd(d);
+        if (state.lastCurfew !== nightKey) { state.lastCurfew = nightKey; saveState(); showToast('🌙 GODZINA MILICYJNA! Obywatelko, cisza nocna obowiązuje. Ekran przyciemniono.'); }
+    }
+}
+function cycleNightMode() {
+    const next = { auto: 'on', on: 'off', off: 'auto' }[nightSetting()];
+    state.settings = { ...(state.settings || {}), night: next };
+    saveState(); applyNightMode();
+    showToast(next === 'auto' ? 'Tryb nocny: automatycznie (22:00–6:00)' : (next === 'on' ? 'Tryb nocny: zawsze włączony' : 'Tryb nocny: wyłączony'));
+}
+
+// ---------- DZIENNIK TELEWIZYJNY ----------
+const NAGLOWKI_DT = [
+    "Huta im. Lenina przekroczyła plan o 112%. Obywatelka nie zamierza być gorsza.",
+    "W sklepie na rogu rzucili papier toaletowy. Kolejka ustawiła się przed świtem.",
+    "Brygada z Wydziału Domowego zameldowała: zmywanie naczyń przebiegło zgodnie z harmonogramem.",
+    "Rzecznik prasowy kuchni dementuje plotki o braku kawy. Kawa jest, tylko się schowała.",
+    "Komisja ds. Odkurzania zebrała się na posiedzeniu nadzwyczajnym. Kurz nie stawił się na wezwanie.",
+    "Ogłoszono nowy plan pięcioletni. Pierwsze zadanie: wstać z kanapy.",
+    "Pralka automatyczna „Frania” bije rekordy popularności wśród przodowników pracy.",
+    "Naukowcy potwierdzili: lista zadań nie wykona się sama. Badania trwają.",
+    "Z Moskwy donoszą o udanym starcie rakiety. Z kuchni – o udanym starcie czajnika.",
+    "Kolejarze apelują: nie spóźniajmy się z zadaniami bardziej niż pociąg relacji Warszawa–Gdynia.",
+    "Spółdzielnia Ucho donosi: plotka o wolnym weekendzie okazała się nieprawdziwa.",
+    "Gazetka ścienna zaktualizowana. Na pierwszej stronie – wzorowo wykonane zadania z wczoraj.",
+    "Mróz nie straszny! Przodownicy pracy rozgrzewają się wykonywaniem norm.",
+    "Delegacja z Bułgarii przywiozła dżem. Wydział Zaopatrzenia w gotowości.",
+    "Pogoda na jutro: zachmurzenie umiarkowane, motywacja – wysoka."
+];
+function dtComment(n) {
+    if (n === 0) return "Towarzysze z wydziału porządkowego są zaniepokojeni.";
+    if (n <= 2) return "Skromnie, ale naprzód!";
+    if (n <= 5) return "Norma wykonana. Gratulacje od Komitetu!";
+    return "Przodownica pracy! Wyróżnienie w gazetce ściennej.";
+}
+function openDziennik(auto) {
+    const now = new Date(), today = todayYmd();
+    const y = new Date(now); y.setDate(y.getDate() - 1);
+    const yStats = (state.stats || {})[ymd(y)], yDone = yStats ? Number(yStats.done) || 0 : null;
+    const evs = getEventsForDate(now.getDate(), now.getMonth() + 1, now.getFullYear());
+    const hols = getHolidays(now.getFullYear()).filter(h => h.d === now.getDate() && h.m === now.getMonth() + 1);
+    const open = (state.tasks || []).filter(t => !t.done);
+    const perDep = Object.keys(WYDZIALY).map(k => [k, open.filter(t => (t.department || 'ogolny') === k).length]).filter(x => x[1] > 0);
+    const goal = (state.plans || []).filter(p => p.targetValue > 0 && p.currentValue < p.targetValue).sort((a, b) => b.currentValue / b.targetValue - a.currentValue / a.targetValue)[0];
+    const head = NAGLOWKI_DT[(now.getFullYear() * 400 + now.getMonth() * 31 + now.getDate()) % NAGLOWKI_DT.length];
+    const weekday = now.toLocaleDateString('pl-PL', { weekday: 'long' });
+    let html = `<div class="dt-date">Wydanie z dnia: ${esc(weekday)}, ${fmtLong(now)}</div>`;
+    if (hols.length) html += `<div class="dt-item"><b>DZIŚ OBCHODZIMY:</b> ${hols.map(h => esc(h.name)).join(', ')}</div>`;
+    html += `<div class="dt-item"><b>WEZWANIA NA DZIŚ:</b> ${evs.length ? evs.map(e => esc(e.text)).join(' • ') : 'brak – rzadka chwila spokoju.'}</div>`;
+    html += `<div class="dt-item"><b>CZYN SPOŁECZNY:</b> ${open.length ? `w kolejce czeka ${open.length} zad. (${perDep.map(([k, n]) => WYDZIALY[k] + ': ' + n).join(', ')}).` : 'kolejka pusta. Czysto!'}</div>`;
+    if (yDone !== null) html += `<div class="dt-item"><b>WCZORAJ:</b> wykonano ${yDone} zad. ${dtComment(yDone)}</div>`;
+    if (goal) html += `<div class="dt-item"><b>PLAN DŁUGOTERMINOWY:</b> cel „${esc(goal.text)}” wykonany w ${Math.floor(goal.currentValue / goal.targetValue * 100)}%.</div>`;
+    html += `<div class="dt-item"><b>KARTKI:</b> na koncie ${credits()}.</div>`;
+    html += `<div class="dt-item"><b>Z KRAJU I ZE ŚWIATA:</b> ${esc(head)}</div>`;
+    html += `<div class="dt-outro">To wszystko w dzisiejszym wydaniu. Do roboty!</div>`;
+    const c = document.getElementById('dt-content'); if (c) c.innerHTML = html;
+    openModalUI('dt-modal');
+    if (auto) { state.lastDT = today; saveState(); }
+}
+function closeDziennik() { closeModalThen('dt-modal', () => maybeBackupReminder()); }
+
+// ---------- KOPIE ZAPASOWE ----------
+const SNAP_PREFIX = 'snap_', SNAP_KEEP = 5;
+function idbReq(req) { return new Promise((res, rej) => { req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error); }); }
+async function dailySnapshot() {
+    if (!stateLoaded) return;
+    try {
+        const db = await initDB();
+        const keys = (await idbReq(db.transaction('appState', 'readonly').objectStore('appState').getAllKeys())).filter(k => String(k).startsWith(SNAP_PREFIX)).sort();
+        const key = SNAP_PREFIX + todayYmd();
+        const store = db.transaction('appState', 'readwrite').objectStore('appState');
+        if (!keys.includes(key)) { await idbReq(store.put(JSON.parse(JSON.stringify(state)), key)); keys.push(key); keys.sort(); }
+        const extra = keys.slice(0, Math.max(0, keys.length - SNAP_KEEP));
+        if (extra.length) { const st = db.transaction('appState', 'readwrite').objectStore('appState'); for (const k of extra) await idbReq(st.delete(k)); }
+    } catch (e) { console.warn('Kopia dzienna nieudana:', e); }
+    renderBackupInfo();
+}
+async function openBackups() {
+    const list = document.getElementById('backups-list'); if (!list) return;
+    list.innerHTML = '<li class="text-xs italic">Przeszukuję szuflady...</li>';
+    openModalUI('backups-modal');
+    try {
+        const db = await initDB(); const st = db.transaction('appState', 'readonly').objectStore('appState');
+        const keys = (await idbReq(st.getAllKeys())).filter(k => String(k).startsWith(SNAP_PREFIX)).sort().reverse();
+        if (!keys.length) { list.innerHTML = '<li class="text-xs italic">Brak kopii. Pierwsza powstanie przy kolejnym uruchomieniu.</li>'; return; }
+        const rows = [];
+        for (const k of keys) { const s = await idbReq(db.transaction('appState', 'readonly').objectStore('appState').get(k)); rows.push({ k, s }); }
+        list.innerHTML = rows.map(({ k, s }) => { const day = k.slice(SNAP_PREFIX.length); return `<li class="flex items-center gap-2 border border-gray-400 bg-white/50 p-2"><div class="flex-1 text-left"><div class="font-bold text-xs">${esc(fmtShort(day))}.${esc(day.slice(0, 4))}</div><div class="text-[10px] text-gray-700">zadania: ${(s && s.tasks || []).length} • notatki: ${(s && s.notes || []).length} • kartki: ${Number(s && s.credits) || 0}</div></div><button data-snap="${esc(k)}" class="snap-restore text-[10px] font-bold uppercase px-2 py-2 bg-[#4b7db8] text-white">Przywróć</button></li>`; }).join('');
+    } catch (e) { list.innerHTML = '<li class="text-xs">Nie udało się odczytać kopii.</li>'; }
+}
+function initBackups() {
+    const list = document.getElementById('backups-list'); if (!list) return;
+    list.addEventListener('click', e => {
+        const b = e.target.closest('.snap-restore'); if (!b) return;
+        const key = b.dataset.snap, day = key.slice(SNAP_PREFIX.length);
+        showConfirm(`Przywrócić akta z dnia ${fmtShort(day)}.${day.slice(0, 4)}?\n\nObecny stan zostanie zastąpiony (dzisiejsza kopia zostaje w szufladzie).`, async () => {
+            try {
+                const db = await initDB(); const snap = await idbReq(db.transaction('appState', 'readonly').objectStore('appState').get(key));
+                if (!snap) return showAlert("Kopia zniknęła z szuflady.");
+                await saveToDB(snap); location.reload();
+            } catch (err) { showAlert("Nie udało się przywrócić kopii."); }
+        });
+    });
+}
+function backupFile() {
+    const blob = new Blob([JSON.stringify(state)], { type: 'application/json' });
+    return new File([blob], `PRL_Akta_${todayYmd().replace(/-/g, '')}.json`, { type: 'application/json' });
+}
+function markExported() { state.lastExport = Date.now(); saveState(); renderBackupInfo(); }
+function exportData() {
+    if (document.activeElement) document.activeElement.blur();
+    const f = backupFile(), url = URL.createObjectURL(f), link = document.createElement('a');
+    link.href = url; link.download = f.name; document.body.appendChild(link); link.click(); document.body.removeChild(link); URL.revokeObjectURL(url);
+    markExported(); showAlert("Pobrano plik z kopią akt!\n\nSchowaj go w bezpiecznym miejscu (np. Dysk Google lub e-mail do siebie).");
+}
+function canShareBackup() { try { return !!(navigator.canShare && navigator.canShare({ files: [backupFile()] })); } catch (e) { return false; } }
+async function shareBackup() {
+    if (!canShareBackup()) return exportData();
+    try { await navigator.share({ files: [backupFile()], title: 'Kopia akt P.R.L' }); markExported(); }
+    catch (e) { if (e && e.name !== 'AbortError') exportData(); }
+}
+function renderBackupInfo() {
+    const el = document.getElementById('backup-info'); if (!el) return;
+    const days = state.lastExport ? Math.floor((Date.now() - Number(state.lastExport)) / 864e5) : null;
+    el.innerText = days === null ? 'Nie zdeponowano jeszcze żadnej kopii poza telefonem.' : (days === 0 ? 'Ostatnia kopia poza telefonem: dziś.' : `Ostatnia kopia poza telefonem: ${days} dni temu.`);
+    el.classList.toggle('text-[#8c1c1c]', days === null || days >= 7);
+    const sb = document.getElementById('btn-share-backup'); if (sb) sb.classList.toggle('hidden', !canShareBackup());
+}
+function maybeBackupReminder() {
+    if (!stateLoaded) return;
+    const hasData = (state.tasks || []).length + (state.notes || []).length + (state.plans || []).length > 0;
+    const days = state.lastExport ? Math.floor((Date.now() - Number(state.lastExport)) / 864e5) : Infinity;
+    const today = todayYmd();
+    if (!hasData || days < 7 || state.lastBackupReminder === today) return;
+    state.lastBackupReminder = today; saveState();
+    showChoice(`OBYWATELKO! ${days === Infinity ? 'Akta nie mają jeszcze żadnej kopii poza telefonem.' : `Od ostatniej kopii akt minęło ${days} dni.`}\n\nJeśli telefon zginie lub się zepsuje, akta przepadną. Zdeponuj kopię w bezpiecznym miejscu.`, 'Przypomnij jutro', () => {}, canShareBackup() ? 'Wyślij kopię' : 'Pobierz kopię', () => { canShareBackup() ? shareBackup() : exportData(); });
+}
+
+// ---------- START ----------
+// Wywoływane z init() w index.html, po wczytaniu akt
+function prlAfterInit() {
+    // Szkic samokrytyki wraca do formularza
+    const sc = state.selfCriticism || {};
+    const s = document.getElementById('sc-subject'); if (s && sc.subject && [...s.options].some(o => o.value === sc.subject)) s.value = sc.subject;
+    [['sc-desc', 'desc'], ['sc-reason', 'reason'], ['sc-fix', 'fix']].forEach(([id, k]) => { const el = document.getElementById(id); if (el && typeof sc[k] === 'string') el.value = sc[k]; });
+    if (!Array.isArray(state.rewards)) state.rewards = [];
+    if (!Array.isArray(state.redemptions)) state.redemptions = [];
+    renderKartki(); renderBackupInfo(); applyNightMode();
+    initTaskDrag(); initSearch(); initBackups();
+    const tr = document.getElementById('task-repeat'); if (tr) tr.addEventListener('change', () => { if (document.activeElement) document.activeElement.blur(); });
+}
+// Wywoływane po ustawieniu stateLoaded w init()
+function prlAfterLoad() {
+    processRepeatingTasks(); dailySnapshot();
+    setInterval(() => { processRepeatingTasks(); applyNightMode(); }, 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { processRepeatingTasks(); applyNightMode(); } });
+}
+// Wywoływane po kliknięciu PRZYSTĄP DO PRACY (po zniknięciu ekranu startowego)
+function prlAfterEnter() {
+    applyNightMode();
+    if (stateLoaded && state.lastDT !== todayYmd()) openDziennik(true); else maybeBackupReminder();
+}
