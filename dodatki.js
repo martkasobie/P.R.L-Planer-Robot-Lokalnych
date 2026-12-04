@@ -10,7 +10,7 @@
 const MIESIACE = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"];
 const MIESIACE_DOPELNIACZ = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
 const WYDZIALY = { ogolny: 'Ogólny', zaopatrzenie: 'Zaopatrzenie', domowy: 'Domowy', sluzbowy: 'Służbowy' };
-const REPEAT_LABELS = { none: 'jednorazowe', daily: 'codziennie', '2d': 'co 2 dni', '3d': 'co 3 dni', weekly: 'co tydzień', monthly: 'co miesiąc' };
+const REPEAT_LABELS = { none: 'jednorazowe', daily: 'codziennie', weekly: 'co tydzień', monthly: 'co miesiąc' };
 
 function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function parseYmd(s) { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); }
@@ -72,7 +72,7 @@ function bumpStat(day, dep, key, n) {
 // ---------- ZADANIA: KOLEJKA I POWTARZANIE ----------
 function nextDueDate(fromYmd, repeat) {
     const d = parseYmd(fromYmd);
-    const add = { daily: 1, '2d': 2, '3d': 3, weekly: 7 }[repeat];
+    const add = { daily: 1, weekly: 7 }[repeat];
     if (add) { d.setDate(d.getDate() + add); return ymd(d); }
     if (repeat === 'monthly') { const y = d.getFullYear(), m = d.getMonth() + 1; return ymd(new Date(y, m, Math.min(d.getDate(), daysInMonth(y, m)))); }
     return null;
@@ -280,6 +280,22 @@ function initDeptSwipe() {
         const l = document.getElementById('task-list');
         if (l) { l.classList.remove('slide-from-right', 'slide-from-left'); void l.offsetWidth; l.classList.add(dx < 0 ? 'slide-from-right' : 'slide-from-left'); }
     }, { passive: true });
+}
+
+// ---------- ZAMYKANIE OKIEN STUKNIĘCIEM OBOK ----------
+// Stuknięcie w przyciemnione tło (poza oknem) zamyka okno - tak jak przycisk zamknięcia.
+function initOverlayClose() {
+    let downOn = null;
+    document.addEventListener('pointerdown', e => { downOn = e.target; }, true);
+    document.addEventListener('click', e => {
+        const ov = e.target;
+        // tylko gdy palec został przyłożony i podniesiony na samym tle (np. nie przy zaznaczaniu tekstu)
+        if (!ov.classList || !ov.classList.contains('app-modal-overlay') || ov !== downOn) return;
+        if (modalStack[modalStack.length - 1] !== ov.id) return;
+        if (ov.id === 'confirm-modal') return resolveConfirm(false);
+        if (ov.id === 'dt-modal') return closeDziennik();
+        closeModalUI(ov.id);
+    });
 }
 
 // ---------- KARTKI NA ZACHCIANKI ----------
@@ -572,7 +588,7 @@ async function openBackups() {
         if (!keys.length) { list.innerHTML = '<li class="text-xs italic">Brak kopii. Pierwsza powstanie przy kolejnym uruchomieniu.</li>'; return; }
         const rows = [];
         for (const k of keys) { const s = await idbReq(db.transaction('appState', 'readonly').objectStore('appState').get(k)); rows.push({ k, s }); }
-        list.innerHTML = rows.map(({ k, s }) => { const day = k.slice(SNAP_PREFIX.length); return `<li class="flex items-center gap-2 border border-gray-400 bg-white/50 p-2"><div class="flex-1 text-left"><div class="font-bold text-xs">${esc(fmtShort(day))}.${esc(day.slice(0, 4))}</div><div class="text-[10px] text-gray-700">zadania: ${(s && s.tasks || []).length} • notatki: ${(s && s.notes || []).length} • kartki: ${Number(s && s.credits) || 0}</div></div><button data-snap="${esc(k)}" class="snap-restore text-[10px] font-bold uppercase px-2 py-2 bg-[#7a5230] text-white">Przywróć</button></li>`; }).join('');
+        list.innerHTML = rows.map(({ k, s }) => { const day = k.slice(SNAP_PREFIX.length); return `<li class="flex items-center gap-2 border border-gray-400 bg-white/50 p-2"><div class="flex-1 text-left"><div class="font-bold text-xs">${esc(fmtShort(day))}.${esc(day.slice(0, 4))}</div><div class="text-[10px] text-gray-700">zadania: ${(s && s.tasks || []).length} • notatki: ${(s && s.notes || []).length} • kartki: ${Number(s && s.credits) || 0}</div></div><button data-snap="${esc(k)}" class="snap-restore text-[10px] font-bold uppercase px-2 py-2 bg-[#44403c] text-white">Przywróć</button></li>`; }).join('');
     } catch (e) { list.innerHTML = '<li class="text-xs">Nie udało się odczytać kopii.</li>'; }
 }
 function initBackups() {
@@ -631,6 +647,7 @@ function prlAfterInit() {
     const s = document.getElementById('sc-subject'); if (s && sc.subject && [...s.options].some(o => o.value === sc.subject)) s.value = sc.subject;
     [['sc-desc', 'desc'], ['sc-reason', 'reason'], ['sc-fix', 'fix']].forEach(([id, k]) => { const el = document.getElementById(id); if (el && typeof sc[k] === 'string') el.value = sc[k]; });
     if (!state.kartkiV2) { state.kartkiV2 = true; state.credits = 0; state.creditDays = {}; (state.tasks || []).forEach(t => { delete t.creditLock; }); }
+    (state.tasks || []).forEach(t => { if (t.repeat === '2d' || t.repeat === '3d') t.repeat = 'daily'; });
     if (!Array.isArray(state.rewards)) state.rewards = [];
     if (!Array.isArray(state.redemptions)) state.redemptions = [];
     // Porządki: wpisy o realizacji starsze niż 13 miesięcy są usuwane (sprawozdanie roczne ich nie potrzebuje)
@@ -638,7 +655,7 @@ function prlAfterInit() {
     state.redemptions = state.redemptions.filter(r => String(r.date || '') >= gr);
     renderKartki(); renderBackupInfo(); applyNightMode(); odswiezForme();
     const cn = document.getElementById('citizen-name'); if (cn) cn.addEventListener('input', () => { const o = document.getElementById('kz-owner'); if (o) o.innerText = cn.value.trim() || '................'; odswiezForme(); });
-    initTaskDrag(); initSearch(); initBackups(); initDeptSwipe();
+    initTaskDrag(); initSearch(); initBackups(); initDeptSwipe(); initOverlayClose();
     const tr = document.getElementById('task-repeat'); if (tr) tr.addEventListener('change', () => { if (document.activeElement) document.activeElement.blur(); });
 }
 // Wywoływane po ustawieniu stateLoaded w init()
