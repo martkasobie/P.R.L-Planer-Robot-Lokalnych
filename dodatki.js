@@ -24,8 +24,54 @@ let toastTimer = null;
 function showToast(text) {
     let el = document.getElementById('prl-toast');
     if (!el) { el = document.createElement('div'); el.id = 'prl-toast'; document.body.appendChild(el); }
-    el.innerText = text; el.classList.add('show');
+    el.innerText = forma(text); el.classList.add('show');
     clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 4000);
+}
+
+// ---------- FORMA ZWRACANIA SIĘ (Obywatelko / Obywatelu) ----------
+// Rozpoznawanie po imieniu. Nick albo nieznane imię -> ogólnie "Obywatelu".
+// Można też wybrać formę ręcznie pod polem z imieniem.
+const IMIONA_K = new Set(('anna ania anka anusia hanna hania joanna asia aśka maria marysia marysieńka maryla małgorzata gosia małgosia magda magdalena madzia katarzyna kasia kaśka agnieszka aga agusia barbara basia krystyna krysia ewa ewka ewunia elżbieta ela elka zofia zosia zośka janina jasia teresa tereska monika danuta danka irena irenka jadwiga jadzia dorota dorotka aleksandra ola olka oleńka natalia natalka karolina karolcia julia julka juleczka wiktoria wiktorka alicja ala alusia beata iwona grażyna sylwia ilona aneta renata emilia emilka paulina paula halina urszula ula ulka marta martusia justyna jolanta jola weronika wera nikola zuzanna zuzia zuza amelia maja hela helena helenka lena lenka gabriela gabrysia oliwia laura antonina tosia milena kinga klaudia patrycja patka izabela iza bożena edyta wanda stanisława stasia lucyna lucyna wiesława mirosława bogumiła genowefa jagoda jagna jagienka kornelia ksenia matylda nina pola róża sara sandra roksana marlena marzena kamila daria dominika diana adrianna adriana angelika agata agatka aldona bianka celina czesława dagmara eliza elwira felicja franciszka gertruda grażynka honorata irmina izabella jagienka judyta kalina klara kunegunda leokadia liliana lidia ludmiła łucja magdalenka malwina mariola marianna marzena michalina miłosława nadia otylia regina rozalia sabina sonia stefania tamara wioletta zenobia zyta zdzisława żaneta emma olivia sophie sofia mia isabella charlotte amelie jessica jennifer sarah elizabeth mary nicole natasza ewelina luiza estera blanka wiola wioletta').split(' '));
+const IMIONA_M = new Set(('jan janek jasiek jaś piotr piotrek krzysztof krzysiek andrzej andrzejek tomasz tomek paweł pawełek michał michałek marcin marek grzegorz grześ grzesiek józef józek łukasz adam adaś zbigniew zbyszek jerzy jurek tadeusz tadek mateusz mati dariusz darek mariusz wojciech wojtek ryszard rysiek kamil maciej maciek robert rafał jakub kuba kubuś szymon filip bartosz bartek antoni antek franciszek franek stanisław staszek staś henryk heniek kazimierz kazik władysław władek sebastian dawid damian daniel przemysław przemek patryk karol artur arek arkadiusz sławomir sławek mirosław mirek wiesław wiesiek leszek janusz roman edward eugeniusz czesław zdzisław bogdan bogusław stefan zygmunt waldemar wiktor oskar oliwer igor hubert konrad dominik nikodem miłosz aleksander olek alek ignacy leon tymon tymoteusz julian borys bolesław bronisław witold wit witek gustaw norbert radosław radek rafał remigiusz sylwester teodor tobiasz wacław walenty wincenty zenon zenek emil ernest fabian feliks gabriel jacek jarek jarosław jędrzej kajetan kordian krystian ksawery lucjan ludwik maksymilian maks marian norbert olaf przemko seweryn stanisław tadzio wiesio john michael david james robert william thomas george peter paul mark kevin chris alex max leo noah liam lucas').split(' '));
+const PLEC_MESKIE_A = new Set(['kuba', 'barnaba', 'bonawentura', 'kosma', 'jarema', 'boryna', 'zawisza']);
+function wykryjPlec(imie) {
+    const first = String(imie || '').trim().toLowerCase().split(/[\s_.,\-0-9@#!?]+/).filter(Boolean)[0] || '';
+    if (!first) return 'n';
+    if (IMIONA_K.has(first)) return 'k';
+    if (IMIONA_M.has(first) || PLEC_MESKIE_A.has(first)) return 'm';
+    return 'n'; // nick lub nieznane imię
+}
+function plecObywatela() {
+    const pref = state.settings && state.settings.forma;
+    if (pref === 'k' || pref === 'm') return pref;
+    const el = document.getElementById('citizen-name');
+    return wykryjPlec(el ? el.value : state.citizenName);
+}
+// Podmienia formę w tekście komunikatu zależnie od tego, kto korzysta z aplikacji
+function forma(text) {
+    if (typeof text !== 'string') return text;
+    const k = plecObywatela() === 'k';
+    const pary = [['Obywatelu', 'Obywatelko'], ['OBYWATELU', 'OBYWATELKO'], ['obywatelu', 'obywatelko'],
+        ['Myślałeś', 'Myślałaś'], ['zawstydziłeś', 'zawstydziłaś'], ['Przodownik pracy!', 'Przodownica pracy!'],
+        ['Obywatel nie zamierza być gorszy', 'Obywatelka nie zamierza być gorsza']];
+    for (const [m, f] of pary) text = k ? text.split(m).join(f) : text.split(f).join(m);
+    return text;
+}
+function setFormaZwracania(v) {
+    state.settings = { ...(state.settings || {}), forma: ['k', 'm'].includes(v) ? v : 'auto' };
+    saveState(); odswiezForme();
+}
+function odswiezForme() {
+    const sel = document.getElementById('citizen-form');
+    if (sel) {
+        const pref = (state.settings && state.settings.forma) || 'auto';
+        sel.value = ['k', 'm'].includes(pref) ? pref : 'auto';
+        const wyk = wykryjPlec(document.getElementById('citizen-name')?.value);
+        sel.options[0].text = `Zwracaj się: automatycznie (${wyk === 'k' ? '„Obywatelko”' : '„Obywatelu”'})`;
+    }
+    const sq = document.getElementById('splash-quote'); if (sq) sq.innerText = forma('„Obywatelu, nie błądź myślami w chmurach, gdy na stanowisku czeka kolejka zadań!”');
+    const si = document.getElementById('search-input'); if (si) si.placeholder = forma('Czego szukasz, obywatelu?');
+    if (typeof renderQuote === 'function') renderQuote();
 }
 
 // ---------- EWIDENCJA (statystyki do sprawozdań) ----------
@@ -267,16 +313,19 @@ function renderKartki() {
             ? '<li><span class="kz-name" style="font-weight:normal;font-style:italic;font-size:10px;color:#44403c">Brak towaru w asortymencie. Dopisz pierwszy poniżej.</span></li>'
             : rewards.map(r => `<li><span class="kz-name">${esc(r.name)}</span><button onclick="redeemReward(${Number(r.id)})" class="kz-btn" ${have >= 1 ? '' : 'disabled'}>Realizuj</button><button onclick="deleteReward(${Number(r.id)})" class="kz-del" aria-label="Usuń towar">✕</button></li>`).join('');
     }
+    // "Zrealizowano" pokazuje tylko bieżący miesiąc - z nowym miesiącem lista sama się czyści
     const hist = document.getElementById('kartki-history');
     if (hist) {
-        const red = Array.isArray(state.redemptions) ? state.redemptions.slice(0, 5) : [];
-        hist.innerHTML = red.length ? red.map(x => `<li>${esc(fmtShort(x.date))} – ${esc(x.name)}</li>`).join('') : '<li style="font-style:italic">Jeszcze nic nie zrealizowano.</li>';
+        const mk = ymd(now).slice(0, 7);
+        const red = (Array.isArray(state.redemptions) ? state.redemptions : []).filter(x => String(x.date || '').startsWith(mk));
+        const hl = document.getElementById('kz-hist-label'); if (hl) hl.innerText = `Zrealizowano – ${MIESIACE[now.getMonth()]}`;
+        hist.innerHTML = red.length ? red.slice(0, 6).map(x => `<li>${esc(fmtShort(x.date))} – ${esc(x.name)}</li>`).join('') + (red.length > 6 ? `<li>…i ${red.length - 6} więcej</li>` : '') : '<li style="font-style:italic">W tym miesiącu jeszcze nic.</li>';
     }
 }
 function addReward() {
     const n = document.getElementById('reward-name');
     const name = n.value.trim();
-    if (!name) return showAlert("Obywatelko! Wpisz nazwę towaru.");
+    if (!name) return showAlert("Obywatelu! Wpisz nazwę towaru.");
     if (!Array.isArray(state.rewards)) state.rewards = [];
     state.rewards.push({ id: Date.now(), name: name.substring(0, 60), cost: 1 });
     n.value = ''; if (document.activeElement) document.activeElement.blur();
@@ -295,7 +344,7 @@ function redeemReward(id) {
         state.redemptions.unshift({ id: Date.now(), name: r.name, cost: 1, date: todayYmd() });
         state.redemptions = state.redemptions.slice(0, 200);
         saveState(); renderKartki(); playSound('stamp');
-        showAlert(`TOWAR WYDANY!\n\n„${r.name}” – zasłużone, obywatelko!`);
+        showAlert(`TOWAR WYDANY!\n\n„${r.name}” – zasłużone, obywatelu!`);
     });
 }
 
@@ -428,7 +477,7 @@ function applyNightMode() {
     if (on && mode === 'auto' && splashGone && stateLoaded) {
         const d = new Date(); if (d.getHours() < 6) d.setDate(d.getDate() - 1);
         const nightKey = ymd(d);
-        if (state.lastCurfew !== nightKey) { state.lastCurfew = nightKey; saveState(); showToast('🌙 GODZINA MILICYJNA! Obywatelko, cisza nocna obowiązuje. Ekran przyciemniono.'); }
+        if (state.lastCurfew !== nightKey) { state.lastCurfew = nightKey; saveState(); showToast('🌙 GODZINA MILICYJNA! Obywatelu, cisza nocna obowiązuje. Ekran przyciemniono.'); }
     }
 }
 function cycleNightMode() {
@@ -440,7 +489,7 @@ function cycleNightMode() {
 
 // ---------- DZIENNIK TELEWIZYJNY ----------
 const NAGLOWKI_DT = [
-    "Huta im. Lenina przekroczyła plan o 112%. Obywatelka nie zamierza być gorsza.",
+    "Huta im. Lenina przekroczyła plan o 112%. Obywatel nie zamierza być gorszy.",
     "W sklepie na rogu rzucili papier toaletowy. Kolejka ustawiła się przed świtem.",
     "Brygada z Wydziału Domowego zameldowała: zmywanie naczyń przebiegło zgodnie z harmonogramem.",
     "Rzecznik prasowy kuchni dementuje plotki o braku kawy. Kawa jest, tylko się schowała.",
@@ -460,7 +509,7 @@ function dtComment(n) {
     if (n === 0) return "Towarzysze z wydziału porządkowego są zaniepokojeni.";
     if (n <= 2) return "Skromnie, ale naprzód!";
     if (n <= 5) return "Norma wykonana. Gratulacje od Komitetu!";
-    return "Przodownica pracy! Wyróżnienie w gazetce ściennej.";
+    return "Przodownik pracy! Wyróżnienie w gazetce ściennej.";
 }
 function openDziennik(auto) {
     const now = new Date(), today = todayYmd();
@@ -482,7 +531,7 @@ function openDziennik(auto) {
     html += `<div class="dt-item"><b>KARTKI:</b> na koncie ${credits()}.</div>`;
     html += `<div class="dt-item"><b>Z KRAJU I ZE ŚWIATA:</b> ${esc(head)}</div>`;
     html += `<div class="dt-outro">To wszystko w dzisiejszym wydaniu. Do roboty!</div>`;
-    const c = document.getElementById('dt-content'); if (c) c.innerHTML = html;
+    const c = document.getElementById('dt-content'); if (c) c.innerHTML = forma(html);
     openModalUI('dt-modal');
     if (auto) { state.lastDT = today; saveState(); }
 }
@@ -562,7 +611,7 @@ function maybeBackupReminder() {
     const today = todayYmd();
     if (!hasData || days < 7 || state.lastBackupReminder === today) return;
     state.lastBackupReminder = today; saveState();
-    showChoice(`OBYWATELKO! ${days === Infinity ? 'Akta nie mają jeszcze żadnej kopii poza telefonem.' : `Od ostatniej kopii akt minęło ${days} dni.`}\n\nJeśli telefon zginie lub się zepsuje, akta przepadną. Zdeponuj kopię w bezpiecznym miejscu.`, 'Przypomnij jutro', () => {}, canShareBackup() ? 'Wyślij kopię' : 'Pobierz kopię', () => { canShareBackup() ? shareBackup() : exportData(); });
+    showChoice(`OBYWATELU! ${days === Infinity ? 'Akta nie mają jeszcze żadnej kopii poza telefonem.' : `Od ostatniej kopii akt minęło ${days} dni.`}\n\nJeśli telefon zginie lub się zepsuje, akta przepadną. Zdeponuj kopię w bezpiecznym miejscu.`, 'Przypomnij jutro', () => {}, canShareBackup() ? 'Wyślij kopię' : 'Pobierz kopię', () => { canShareBackup() ? shareBackup() : exportData(); });
 }
 
 // ---------- START ----------
@@ -575,16 +624,21 @@ function prlAfterInit() {
     if (!state.kartkiV2) { state.kartkiV2 = true; state.credits = 0; state.creditDays = {}; (state.tasks || []).forEach(t => { delete t.creditLock; }); }
     if (!Array.isArray(state.rewards)) state.rewards = [];
     if (!Array.isArray(state.redemptions)) state.redemptions = [];
-    renderKartki(); renderBackupInfo(); applyNightMode();
-    const cn = document.getElementById('citizen-name'); if (cn) cn.addEventListener('input', () => { const o = document.getElementById('kz-owner'); if (o) o.innerText = cn.value.trim() || '................'; });
+    // Porządki: wpisy o realizacji starsze niż 13 miesięcy są usuwane (sprawozdanie roczne ich nie potrzebuje)
+    const granica = new Date(); granica.setMonth(granica.getMonth() - 13); const gr = ymd(granica);
+    state.redemptions = state.redemptions.filter(r => String(r.date || '') >= gr);
+    renderKartki(); renderBackupInfo(); applyNightMode(); odswiezForme();
+    const cn = document.getElementById('citizen-name'); if (cn) cn.addEventListener('input', () => { const o = document.getElementById('kz-owner'); if (o) o.innerText = cn.value.trim() || '................'; odswiezForme(); });
     initTaskDrag(); initSearch(); initBackups();
     const tr = document.getElementById('task-repeat'); if (tr) tr.addEventListener('change', () => { if (document.activeElement) document.activeElement.blur(); });
 }
 // Wywoływane po ustawieniu stateLoaded w init()
 function prlAfterLoad() {
     processRepeatingTasks(); dailySnapshot();
-    setInterval(() => { processRepeatingTasks(); applyNightMode(); }, 60000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) { processRepeatingTasks(); applyNightMode(); } });
+    let ostatniDzien = todayYmd();
+    const tik = () => { processRepeatingTasks(); applyNightMode(); if (todayYmd() !== ostatniDzien) { ostatniDzien = todayYmd(); renderKartki(); } };
+    setInterval(tik, 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) tik(); });
 }
 // Wywoływane po kliknięciu PRZYSTĄP DO PRACY (po zniknięciu ekranu startowego)
 function prlAfterEnter() {
