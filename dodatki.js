@@ -228,51 +228,74 @@ function moveTaskToFront() {
 }
 
 // ---------- KARTKI NA ZACHCIANKI ----------
+const MIES_SKROT = ['STY', 'LUT', 'MAR', 'KWI', 'MAJ', 'CZE', 'LIP', 'SIE', 'WRZ', 'PAŹ', 'LIS', 'GRU'];
 function renderKartki() {
-    const bal = document.getElementById('kartki-balance'); if (bal) bal.innerText = credits();
+    const now = new Date(), have = credits();
+    const bal = document.getElementById('kartki-balance'); if (bal) bal.innerText = have;
+    const mon = document.getElementById('kz-month'); if (mon) mon.innerText = `${MIESIACE[now.getMonth()]} ${now.getFullYear()}`;
+    const own = document.getElementById('kz-owner'); if (own) own.innerText = (document.getElementById('citizen-name')?.value || state.citizenName || '').trim() || '................';
+
+    // Odcinki: zrealizowane w tym miesiącu (wycięte), ważne (do wykorzystania), puste pola
+    const grid = document.getElementById('kartki-grid');
+    if (grid) {
+        const monthKey = ymd(now).slice(0, 7);
+        const usedThisMonth = (state.redemptions || []).filter(r => String(r.date || '').startsWith(monthKey)).length;
+        const used = Math.min(usedThisMonth, 8), active = Math.min(have, 23), more = have - active;
+        let cells = [], n = 0;
+        const cell = (cls, val, txt) => { n++; cells.push(`<div class="kz-cell ${cls}"><span class="kz-c-code">Z-${n}</span><span class="kz-c-val">${val}</span><span class="kz-c-txt">${txt}</span></div>`); };
+        for (let k = 0; k < used; k++) cell('kz-used', '1', 'odcinek');
+        for (let k = 0; k < active; k++) cell('kz-active', '1', 'odcinek');
+        if (more > 0) cell('kz-active kz-more', '+' + more, 'odcinków');
+        const total = Math.max(8, Math.ceil(cells.length / 4) * 4);
+        while (cells.length < total) cell('kz-empty', '1', MIES_SKROT[now.getMonth()]);
+        grid.innerHTML = cells.join('');
+    }
+
     const st = document.getElementById('kartki-today');
     if (st) {
         const open = openTasksCount();
-        if (state.creditDays && state.creditDays[todayYmd()]) { st.innerText = '✓ Dzisiejsza kartka zdobyta!'; st.className = 'text-[10px] font-bold mb-2 text-[#15803d]'; }
-        else if (!(state.tasks || []).length) { st.innerText = 'Dziś: brak zadań w kolejce – dodaj plan na dziś.'; st.className = 'text-[10px] font-bold mb-2 text-gray-700'; }
-        else if (open > 0) { st.innerText = `Dziś: do kartki zostało ${open} ${open === 1 ? 'zadanie' : (open < 5 ? 'zadania' : 'zadań')} (wszystkie wydziały).`; st.className = 'text-[10px] font-bold mb-2 text-[#8c1c1c]'; }
-        else { st.innerText = 'Dziś: odhacz choć jedno zadanie, żeby zdobyć kartkę.'; st.className = 'text-[10px] font-bold mb-2 text-gray-700'; }
+        if (state.creditDays && state.creditDays[todayYmd()]) { st.innerText = '✓ Dzisiejszy odcinek przydzielony!'; st.className = 'kz-today ok'; }
+        else if (!(state.tasks || []).length) { st.innerText = 'Dziś: brak zadań w kolejce – dodaj plan na dziś.'; st.className = 'kz-today info'; }
+        else if (open > 0) { st.innerText = `Dziś: do odcinka zostało ${open} ${open === 1 ? 'zadanie' : (open < 5 ? 'zadania' : 'zadań')}.`; st.className = 'kz-today todo'; }
+        else { st.innerText = 'Dziś: odhacz choć jedno zadanie, żeby dostać odcinek.'; st.className = 'kz-today info'; }
     }
-    const list = document.getElementById('kartki-rewards'); if (!list) return;
-    const rewards = Array.isArray(state.rewards) ? state.rewards : [];
-    if (rewards.length === 0) list.innerHTML = '<li class="text-[10px] italic text-gray-600 text-center py-2">Brak towarów w asortymencie. Dodaj pierwszą nagrodę poniżej.</li>';
-    else list.innerHTML = rewards.map(r => {
-        const cost = Math.max(1, Number(r.cost) || 1), ok = credits() >= cost;
-        return `<li class="flex items-center gap-2 bg-white/50 border border-gray-400 p-2"><div class="flex-1 min-w-0"><div class="font-bold text-xs break-words">${esc(r.name)}</div><div class="text-[10px] text-gray-700">Cena: ${cost} ${cost === 1 ? 'kartka' : (cost < 5 ? 'kartki' : 'kartek')}</div></div><button onclick="redeemReward(${Number(r.id)})" class="text-[10px] font-bold uppercase px-2 py-2 border ${ok ? 'bg-[#15803d] text-white border-[#0f5a2a]' : 'bg-gray-300 text-gray-600 border-gray-400'}">Wymień</button><button onclick="deleteReward(${Number(r.id)})" class="text-[#8c1c1c] font-bold px-2 py-2 text-xs" aria-label="Usuń nagrodę">X</button></li>`;
-    }).join('');
+
+    const list = document.getElementById('kartki-rewards');
+    if (list) {
+        const rewards = Array.isArray(state.rewards) ? state.rewards : [];
+        list.innerHTML = rewards.length === 0
+            ? '<li><span class="kz-name" style="font-weight:normal;font-style:italic;font-size:10px;color:#44403c">Brak towaru w asortymencie. Dopisz pierwszy poniżej.</span></li>'
+            : rewards.map(r => `<li><span class="kz-name">${esc(r.name)}</span><button onclick="redeemReward(${Number(r.id)})" class="kz-btn" ${have >= 1 ? '' : 'disabled'}>Realizuj</button><button onclick="deleteReward(${Number(r.id)})" class="kz-del" aria-label="Usuń towar">✕</button></li>`).join('');
+    }
     const hist = document.getElementById('kartki-history');
     if (hist) {
         const red = Array.isArray(state.redemptions) ? state.redemptions.slice(0, 5) : [];
-        hist.innerHTML = red.length ? red.map(x => `<li>${esc(fmtShort(x.date))} – ${esc(x.name)} (−${Number(x.cost) || 0})</li>`).join('') : '<li class="italic">Jeszcze nic nie wydano.</li>';
+        hist.innerHTML = red.length ? red.map(x => `<li>${esc(fmtShort(x.date))} – ${esc(x.name)}</li>`).join('') : '<li style="font-style:italic">Jeszcze nic nie zrealizowano.</li>';
     }
 }
 function addReward() {
-    const n = document.getElementById('reward-name'), c = document.getElementById('reward-cost');
-    const name = n.value.trim(), cost = Math.floor(Number(c.value));
-    if (!name || !(cost >= 1)) return showAlert("Obywatelu! Podaj nazwę towaru i cenę w kartkach (co najmniej 1).");
+    const n = document.getElementById('reward-name');
+    const name = n.value.trim();
+    if (!name) return showAlert("Obywatelko! Wpisz nazwę towaru.");
     if (!Array.isArray(state.rewards)) state.rewards = [];
-    state.rewards.push({ id: Date.now(), name: name.substring(0, 60), cost: Math.min(cost, 9999) });
-    n.value = ''; c.value = ''; saveState(); renderKartki();
+    state.rewards.push({ id: Date.now(), name: name.substring(0, 60), cost: 1 });
+    n.value = ''; if (document.activeElement) document.activeElement.blur();
+    saveState(); renderKartki();
 }
 function deleteReward(id) {
     showConfirm("Wycofać ten towar z asortymentu?", () => { state.rewards = (state.rewards || []).filter(r => r.id !== id); saveState(); renderKartki(); });
 }
+// Każdy towar kosztuje 1 odcinek
 function redeemReward(id) {
     const r = (state.rewards || []).find(x => x.id === id); if (!r) return;
-    const cost = Math.max(1, Number(r.cost) || 1);
-    if (credits() < cost) return showAlert(`Brak kartek!\n\nNa ten towar potrzeba ${cost}, a na koncie jest ${credits()}. Brakuje ${cost - credits()}. Do roboty!`);
-    showConfirm(`Wymienić ${cost} kart. na: ${r.name}?`, () => {
-        state.credits = credits() - cost;
+    if (credits() < 1) return showAlert("Brak ważnych odcinków!\n\nOdcinek dostajesz za każdy dzień, w którym wykonasz wszystkie zadania. Do roboty!");
+    showConfirm(`Zrealizować 1 odcinek na: ${r.name}?`, () => {
+        state.credits = credits() - 1;
         if (!Array.isArray(state.redemptions)) state.redemptions = [];
-        state.redemptions.unshift({ id: Date.now(), name: r.name, cost, date: todayYmd() });
+        state.redemptions.unshift({ id: Date.now(), name: r.name, cost: 1, date: todayYmd() });
         state.redemptions = state.redemptions.slice(0, 200);
         saveState(); renderKartki(); playSound('stamp');
-        showAlert(`TOWAR WYDANY!\n\n„${r.name}” – zasłużone. Smacznego/miłej zabawy, obywatelko!`);
+        showAlert(`TOWAR WYDANY!\n\n„${r.name}” – zasłużone, obywatelko!`);
     });
 }
 
@@ -323,8 +346,8 @@ function renderRaport() {
             <tr><td>Cele długoterminowe osiągnięte</td><td class="text-right font-bold">${goals.length}</td></tr>
             <tr><td>Notatki złożone do akt</td><td class="text-right font-bold">${notes}</td></tr>
             <tr><td>Raporty samokrytyki</td><td class="text-right font-bold">${reports}</td></tr>
-            <tr><td>Dni z kompletem zadań (zdobyte kartki)</td><td class="text-right font-bold">${Object.keys(state.creditDays || {}).filter(d => { const x = parseYmd(d); return !isNaN(x) && inRange(x.getTime()); }).length}</td></tr>
-            <tr><td>Kartki wydane na zachcianki</td><td class="text-right font-bold">${spent.reduce((a, r) => a + (Number(r.cost) || 0), 0)}</td></tr>
+            <tr><td>Dni z kompletem zadań (zdobyte odcinki)</td><td class="text-right font-bold">${Object.keys(state.creditDays || {}).filter(d => { const x = parseYmd(d); return !isNaN(x) && inRange(x.getTime()); }).length}</td></tr>
+            <tr><td>Odcinki zrealizowane na zachcianki</td><td class="text-right font-bold">${spent.length}</td></tr>
         </table>
         ${goals.length ? `<div class="text-[10px] mt-2"><span class="font-bold uppercase">Osiągnięte cele:</span> ${goals.map(g => esc(g.text)).join(', ')}</div>` : ''}
         <div class="relative h-24 mt-3"><div class="report-stamp ${rating[1]}">${rating[0]}</div></div>
@@ -553,6 +576,7 @@ function prlAfterInit() {
     if (!Array.isArray(state.rewards)) state.rewards = [];
     if (!Array.isArray(state.redemptions)) state.redemptions = [];
     renderKartki(); renderBackupInfo(); applyNightMode();
+    const cn = document.getElementById('citizen-name'); if (cn) cn.addEventListener('input', () => { const o = document.getElementById('kz-owner'); if (o) o.innerText = cn.value.trim() || '................'; });
     initTaskDrag(); initSearch(); initBackups();
     const tr = document.getElementById('task-repeat'); if (tr) tr.addEventListener('change', () => { if (document.activeElement) document.activeElement.blur(); });
 }
