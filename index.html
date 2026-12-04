@@ -29,7 +29,7 @@
             --paper-texture: repeating-linear-gradient(45deg, rgba(0,0,0,0.02) 0px, rgba(0,0,0,0.02) 2px, transparent 2px, transparent 4px);
             --ink-color: #1a1a1a;
             --stamp-red: #8c1c1c; 
-            --stamp-blue: #4b7db8; 
+            --stamp-blue: #7a5230; 
             --stamp-violet: #6020a0;
             --stamp-green: #15803d;
         }
@@ -93,7 +93,7 @@
         .calendar-cell { aspect-ratio: 1; border: 1px solid #a8a29e; background-color: rgba(255,255,255,0.2); position: relative; cursor: pointer; display: flex; flex-direction: column; padding: 1px; overflow: hidden; transition: background 0.1s; }
         .calendar-cell.weekend { background-color: rgba(140, 28, 28, 0.08) !important; color: #631212; }
         .calendar-cell.today { background-color: #fca5a5 !important; border: 2px solid #8c1c1c; }
-        .calendar-cell.active { background-color: #bfdbfe; }
+        .calendar-cell.active { background-color: #e6d3b3; }
         .calendar-cell.empty { background-color: transparent !important; border: none; cursor: default; pointer-events: none; }
         .cal-header { text-align: center; font-weight: bold; background-color: #a8a29e; padding: 1px; font-family: 'Courier Prime', monospace; font-size: 0.6rem; color: #1c1917; }
         .cal-event-text { font-size: 0.55rem; line-height: 1; word-break: break-word; text-align: center; font-weight: bold; margin-top: 1px; padding: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -103,7 +103,7 @@
         .holiday-other { background-color: rgba(87, 83, 78, 0.15) !important; color: #44403c !important; border-bottom: 1px dashed #57534e; }
         
         /* ZADANIA DODANE PRZEZ UŻYTKOWNIKA */
-        .user-event { background-color: rgba(255, 255, 255, 0.9); color: #1e3a8a; border: 1px solid transparent; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+        .user-event { background-color: rgba(255, 255, 255, 0.9); color: #4a3420; border: 1px solid transparent; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
         .weekend .user-event { border: 1px solid #8c1c1c !important; } /* Czerwona ramka na zadaniu wpisanym w weekend */
 
         .event-marker { width: 6px; height: 6px; background-color: #8c1c1c; border-radius: 50%; position: absolute; top: 2px; right: 2px; z-index: 5; box-shadow: 0 0 2px rgba(0,0,0,0.3); }
@@ -180,7 +180,7 @@
         .viewer-meta { font-size: 0.75rem; font-weight: bold; color: #444; margin-bottom: 0.5rem; }
         .viewer-title { font-family: 'Oswald', sans-serif; font-size: 2rem; color: #8c1c1c; text-transform: uppercase; margin: 0; line-height: 1.1; word-wrap: break-word; overflow-wrap: break-word; word-break: break-word; hyphens: auto; width: 100%; }
         @media (min-width: 768px) { .viewer-title { font-size: 3rem; } }
-        .viewer-tags { font-size: 0.875rem; color: #4b7db8; margin-top: 0.5rem; font-weight: bold; }
+        .viewer-tags { font-size: 0.875rem; color: #7a5230; margin-top: 0.5rem; font-weight: bold; }
         .viewer-content { font-size: 1.125rem; line-height: 1.6; color: #1a1a1a; white-space: pre-wrap; overflow-wrap: break-word; word-break: break-word; position: relative; z-index: 2; }
         .viewer-footer { margin-top: 5rem; text-align: right; font-family: 'Special Elite', cursive; color: #8c1c1c; opacity: 0.8; transform: rotate(-3deg); line-height: 1.2; text-transform: uppercase; position: relative; z-index: 2; }
         .close-viewer-btn { background-color: #8c1c1c; color: white; border: 3px solid #dcd0c0; font-family: 'Oswald', sans-serif; padding: 0.75rem 2rem; font-size: 1rem; cursor: pointer; text-transform: uppercase; box-shadow: 6px 6px 0px rgba(0,0,0,0.5); transition: transform 0.1s, box-shadow 0.1s; flex-shrink: 0; z-index: 99999; margin: 0 auto 4rem auto; display: block; width: 90%; max-width: 400px; text-align: center; }
@@ -214,13 +214,18 @@
         .task-item.drop-before { box-shadow: inset 0 4px 0 #8c1c1c; }
         .task-item.drop-after { box-shadow: inset 0 -4px 0 #8c1c1c; }
         .queue-nr { font-size: 9px; font-weight: bold; color: #8c1c1c; letter-spacing: 0.5px; }
-        .task-badge { font-size: 9px; font-weight: bold; color: #1e3a8a; }
+        .task-badge { font-size: 9px; font-weight: bold; color: #4a3420; }
         .task-more { font-weight: bold; font-size: 20px; padding: 4px 8px; color: #292524; border: 1px solid transparent; flex-shrink: 0; line-height: 1; }
         .task-more:hover, .task-more:active { border-color: #292524; background: rgba(255,255,255,0.4); }
         .flash-hit { animation: flashHit 0.7s ease-in-out 3; }
         @keyframes flashHit { 50% { background-color: #fde68a; } }
         .prl-small-btn { background: #292524; color: #dcd0c0; font-size: 10px; font-weight: bold; padding: 4px 8px; text-transform: uppercase; box-shadow: 0 2px 4px rgba(0,0,0,0.3); border: 1px solid #1a1a1a; white-space: nowrap; }
         .prl-small-btn:hover, .prl-small-btn:active { background: #000; }
+
+        #task-list.slide-from-right { animation: slideFromRight 0.22s ease-out; }
+        #task-list.slide-from-left { animation: slideFromLeft 0.22s ease-out; }
+        @keyframes slideFromRight { from { transform: translateX(40px); opacity: 0.2; } to { transform: none; opacity: 1; } }
+        @keyframes slideFromLeft { from { transform: translateX(-40px); opacity: 0.2; } to { transform: none; opacity: 1; } }
 
         /* ---- WYSZUKIWARKA ---- */
         .search-hit { padding: 8px; border-bottom: 1px dashed #a8a29e; cursor: pointer; text-align: left; }
@@ -254,7 +259,7 @@
         .kz-big { font-family: 'Oswald', sans-serif; font-size: 19px; letter-spacing: 1px; text-transform: uppercase; line-height: 1.1; font-weight: 700; }
         .kz-sub { font-size: 10px; text-transform: uppercase; font-weight: bold; }
         .kz-owner { font-size: 10px; margin: 6px 0; text-transform: uppercase; border-bottom: 1px dotted #8f1d1d; padding-bottom: 2px; }
-        .kz-owner span { font-family: 'Special Elite', cursive; font-size: 12px; color: #1c1c4a; text-transform: none; }
+        .kz-owner span { font-family: 'Special Elite', cursive; font-size: 12px; color: #2b1d11; text-transform: none; }
         .kz-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid #8f1d1d; margin: 6px 0; }
         .kz-cell { position: relative; aspect-ratio: 1 / 1.05; border: 1.5px dashed #8f1d1d; margin: -0.75px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; background: rgba(255,255,255,0.25); }
         .kz-cell .kz-c-code { font-size: 8px; position: absolute; top: 3px; left: 4px; }
@@ -284,19 +289,22 @@
         .kz-input::placeholder { color: #57534e; font-family: 'Courier Prime', monospace; font-size: 11px; font-weight: 700; }
         .kz-hist { font-size: 11px; font-weight: 700; color: #111; list-style: none; padding: 0; }
         .kz-hist li { padding: 1px 0; }
-        .kz-foot { font-size: 9px; font-weight: 800; color: #111; text-align: center; margin-top: 10px; padding-top: 4px; border-top: 2px solid #111; text-transform: uppercase; letter-spacing: 0.5px; }
 
         /* ---- KOMUNIKAT NA DOLE EKRANU ---- */
         #prl-toast { position: fixed; left: 50%; bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 200%); background: #1a1a1a; color: #dcd0c0; border: 2px solid #8c1c1c; padding: 10px 14px; font-family: 'Courier Prime', monospace; font-size: 12px; font-weight: bold; z-index: 100001; width: max-content; max-width: 90%; text-align: center; transition: transform 0.3s; box-shadow: 4px 4px 0 rgba(0,0,0,0.5); pointer-events: none; }
         #prl-toast.show { transform: translate(-50%, 0); }
 
         /* ---- TRYB NOCNY (GODZINA MILICYJNA) ---- */
-        /* Zielony ekran jak w Dzienniku Telewizyjnym: jasne tło -> ciemna zieleń, ciemny tekst -> jasna zieleń */
-        body.night-mode { background-color: #060906; background-image: radial-gradient(#0f170f 15%, transparent 16%), radial-gradient(#0f170f 15%, transparent 16%); }
-        body.night-mode .paper-sheet, body.night-mode #archive-fullscreen > .flex-1, body.night-mode .viewer-paper, body.night-mode .app-modal-window:not(.no-night) { filter: invert(1) grayscale(1) contrast(1.5) brightness(0.75) sepia(1) hue-rotate(55deg) saturate(1.5) brightness(0.8); }
+        /* Ciepła, ciemna szarość: papier -> ciemny, tekst -> jasny, bez jaskrawych barw */
+        body.night-mode { background-color: #141210; background-image: radial-gradient(#1c1a17 15%, transparent 16%), radial-gradient(#1c1a17 15%, transparent 16%); }
+        body.night-mode .paper-sheet, body.night-mode #archive-fullscreen > .flex-1, body.night-mode .viewer-paper, body.night-mode .app-modal-window:not(.no-night) { filter: invert(0.94) grayscale(1) sepia(0.25) contrast(1.25) brightness(0.7); }
         body.night-mode .paper-sheet img, body.night-mode #archive-fullscreen > .flex-1 img, body.night-mode .viewer-paper img, body.night-mode .app-modal-window:not(.no-night) img { filter: invert(1); }
-        body.night-mode #prl-toast { background: #0d120d; color: #d8f0d0; border-color: #3f5f3f; }
-        body.night-mode #archive-fullscreen, body.night-mode #note-viewer-overlay { background-color: #060906; }
+        /* Ciemne i kolorowe przyciski oraz paski przyciemnione, żeby w nocy nie raziły */
+        body.night-mode .paper-sheet :is([class*="bg-[#8c1c1c]"], [class*="bg-[#292524]"], [class*="bg-[#1c1917]"], [class*="bg-[#2b2b2b]"], [class*="bg-[#1a1a1a]"], [class*="bg-[#15803d]"], [class*="bg-[#7a5230]"], [class*="bg-[#4a3420]"], [class*="bg-[#8c1c1c]"], .prl-small-btn, #quote-banner),
+        body.night-mode .app-modal-window:not(.no-night) :is([class*="bg-[#8c1c1c]"], [class*="bg-[#2b2b2b]"], [class*="bg-[#7a5230]"], [class*="bg-[#292524]"]),
+        body.night-mode #archive-fullscreen > .flex-1 :is([class*="bg-[#8c1c1c]"], [class*="bg-[#292524]"], [class*="bg-[#2b2b2b]"], [class*="bg-[#7a5230]"]) { background-color: #9c9288 !important; color: #111 !important; border-color: #6b645c !important; }
+        body.night-mode #prl-toast { background: #1c1a17; color: #d6cfc4; border-color: #57534e; }
+        body.night-mode #archive-fullscreen, body.night-mode #note-viewer-overlay { background-color: #141210; }
     </style>
 </head>
 <body>
@@ -361,7 +369,7 @@
                     </div>
                     <input type="text" id="note-title-input" placeholder="TYTUŁ DOKUMENTU..." class="w-full bg-transparent border-b-2 border-gray-400 border-dashed outline-none font-bold font-['Courier_Prime'] text-xl md:text-2xl text-[#8c1c1c] placeholder-gray-500 pb-1">
                     <div class="flex flex-col sm:flex-row gap-2 mt-1">
-                        <textarea id="note-tags-input" rows="1" placeholder="#tagi (np. #ważne)..." class="flex-1 bg-transparent border-none outline-none font-['Courier_Prime'] text-sm text-[#4b7db8] placeholder-gray-500 resize-none overflow-hidden py-1"></textarea>
+                        <textarea id="note-tags-input" rows="1" placeholder="#tagi (np. #ważne)..." class="flex-1 bg-transparent border-none outline-none font-['Courier_Prime'] text-sm text-[#7a5230] placeholder-gray-500 resize-none overflow-hidden py-1"></textarea>
                         <select id="note-folder-select" class="bg-white border border-gray-400 font-mono text-xs p-1 outline-none h-8 min-w-[120px] shadow-sm"></select>
                     </div>
                 </div>
@@ -395,19 +403,19 @@
                         <div class="flex flex-col items-end">
                             <span class="text-[9px] sm:text-xs font-bold uppercase tracking-widest text-[#8c1c1c] rotate-[-1deg] border-2 border-[#8c1c1c] px-1 sm:px-2 py-0.5">Dokument Ścisłego Zarachowania</span>
                             <div class="flex flex-row gap-2 mt-2">
-                                <button id="install-button" onclick="installPWA()" class="bg-[#1e3a8a] text-white text-[10px] font-bold px-2 py-1 uppercase shadow-md hover:bg-blue-800 active:bg-blue-800 transition">INSTALACJA SYSTEMU</button>
+                                <button id="install-button" onclick="installPWA()" class="bg-[#4a3420] text-white text-[10px] font-bold px-2 py-1 uppercase shadow-md hover:bg-[#5f3f24] active:bg-[#5f3f24] transition">INSTALACJA SYSTEMU</button>
                                 <button onclick="window.requestFCMToken()" class="bg-[#8c1c1c] text-white text-[10px] font-bold px-2 py-1 uppercase shadow-md hover:bg-[#631212] active:bg-[#631212] transition">WŁĄCZ POWIADOMIENIA</button>
                             </div>
                             <div class="flex flex-row flex-wrap justify-end gap-2 mt-2">
-                                <button onclick="openSearch()" class="prl-small-btn">🔍 Szukaj</button>
-                                <button onclick="openDziennik(false)" class="prl-small-btn">📺 Dziennik</button>
-                                <button id="night-toggle" onclick="cycleNightMode()" class="prl-small-btn">🌙 Noc: auto</button>
+                                <button onclick="openSearch()" class="prl-small-btn">Szukaj</button>
+                                <button onclick="openDziennik(false)" class="prl-small-btn">Dziennik</button>
+                                <button id="night-toggle" onclick="cycleNightMode()" class="prl-small-btn">☾︎ Noc: auto</button>
                             </div>
                         </div>
                     </div>
                     <h2 class="text-xl font-bold text-[#292524] mb-6">Planer Robót Lokalnych</h2>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-sm font-mono">
-                        <div><label class="block text-[10px] uppercase font-bold text-gray-700">Obywatel(ka):</label><input type="text" id="citizen-name" value="Jan Kowalski" class="prl-input w-full font-bold text-lg"><select id="citizen-form" onchange="setFormaZwracania(this.value)" class="mt-1 w-full bg-transparent border border-dashed border-gray-500 text-[10px] font-mono py-0.5" aria-label="Forma zwracania się"><option value="auto">Zwracaj się: automatycznie</option><option value="k">Zwracaj się: „Obywatelko”</option><option value="m">Zwracaj się: „Obywatelu”</option></select></div>
+                        <div><label class="block text-[10px] uppercase font-bold text-gray-700">Obywatel(ka):</label><input type="text" id="citizen-name" value="Jan Kowalski" class="prl-input w-full font-bold text-lg"></div>
                         <div><label class="block text-[10px] uppercase font-bold text-gray-700">Data sporządzenia:</label><div id="date-display" class="border-b border-gray-500 py-1 font-bold cursor-pointer hover:bg-white/30 transition" onclick="resetCalendarToToday()"></div></div>
                     </div>
                 </div>
@@ -421,7 +429,7 @@
                         <div class="pinned-note-container p-4 text-center"></div>
                     </div>
 
-                    <div>
+                    <div id="czyn-swipe-zone" class="touch-pan-y">
                         <div class="flex items-end gap-2 mb-2 justify-between">
                             <h3 class="text-xl font-bold uppercase border-b-4 border-[#1c1917] inline-block pr-4">Czyn Społeczny</h3>
                         </div>
@@ -435,7 +443,7 @@
                         
                         <div class="flex flex-wrap gap-2 mb-4">
                             <input type="text" id="task-input" class="prl-input flex-1 min-w-[160px] text-base bg-white/20" placeholder="Wpisz zadanie ogólne...">
-                            <select id="task-repeat" class="bg-white/40 border border-[#57534e] text-xs font-mono px-1 h-9" title="Powtarzanie zadania" aria-label="Powtarzanie zadania"><option value="none">jednorazowe</option><option value="daily">🔁 codziennie</option><option value="2d">🔁 co 2 dni</option><option value="3d">🔁 co 3 dni</option><option value="weekly">🔁 co tydzień</option><option value="monthly">🔁 co miesiąc</option></select>
+                            <select id="task-repeat" class="bg-white/40 border border-[#57534e] text-xs font-mono px-1 h-9" title="Powtarzanie zadania" aria-label="Powtarzanie zadania"><option value="none">jednorazowe</option><option value="daily">↻ codziennie</option><option value="2d">↻ co 2 dni</option><option value="3d">↻ co 3 dni</option><option value="weekly">↻ co tydzień</option><option value="monthly">↻ co miesiąc</option></select>
                             <button onclick="addTask()" class="bg-[#292524] text-[#e7e5e4] border border-[#1c1917] px-4 py-2 font-bold uppercase text-xs hover:bg-black active:bg-black transition shadow-sm">Zatwierdź</button>
                         </div>
 
@@ -445,9 +453,9 @@
                             <div class="flex justify-between text-[10px] font-bold uppercase mb-1">
                                 <span>Wykonanie Zadań (Wszystkie Wydziały):</span><span id="task-progress-text">0%</span>
                             </div>
-                            <div class="h-4 border border-[#44403c] p-[1px] bg-white/30"><div id="task-progress-bar" class="h-full bg-[#1e3a8a] w-0 transition-all duration-500"></div></div>
-                            <p class="text-[9px] mt-1 text-gray-700 italic">Przeciągnij ☰, aby zmienić kolejność. ⋯ – opcje zadania (powtarzanie, wydział).</p>
-                            <button onclick="openRaport()" class="w-full mt-3 bg-[#1e3a8a] text-white font-bold uppercase text-xs py-2 border border-[#0f1f4a] shadow-sm hover:bg-[#162c6b] active:bg-[#162c6b] transition font-['Oswald'] tracking-wider">📊 Sprawozdanie z wykonania planu</button>
+                            <div class="h-4 border border-[#44403c] p-[1px] bg-white/30"><div id="task-progress-bar" class="h-full bg-[#4a3420] w-0 transition-all duration-500"></div></div>
+                            <p class="text-[9px] mt-1 text-gray-700 italic">Przesuń palcem w bok, aby zmienić wydział. Przeciągnij ☰, aby zmienić kolejność. ⋯ – opcje zadania.</p>
+                            <button onclick="openRaport()" class="w-full mt-3 bg-[#4a3420] text-white font-bold uppercase text-xs py-2 border border-[#2b1d11] shadow-sm hover:bg-[#3a2818] active:bg-[#3a2818] transition font-['Oswald'] tracking-wider">Sprawozdanie z wykonania planu</button>
                         </div>
                     </div>
                     
@@ -466,29 +474,7 @@
                         <button onclick="setTimeout(() => this.blur(), 100); openModalUI('archive-fullscreen')" class="w-full transition shadow-[6px_6px_0px_rgba(0,0,0,0.4)] active:translate-y-1 active:shadow-[3px_3px_0px_rgba(0,0,0,0.6)] md:hover:translate-y-1 md:hover:shadow-[3px_3px_0px_rgba(0,0,0,0.6)] overflow-hidden border-4 border-[#1a1a1a] bg-[#292524] p-0 cursor-pointer mb-4"><img src="tablicanotatek.png" alt="Notatnik Archiwalny" class="w-full h-auto block"></button>
                     </div>
 
-                    <div class="mt-4"><h3 class="text-sm font-bold uppercase mb-1">PROTOKÓŁ SAMOKRYTYKI</h3><div class="border border-gray-500 p-3 bg-white/30"><label class="sc-label">PRZEDMIOT UCHYBIENIA:</label><select id="sc-subject" class="sc-input"><option value="lenistwo">LENISTWO</option><option value="media">DYWERSJA UWAGI PRZEZ MEDIA KOLOROWE</option><option value="rzeczywistosc">STANOWCZA ODMOWA WSPÓŁPRACY Z RZECZYWISTOŚCIĄ</option><option value="wola">CHWILOWY NIEDOWŁAD WOLI</option></select><label class="sc-label">OPIS CZYNU:</label><input type="text" id="sc-desc" class="sc-input selectable-text" placeholder="Co poszło nie tak?"><label class="sc-label">UZASADNIENIE IDEOWE:</label><input type="text" id="sc-reason" class="sc-input selectable-text" placeholder="Dlaczego?"><label class="sc-label">DEKLARACJA POPRAWY:</label><input type="text" id="sc-fix" class="sc-input selectable-text" placeholder="Obietnica na jutro"><button onclick="submitSelfCriticism()" class="w-full bg-[#8c1c1c] text-white border-2 border-[#3d0808] font-bold py-1 text-xs hover:bg-[#631212] active:bg-[#631212] transition mt-2 font-['Oswald'] tracking-wider uppercase">Złóż raport</button></div></div>
-                    <div class="mt-4"><h3 class="text-sm font-bold uppercase mb-1">ARCHIWUM PRZEWINIEŃ:</h3><ul id="sc-history-list" class="space-y-2 max-h-40 overflow-y-auto pr-1 custom-scrollbar border-t border-gray-500 pt-2"></ul></div>
-                </div>
-
-                <div class="lg:col-span-5 space-y-6 relative z-10">
-                    <div id="calendar-swipe-zone" class="bg-white/30 p-2 border border-gray-500 shadow-sm relative touch-pan-y">
-                        <div class="absolute -top-2 left-1/2 transform -translate-x-1/2 w-3 h-3 rounded-full bg-[#444] border-2 border-[#222] shadow-[2px_3px_5px_rgba(0,0,0,0.5)] z-20"></div>
-                        <div class="flex justify-between items-center mb-2 border-b border-gray-500 pb-1 mt-2">
-                            <button onclick="changeMonth(-1)" class="font-bold hover:text-[#8c1c1c] active:text-[#8c1c1c] px-2 text-lg hover:bg-gray-300 active:bg-gray-300 transition">&lt;</button>
-                            <h3 id="calendar-month-year" class="text-center font-bold uppercase text-xs cursor-pointer hover:bg-gray-400 active:bg-gray-400 px-2 py-1 rounded transition" onclick="openJumpDateModal()" title="Zmień miesiąc/rok"></h3>
-                            <button onclick="changeMonth(1)" class="font-bold hover:text-[#8c1c1c] active:text-[#8c1c1c] px-2 text-lg hover:bg-gray-300 active:bg-gray-300 transition">&gt;</button>
-                        </div>
-                        <div id="calendar-grid" class="calendar-grid"></div>
-                        <p class="text-[8px] text-center mt-2 text-gray-600 uppercase leading-tight">Wskazówka: Możesz przewijać miesiące palcem ↔<br>lub kliknąć w miesiąc u góry.</p>
-                    </div>
-                    
-                    <div class="border-2 border-gray-500 p-4 bg-[#d1d5db] relative">
-                        <div class="flex flex-col gap-2 mb-2 border-b border-gray-500 pb-2"><span class="text-[10px] font-bold uppercase">Tryb stemplowania:</span><div class="flex gap-2"><label class="flex items-center cursor-pointer"><input type="radio" name="stampMode" value="manual" onchange="setStampMode('manual')" class="mr-1 accent-[#8c1c1c]"><span class="text-[10px] font-mono">Inicjatywa Własna</span></label><label class="flex items-center cursor-pointer"><input type="radio" name="stampMode" value="random" onchange="setStampMode('random')" class="mr-1 accent-[#8c1c1c]"><span class="text-[10px] font-mono">Przydział Centralny</span></label></div></div>
-                        <div class="flex justify-between items-center bg-[#292524] text-[#e7e5e4] px-2 py-1 mb-3"><h3 class="text-xs font-bold uppercase">Pieczątki:</h3></div>
-                        <div class="grid grid-cols-2 gap-2 max-h-80 overflow-y-auto pr-1 custom-scrollbar transition-opacity duration-300" id="stamps-gallery"></div>
-                        <p class="text-[9px] mt-2 text-center leading-tight border-t border-gray-500 pt-2"><span class="font-bold">ZASADY:</span> wszystkie wzory są dostępne bezpłatnie.</p>
-                    </div>
-
+                    <div class="mt-6">
                     <div id="kartki-section" class="kz-card">
                         <div class="kz-head">
                             <div class="kz-title"><div class="kz-small">Polska Rzeczpospolita Ludowa</div><div class="kz-big">Kartka zaopatrzenia</div><div class="kz-sub">na zachcianki • <span id="kz-month"></span></div></div>
@@ -503,13 +489,38 @@
                         <div class="kz-add"><input type="text" id="reward-name" maxlength="60" placeholder="dopisz towar, np. kawa na mieście" class="kz-input selectable-text" aria-label="Nazwa towaru"><button onclick="addReward()" class="kz-btn">Dopisz</button></div>
                         <div id="kz-hist-label" class="kz-label">Zrealizowano</div>
                         <ul id="kartki-history" class="kz-hist"></ul>
-                        <div class="kz-foot">Zgubionej kartki nie wydaje się ponownie. Odstąpienie odcinków innej osobie karalne!</div>
+                    </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 space-y-6 relative z-10">
+                    <div id="calendar-swipe-zone" class="bg-white/30 p-2 border border-gray-500 shadow-sm relative touch-pan-y">
+                        <div class="absolute -top-2 left-1/2 transform -translate-x-1/2 w-3 h-3 rounded-full bg-[#444] border-2 border-[#222] shadow-[2px_3px_5px_rgba(0,0,0,0.5)] z-20"></div>
+                        <div class="flex justify-between items-center mb-2 border-b border-gray-500 pb-1 mt-2">
+                            <button onclick="changeMonth(-1)" class="font-bold hover:text-[#8c1c1c] active:text-[#8c1c1c] px-2 text-lg hover:bg-gray-300 active:bg-gray-300 transition">&lt;</button>
+                            <h3 id="calendar-month-year" class="text-center font-bold uppercase text-xs cursor-pointer hover:bg-gray-400 active:bg-gray-400 px-2 py-1 rounded transition" onclick="openJumpDateModal()" title="Zmień miesiąc/rok"></h3>
+                            <button onclick="changeMonth(1)" class="font-bold hover:text-[#8c1c1c] active:text-[#8c1c1c] px-2 text-lg hover:bg-gray-300 active:bg-gray-300 transition">&gt;</button>
+                        </div>
+                        <div id="calendar-grid" class="calendar-grid"></div>
+                        <p class="text-[8px] text-center mt-2 text-gray-600 uppercase leading-tight">Wskazówka: Możesz przewijać miesiące palcem ↔<br>lub kliknąć w miesiąc u góry.</p>
+                    </div>
+                    
+                    <div class="border-2 border-gray-500 p-3 bg-white/20 relative shadow-sm">
+                    <div><h3 class="text-sm font-bold uppercase mb-1">PROTOKÓŁ SAMOKRYTYKI</h3><div class="border border-gray-500 p-3 bg-white/30"><label class="sc-label">PRZEDMIOT UCHYBIENIA:</label><select id="sc-subject" class="sc-input"><option value="lenistwo">LENISTWO</option><option value="media">DYWERSJA UWAGI PRZEZ MEDIA KOLOROWE</option><option value="rzeczywistosc">STANOWCZA ODMOWA WSPÓŁPRACY Z RZECZYWISTOŚCIĄ</option><option value="wola">CHWILOWY NIEDOWŁAD WOLI</option></select><label class="sc-label">OPIS CZYNU:</label><input type="text" id="sc-desc" class="sc-input selectable-text" placeholder="Co poszło nie tak?"><label class="sc-label">UZASADNIENIE IDEOWE:</label><input type="text" id="sc-reason" class="sc-input selectable-text" placeholder="Dlaczego?"><label class="sc-label">DEKLARACJA POPRAWY:</label><input type="text" id="sc-fix" class="sc-input selectable-text" placeholder="Obietnica na jutro"><button onclick="submitSelfCriticism()" class="w-full bg-[#8c1c1c] text-white border-2 border-[#3d0808] font-bold py-1 text-xs hover:bg-[#631212] active:bg-[#631212] transition mt-2 font-['Oswald'] tracking-wider uppercase">Złóż raport</button></div></div>
+                    <div class="mt-4"><h3 class="text-sm font-bold uppercase mb-1">ARCHIWUM PRZEWINIEŃ:</h3><ul id="sc-history-list" class="space-y-2 max-h-40 overflow-y-auto pr-1 custom-scrollbar border-t border-gray-500 pt-2"></ul></div>
+                    </div>
+
+                    <div class="border-2 border-gray-500 p-4 bg-[#d1d5db] relative">
+                        <div class="flex flex-col gap-2 mb-2 border-b border-gray-500 pb-2"><span class="text-[10px] font-bold uppercase">Tryb stemplowania:</span><div class="flex gap-2"><label class="flex items-center cursor-pointer"><input type="radio" name="stampMode" value="manual" onchange="setStampMode('manual')" class="mr-1 accent-[#8c1c1c]"><span class="text-[10px] font-mono">Inicjatywa Własna</span></label><label class="flex items-center cursor-pointer"><input type="radio" name="stampMode" value="random" onchange="setStampMode('random')" class="mr-1 accent-[#8c1c1c]"><span class="text-[10px] font-mono">Przydział Centralny</span></label></div></div>
+                        <div class="flex justify-between items-center bg-[#292524] text-[#e7e5e4] px-2 py-1 mb-3"><h3 class="text-xs font-bold uppercase">Pieczątki:</h3></div>
+                        <div class="grid grid-cols-2 gap-2 max-h-80 overflow-y-auto pr-1 custom-scrollbar transition-opacity duration-300" id="stamps-gallery"></div>
+                        <p class="text-[9px] mt-2 text-center leading-tight border-t border-gray-500 pt-2"><span class="font-bold">ZASADY:</span> wszystkie wzory są dostępne bezpłatnie.</p>
                     </div>
 
                     <div class="border-2 border-gray-500 p-4 bg-white/30 relative shadow-sm">
-                        <h3 class="text-sm font-bold uppercase text-[#4b7db8] mb-2 pl-2 border-l-4 border-[#4b7db8]">Bezpieczeństwo Danych</h3>
+                        <h3 class="text-sm font-bold uppercase text-[#7a5230] mb-2 pl-2 border-l-4 border-[#7a5230]">Bezpieczeństwo Danych</h3>
                         <div class="flex flex-row gap-2"><button onclick="exportData()" class="flex-1 bg-[#292524] text-[#dcd0c0] font-bold text-[10px] uppercase border border-[#1a1a1a] py-2 shadow-sm hover:bg-black active:bg-black transition">POBIERZ KOPIĘ</button><button onclick="document.getElementById('import-upload').click()" class="flex-1 bg-[#dcd0c0] text-[#1a1a1a] font-bold text-[10px] uppercase border border-[#1a1a1a] py-2 shadow-sm hover:bg-gray-300 active:bg-gray-300 transition">WGRAJ KOPIĘ</button><input type="file" id="import-upload" class="hidden" accept=".json" onchange="importData(this)"></div>
-                        <div class="flex flex-row gap-2 mt-2"><button id="btn-share-backup" onclick="shareBackup()" class="hidden flex-1 bg-[#4b7db8] text-white font-bold text-[10px] uppercase border border-[#1a1a1a] py-2 shadow-sm hover:bg-[#3a6597] active:bg-[#3a6597] transition">WYŚLIJ KOPIĘ (Dysk, e-mail)</button><button onclick="openBackups()" class="flex-1 bg-white/60 text-[#1a1a1a] font-bold text-[10px] uppercase border border-[#1a1a1a] py-2 shadow-sm hover:bg-white active:bg-white transition">KOPIE AUTOMATYCZNE</button></div>
+                        <div class="flex flex-row gap-2 mt-2"><button id="btn-share-backup" onclick="shareBackup()" class="hidden flex-1 bg-[#7a5230] text-white font-bold text-[10px] uppercase border border-[#1a1a1a] py-2 shadow-sm hover:bg-[#5f3f24] active:bg-[#5f3f24] transition">WYŚLIJ KOPIĘ (Dysk, e-mail)</button><button onclick="openBackups()" class="flex-1 bg-white/60 text-[#1a1a1a] font-bold text-[10px] uppercase border border-[#1a1a1a] py-2 shadow-sm hover:bg-white active:bg-white transition">KOPIE AUTOMATYCZNE</button></div>
                         <p id="backup-info" class="text-[9px] mt-2 text-center font-bold leading-tight"></p>
                         <p class="text-[9px] mt-1 text-center leading-tight border-t border-gray-500 pt-2 text-gray-700 italic">Telefon sam robi kopię codziennie (5 ostatnich dni). Raz w tygodniu przypomni o kopii poza telefonem.</p>
                     </div>
@@ -528,18 +539,18 @@
         <input type="number" id="jump-day" class="w-1/4 bg-white border-2 border-gray-600 p-2 font-mono outline-none text-sm shadow-inner text-center" min="1" max="31">
         <select id="jump-month" class="w-2/4 bg-white border-2 border-gray-600 p-2 font-mono outline-none text-sm shadow-inner cursor-pointer"><option value="0">Styczeń</option><option value="1">Luty</option><option value="2">Marzec</option><option value="3">Kwiecień</option><option value="4">Maj</option><option value="5">Czerwiec</option><option value="6">Lipiec</option><option value="7">Sierpień</option><option value="8">Wrzesień</option><option value="9">Październik</option><option value="10">Listopad</option><option value="11">Grudzień</option></select>
         <input type="number" id="jump-year" class="w-1/4 bg-white border-2 border-gray-600 p-2 font-mono outline-none text-sm shadow-inner text-center">
-    </div><div class="flex gap-2"><button type="button" onclick="closeModalUI('jump-date-modal')" class="flex-1 px-2 py-2 border-2 border-[#2b2b2b] font-bold uppercase hover:bg-gray-300 active:bg-gray-300 transition text-xs">Anuluj</button><button type="button" onclick="executeJumpToToday()" class="flex-1 px-2 py-2 bg-[#8c1c1c] text-white font-bold uppercase hover:bg-[#631212] active:bg-[#631212] transition text-xs">Dziś</button><button type="button" onclick="executeJumpDate()" class="flex-1 px-2 py-2 bg-[#4b7db8] text-white font-bold uppercase hover:bg-[#3a6597] active:bg-[#3a6597] transition text-xs">Przenieś</button></div></div></div>
+    </div><div class="flex gap-2"><button type="button" onclick="closeModalUI('jump-date-modal')" class="flex-1 px-2 py-2 border-2 border-[#2b2b2b] font-bold uppercase hover:bg-gray-300 active:bg-gray-300 transition text-xs">Anuluj</button><button type="button" onclick="executeJumpToToday()" class="flex-1 px-2 py-2 bg-[#8c1c1c] text-white font-bold uppercase hover:bg-[#631212] active:bg-[#631212] transition text-xs">Dziś</button><button type="button" onclick="executeJumpDate()" class="flex-1 px-2 py-2 bg-[#7a5230] text-white font-bold uppercase hover:bg-[#5f3f24] active:bg-[#5f3f24] transition text-xs">Przenieś</button></div></div></div>
     <div id="diploma-modal" class="app-modal-overlay" style="align-items: flex-start; overflow-y: auto; padding-top: calc(2rem + env(safe-area-inset-top, 0px)); padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));"><div class="app-modal-window no-night my-auto p-0 bg-transparent border-none shadow-none w-[95%] max-w-[500px] relative flex flex-col items-center shrink-0"><div id="diploma-capture-area" class="relative w-full shadow-[15px_15px_30px_rgba(0,0,0,0.9)] bg-white"><button id="btn-download-diploma" onclick="downloadDiploma()" class="absolute top-2 right-2 bg-[#8c1c1c] text-white border-2 border-[#dcd0c0] font-['Oswald'] tracking-wider px-3 py-1 text-xs sm:text-sm hover:bg-[#631212] transition z-50 shadow-[2px_2px_0_rgba(0,0,0,0.5)] active:translate-y-[1px] active:shadow-none flex items-center justify-center gap-1"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>ZAPISZ</button><img id="diploma-bg-img" src="diplomprl.png" alt="Dyplom P.R.L" class="w-full h-auto block rounded-sm border-2 border-[#1a1a1a]"><div id="diploma-goal" class="absolute text-center left-1/2 -translate-x-1/2 text-[#1a1a1a] font-['Courier_Prime'] font-bold text-base sm:text-xl md:text-2xl leading-tight" style="top: 48%;"></div><div id="diploma-citizen" class="absolute w-[85%] text-center left-1/2 -translate-x-1/2 text-[#1a1a1a] font-['Courier_Prime'] tracking-widest text-xl sm:text-2xl md:text-3xl" style="top: 69.5%;"></div><div id="diploma-left-text" class="absolute text-left text-[#1a1a1a] font-['Special_Elite'] transition-all duration-300" style="bottom: 15%; left: 10%;"><span class="text-[8px] sm:text-[10px] text-gray-700 block mb-1">Data nadania:</span><strong id="diploma-date" class="text-xs sm:text-sm md:text-base"></strong></div><div id="diploma-right-text" class="absolute text-right text-[#1a1a1a] font-['Special_Elite'] transition-all duration-300" style="bottom: 15%; right: 10%;"><span class="text-[8px] sm:text-[10px] text-gray-700 block mb-1">Z ramienia:</span><strong class="text-xs sm:text-sm md:text-base leading-tight block">P.R.L<br>Planer Robót Lokalnych</strong></div></div><button onclick="closeModalUI('diploma-modal')" class="w-full mt-6 bg-[#8c1c1c] text-white border-2 border-[#3d0808] font-bold py-3 text-sm hover:bg-[#631212] active:bg-[#631212] transition font-['Oswald'] tracking-wider uppercase shadow-[3px_3px_0_rgba(0,0,0,0.5)] active:translate-y-1 active:shadow-none">ZAMKNIJ</button></div></div>
     <div id="event-modal" class="app-modal-overlay"><div class="app-modal-window" style="max-width: 400px; width: 95%;"><h3 class="font-bold text-xl mb-4 text-[#8c1c1c] uppercase border-b-2 border-gray-600 pb-2 font-['Oswald']">WEZWANIA NA DZIEŃ</h3><p class="text-sm font-bold mb-2 font-mono">DATA: <span id="event-date-display" class="text-[#8c1c1c] text-lg"></span></p><div id="existing-events-container" class="mb-4 max-h-60 overflow-y-auto custom-scrollbar border border-gray-400 bg-white/50 text-left p-2 hidden shadow-inner"><ul id="existing-events-list" class="space-y-2"></ul></div><label class="block text-[10px] uppercase font-bold mb-1 text-left">Nowe zgłoszenie:</label><textarea id="event-input" class="w-full bg-white border-2 border-gray-600 p-2 font-mono mb-2 outline-none text-sm shadow-inner resize-none custom-scrollbar selectable-text overflow-x-hidden" rows="6" placeholder="Treść zadania..."></textarea><label class="block text-[10px] uppercase font-bold mb-1 text-left">Powtarzalność:</label><select id="event-recurrence" class="w-full bg-white border-2 border-gray-600 p-1 font-mono mb-4 outline-none text-xs shadow-inner cursor-pointer"><option value="none">Nie powtarza się</option><option value="daily">Codziennie</option><option value="weekly">Co tydzień</option><option value="monthly">Co miesiąc</option><option value="yearly">Co rok</option></select><div class="flex gap-2"><button onclick="closeModalUI('event-modal')" class="flex-1 px-2 py-2 border-2 border-[#2b2b2b] font-bold uppercase hover:bg-gray-300 active:bg-gray-300 transition text-xs">Zamknij</button><button id="btn-save-event" onclick="saveNewEvent()" class="flex-1 px-2 py-2 bg-[#8c1c1c] text-white font-bold uppercase hover:bg-[#631212] active:bg-[#631212] transition text-xs">Dodaj</button></div></div></div>
     <div id="add-goal-modal" class="app-modal-overlay"><div class="app-modal-window"><h3 class="font-bold text-xl mb-4 text-[#8c1c1c] uppercase border-b-2 border-gray-600 pb-2 font-['Oswald']">NOWY CEL</h3><label class="block text-[10px] uppercase font-bold mb-1 text-left">Nazwa celu:</label><textarea id="goal-name" class="sc-input bg-white mb-2 resize-none custom-scrollbar selectable-text" rows="4" placeholder="np. Radio"></textarea><div class="flex gap-2"><div class="flex-1"><label class="block text-[10px] uppercase font-bold mb-1 text-left">Wartość Docelowa:</label><input type="number" id="goal-target" class="sc-input bg-white mb-2" placeholder="np. 500"></div><div class="w-1/3"><label class="block text-[10px] uppercase font-bold mb-1 text-left">Jedn.:</label><select id="goal-unit" class="sc-input bg-white mb-2 h-8"><option value="zł">zł</option><option value="str.">str.</option><option value="min.">min.</option><option value="ml">ml</option><option value="%">%</option><option value="km">km</option><option value="kg">kg</option><option value="szt.">szt.</option><option value="godz.">godz.</option><option value="pkt">pkt</option></select></div></div><div class="flex gap-4 mt-4"><button onclick="closeModalUI('add-goal-modal')" class="flex-1 px-2 py-2 border-2 border-[#2b2b2b] font-bold uppercase hover:bg-gray-300 active:bg-gray-300 transition">Anuluj</button><button onclick="saveNewGoal()" class="flex-1 px-2 py-2 bg-[#8c1c1c] text-white font-bold uppercase hover:bg-[#631212] active:bg-[#631212] transition">Zatwierdź</button></div></div></div>
-    <div id="edit-goal-modal" class="app-modal-overlay"><div class="app-modal-window"><h3 class="font-bold text-xl mb-4 text-[#8c1c1c] uppercase border-b-2 border-gray-600 pb-2 font-['Oswald']">EDYCJA PLANU</h3><input type="hidden" id="edit-goal-id"><label class="block text-[10px] uppercase font-bold mb-1 text-left">Nazwa celu:</label><textarea id="edit-goal-name" class="sc-input bg-white mb-2 resize-none custom-scrollbar selectable-text" rows="4"></textarea><div class="flex gap-2 mb-2"><div class="flex-1"><label class="block text-[10px] uppercase font-bold mb-1 text-left">Wartość Docelowa:</label><input type="number" id="edit-goal-target" class="sc-input bg-white mb-2"></div><div class="w-1/3"><label class="block text-[10px] uppercase font-bold mb-1 text-left">Jedn.:</label><select id="edit-goal-unit" class="sc-input bg-white mb-2 h-8"><option value="zł">zł</option><option value="str.">str.</option><option value="min.">min.</option><option value="ml">ml</option><option value="%">%</option><option value="km">km</option><option value="kg">kg</option><option value="szt.">szt.</option><option value="godz.">godz.</option><option value="pkt">pkt</option></select></div></div><label class="block text-[10px] uppercase font-bold mb-1 text-left">Obecny stan wykonania (ręczna korekta):</label><input type="number" id="edit-goal-current" class="sc-input bg-white mb-4" placeholder="0"><div class="flex gap-4"><button onclick="closeModalUI('edit-goal-modal')" class="flex-1 px-2 py-2 border-2 border-[#2b2b2b] font-bold uppercase hover:bg-gray-300 active:bg-gray-300 transition">Anuluj</button><button onclick="saveEditedGoal()" class="flex-1 px-2 py-2 bg-[#4b7db8] text-white font-bold uppercase hover:bg-[#3a6597] active:bg-[#3a6597] transition">Aktualizuj</button></div></div></div>
+    <div id="edit-goal-modal" class="app-modal-overlay"><div class="app-modal-window"><h3 class="font-bold text-xl mb-4 text-[#8c1c1c] uppercase border-b-2 border-gray-600 pb-2 font-['Oswald']">EDYCJA PLANU</h3><input type="hidden" id="edit-goal-id"><label class="block text-[10px] uppercase font-bold mb-1 text-left">Nazwa celu:</label><textarea id="edit-goal-name" class="sc-input bg-white mb-2 resize-none custom-scrollbar selectable-text" rows="4"></textarea><div class="flex gap-2 mb-2"><div class="flex-1"><label class="block text-[10px] uppercase font-bold mb-1 text-left">Wartość Docelowa:</label><input type="number" id="edit-goal-target" class="sc-input bg-white mb-2"></div><div class="w-1/3"><label class="block text-[10px] uppercase font-bold mb-1 text-left">Jedn.:</label><select id="edit-goal-unit" class="sc-input bg-white mb-2 h-8"><option value="zł">zł</option><option value="str.">str.</option><option value="min.">min.</option><option value="ml">ml</option><option value="%">%</option><option value="km">km</option><option value="kg">kg</option><option value="szt.">szt.</option><option value="godz.">godz.</option><option value="pkt">pkt</option></select></div></div><label class="block text-[10px] uppercase font-bold mb-1 text-left">Obecny stan wykonania (ręczna korekta):</label><input type="number" id="edit-goal-current" class="sc-input bg-white mb-4" placeholder="0"><div class="flex gap-4"><button onclick="closeModalUI('edit-goal-modal')" class="flex-1 px-2 py-2 border-2 border-[#2b2b2b] font-bold uppercase hover:bg-gray-300 active:bg-gray-300 transition">Anuluj</button><button onclick="saveEditedGoal()" class="flex-1 px-2 py-2 bg-[#7a5230] text-white font-bold uppercase hover:bg-[#5f3f24] active:bg-[#5f3f24] transition">Aktualizuj</button></div></div></div>
 
     <!-- OPCJE ZADANIA -->
     <div id="task-options-modal" class="app-modal-overlay"><div class="app-modal-window" style="max-width: 380px; width: 92%;"><h3 class="font-bold text-xl mb-4 text-[#8c1c1c] uppercase border-b-2 border-gray-600 pb-2 font-['Oswald']">KARTA ZADANIA</h3>
         <label class="block text-[10px] uppercase font-bold mb-1 text-left" for="to-text">Treść:</label><input type="text" id="to-text" class="w-full bg-white border-2 border-gray-600 p-2 font-mono mb-3 outline-none text-sm selectable-text">
         <div class="flex gap-2 mb-3"><div class="flex-1"><label class="block text-[10px] uppercase font-bold mb-1 text-left" for="to-repeat">Powtarzanie:</label><select id="to-repeat" class="w-full bg-white border-2 border-gray-600 p-1 font-mono text-xs h-9"><option value="none">jednorazowe</option><option value="daily">codziennie</option><option value="2d">co 2 dni</option><option value="3d">co 3 dni</option><option value="weekly">co tydzień</option><option value="monthly">co miesiąc</option></select></div><div class="flex-1"><label class="block text-[10px] uppercase font-bold mb-1 text-left" for="to-dep">Wydział:</label><select id="to-dep" class="w-full bg-white border-2 border-gray-600 p-1 font-mono text-xs h-9"><option value="ogolny">Ogólny</option><option value="zaopatrzenie">Zaopatrzenie</option><option value="domowy">Domowy</option><option value="sluzbowy">Służbowy</option></select></div></div>
-        <p id="to-info" class="text-[10px] font-bold text-[#1e3a8a] mb-2 text-left"></p>
-        <button onclick="moveTaskToFront()" class="w-full mb-3 px-2 py-2 bg-[#2b2b2b] text-white font-bold uppercase text-xs hover:bg-black active:bg-black transition">⚡ Na początek kolejki</button>
+        <p id="to-info" class="text-[10px] font-bold text-[#4a3420] mb-2 text-left"></p>
+        <button onclick="moveTaskToFront()" class="w-full mb-3 px-2 py-2 bg-[#2b2b2b] text-white font-bold uppercase text-xs hover:bg-black active:bg-black transition">↑ Na początek kolejki</button>
         <div class="flex gap-2"><button onclick="closeModalUI('task-options-modal')" class="flex-1 px-2 py-2 border-2 border-[#2b2b2b] font-bold uppercase hover:bg-gray-300 active:bg-gray-300 transition text-xs">Anuluj</button><button onclick="saveTaskOptions()" class="flex-1 px-2 py-2 bg-[#8c1c1c] text-white font-bold uppercase hover:bg-[#631212] active:bg-[#631212] transition text-xs">Zapisz</button></div>
     </div></div>
 
@@ -580,9 +591,9 @@
                     openModalUI('archive-fullscreen'); createNewNoteMobile(); 
                     let finalHtml = ''; let textContent = urlParams.get('text') || ''; let urlContent = urlParams.get('url') || '';
                     if (urlParams.get('title')) { const tInput = document.getElementById('note-title-input'); if (tInput) tInput.value = urlParams.get('title').substring(0, 40); finalHtml += `<span style="font-weight:bold; font-size:1.1em;">${esc(urlParams.get('title'))}</span><br><br>`; }
-                    textContent = esc(textContent).replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" contenteditable="false" style="color:#103090; text-decoration:underline; font-weight:bold;">$1</a>');
+                    textContent = esc(textContent).replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" contenteditable="false" style="color:#6b4423; text-decoration:underline; font-weight:bold;">$1</a>');
                     if (textContent) { finalHtml += `${textContent}<br><br>`; }
-                    const okUrl = safeUrl(urlContent); if (okUrl && !textContent.includes(esc(okUrl)) && !textContent.includes(esc(urlContent))) { finalHtml += `<a href="${esc(okUrl)}" target="_blank" rel="noopener" contenteditable="false" style="color:#103090; text-decoration:underline; font-weight:bold;">${esc(okUrl)}</a><br>`; }
+                    const okUrl = safeUrl(urlContent); if (okUrl && !textContent.includes(esc(okUrl)) && !textContent.includes(esc(urlContent))) { finalHtml += `<a href="${esc(okUrl)}" target="_blank" rel="noopener" contenteditable="false" style="color:#6b4423; text-decoration:underline; font-weight:bold;">${esc(okUrl)}</a><br>`; }
                     const editor = document.getElementById('note-editor'); if (editor) { editor.innerHTML = finalHtml; scheduleSave(); }
                     window.history.replaceState({}, document.title, window.location.pathname);
                 });
@@ -1054,8 +1065,8 @@
             if(evs.length > 0) { 
                 modalHtml += evs.map(e => `
                     <li class="flex justify-between items-start bg-gray-200 border border-gray-400 p-2 mb-1">
-                        <div class="flex-1 text-[11px] break-words whitespace-normal font-mono leading-snug text-black mr-2 cursor-default"><span class="font-bold text-[#4b7db8]">${esc(e.text)}</span>${e.recurrence !== 'none' ? '<span class="text-[9px] text-gray-600 block mt-1">(cykl)</span>' : ''}</div>
-                        <div class="flex flex-row gap-1 shrink-0 mt-0.5"><button onclick="editSpecificEvent('${e.sourceKey}', ${Number(e.id)})" class="text-[#4b7db8] font-bold px-2 py-1 text-[10px] border border-[#4b7db8] bg-white hover:bg-blue-50 transition shadow-sm">EDYTUJ</button><button onclick="deleteSpecificEvent('${e.sourceKey}', ${Number(e.id)})" class="text-red-600 font-bold px-2 py-1 text-[10px] border border-red-300 bg-white hover:bg-red-50 transition shadow-sm">X</button></div>
+                        <div class="flex-1 text-[11px] break-words whitespace-normal font-mono leading-snug text-black mr-2 cursor-default"><span class="font-bold text-[#7a5230]">${esc(e.text)}</span>${e.recurrence !== 'none' ? '<span class="text-[9px] text-gray-600 block mt-1">(cykl)</span>' : ''}</div>
+                        <div class="flex flex-row gap-1 shrink-0 mt-0.5"><button onclick="editSpecificEvent('${e.sourceKey}', ${Number(e.id)})" class="text-[#7a5230] font-bold px-2 py-1 text-[10px] border border-[#7a5230] bg-white hover:bg-[#f3ead8] transition shadow-sm">EDYTUJ</button><button onclick="deleteSpecificEvent('${e.sourceKey}', ${Number(e.id)})" class="text-red-600 font-bold px-2 py-1 text-[10px] border border-red-300 bg-white hover:bg-red-50 transition shadow-sm">X</button></div>
                     </li>`).join('');
             } 
             
@@ -1111,7 +1122,7 @@
 
                 const li = document.createElement('li'); 
                 li.className = `archive-item flex items-center gap-2 p-3 bg-white/70 mb-1 border border-gray-300 shadow-sm ${state.activeNoteId === x.id ? 'active border-l-4 border-[#8c1c1c]' : ''}`; 
-                li.innerHTML = `<input type="checkbox" class="note-checkbox cursor-pointer accent-[#8c1c1c] shrink-0 w-5 h-5" value="${Number(x.id)}" onclick="event.stopPropagation()"><div class="min-w-0 flex-1 cursor-pointer pl-1" onclick="viewNoteInternal(${Number(x.id)})"><div class="font-bold text-[#1a1a1a] truncate text-sm font-['Oswald'] tracking-wide">${esc(x.title || 'Dokument bez tytułu')}</div><div class="text-[10px] text-gray-600 mt-1 break-words whitespace-normal leading-tight font-mono">${esc(x.date)} ${x.tags ? `<span class="text-[#4b7db8] font-bold ml-1 break-words">${esc(x.tags)}</span>` : ''}</div></div><div class="flex gap-1 shrink-0"><button onclick="togglePinNoteFromList(${Number(x.id)}, event)" class="text-[10px] ${pinBtnClass} px-2 py-2 font-bold border border-gray-600 uppercase shadow-sm transition">📌 ${pinBtnText}</button><button onclick="event.stopPropagation(); loadNoteForEdit(${Number(x.id)})" class="text-[10px] bg-[#292524] text-white px-2 py-2 hover:bg-black active:bg-black font-bold border border-gray-600 uppercase shadow-sm transition">EDYTUJ</button></div>`; 
+                li.innerHTML = `<input type="checkbox" class="note-checkbox cursor-pointer accent-[#8c1c1c] shrink-0 w-5 h-5" value="${Number(x.id)}" onclick="event.stopPropagation()"><div class="min-w-0 flex-1 cursor-pointer pl-1" onclick="viewNoteInternal(${Number(x.id)})"><div class="font-bold text-[#1a1a1a] truncate text-sm font-['Oswald'] tracking-wide">${esc(x.title || 'Dokument bez tytułu')}</div><div class="text-[10px] text-gray-600 mt-1 break-words whitespace-normal leading-tight font-mono">${esc(x.date)} ${x.tags ? `<span class="text-[#7a5230] font-bold ml-1 break-words">${esc(x.tags)}</span>` : ''}</div></div><div class="flex gap-1 shrink-0"><button onclick="togglePinNoteFromList(${Number(x.id)}, event)" class="text-[10px] ${pinBtnClass} px-2 py-2 font-bold border border-gray-600 uppercase shadow-sm transition">📌 ${pinBtnText}</button><button onclick="event.stopPropagation(); loadNoteForEdit(${Number(x.id)})" class="text-[10px] bg-[#292524] text-white px-2 py-2 hover:bg-black active:bg-black font-bold border border-gray-600 uppercase shadow-sm transition">EDYTUJ</button></div>`; 
                 l.appendChild(li); 
             });
             const cb = document.getElementById('btn-cancel-edit'); if(cb) cb.classList.toggle('hidden', !state.activeNoteId);
