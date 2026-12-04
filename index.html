@@ -249,7 +249,6 @@
             border: 2px solid #8f1d1d; box-shadow: inset 0 0 0 4px #ebe5c3, inset 0 0 0 5px #8f1d1d, 3px 4px 0 rgba(0,0,0,0.25); }
         .kz-card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: radial-gradient(circle at 5px -1px, #dcd0c0 3px, transparent 3.5px) 0 0 / 10px 6px repeat-x; }
         .kz-head { display: flex; align-items: center; gap: 8px; border-bottom: 2px solid #8f1d1d; padding-bottom: 6px; margin-top: 4px; }
-        .kz-letter { font-family: 'Oswald', sans-serif; font-size: 30px; font-weight: 700; line-height: 1; border: 2px solid #8f1d1d; width: 40px; height: 44px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .kz-title { flex: 1; text-align: center; }
         .kz-small { font-size: 8px; letter-spacing: 2px; text-transform: uppercase; }
         .kz-big { font-family: 'Oswald', sans-serif; font-size: 19px; letter-spacing: 1px; text-transform: uppercase; line-height: 1.1; font-weight: 700; }
@@ -263,29 +262,29 @@
         .kz-cell .kz-c-txt { font-size: 7px; text-transform: uppercase; margin-top: 2px; letter-spacing: 0.5px; }
         .kz-cell.kz-used { background: transparent; }
         .kz-cell.kz-used > * { opacity: 0.25; }
-        .kz-cell.kz-used::after { content: "ZREALIZ."; position: absolute; font-family: 'Special Elite', cursive; font-size: 10px; font-weight: 900; color: #2c2c8a; border: 2px solid #2c2c8a; padding: 1px 3px; transform: rotate(-24deg); opacity: 0.75; }
+        /* Okrągła, wyblakła, czarna pieczątka na zrealizowanym odcinku */
+        .kz-cell.kz-used::after { content: "ZREALIZ."; position: absolute; left: 50%; top: 50%; width: 82%; aspect-ratio: 1 / 1; border-radius: 50%; border: 2.5px solid #111; background: radial-gradient(circle, transparent 60%, #111 61%, #111 64%, transparent 65%); display: flex; align-items: center; justify-content: center; font-family: 'Special Elite', cursive; font-size: 12px; font-weight: 900; letter-spacing: 0.5px; color: #111; transform: translate(-50%, -50%) rotate(-18deg); opacity: 0.5; -webkit-mask-image: radial-gradient(circle at 35% 30%, #000 45%, rgba(0,0,0,0.55) 70%, rgba(0,0,0,0.8) 100%); mask-image: radial-gradient(circle at 35% 30%, #000 45%, rgba(0,0,0,0.55) 70%, rgba(0,0,0,0.8) 100%); }
         .kz-cell.kz-empty { background: transparent; }
         .kz-cell.kz-empty > * { opacity: 0.2; }
         .kz-cell.kz-more .kz-c-val { font-size: 15px; }
-        .kz-balance { font-size: 11px; text-transform: uppercase; font-weight: bold; }
-        .kz-balance b { font-family: 'Oswald', sans-serif; font-size: 18px; }
-        .kz-today { font-size: 10px; font-weight: bold; margin: 2px 0 6px; padding: 3px 5px; border-left: 3px solid currentColor; background: rgba(255,255,255,0.35); }
-        .kz-today.ok { color: #14532d; } .kz-today.todo { color: #8f1d1d; } .kz-today.info { color: #44403c; }
-        .kz-rule { font-size: 9px; line-height: 1.3; color: #44403c; margin-bottom: 8px; }
-        .kz-label { font-size: 9px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid #8f1d1d; margin: 8px 0 4px; }
-        .kz-list li { display: flex; align-items: center; gap: 6px; padding: 5px 0; border-bottom: 1px dotted #8f1d1d; }
-        .kz-list .kz-name { flex: 1; min-width: 0; font-size: 12px; font-weight: bold; color: #1c1917; word-break: break-word; }
-        .kz-btn { font-family: 'Courier Prime', monospace; font-size: 10px; font-weight: bold; text-transform: uppercase; padding: 6px 8px; border: 2px solid #8f1d1d; color: #8f1d1d; background: rgba(255,255,255,0.45); flex-shrink: 0; }
-        .kz-btn:active, .kz-btn:hover { background: #8f1d1d; color: #ebe5c3; }
-        .kz-btn:disabled { opacity: 0.4; border-style: dashed; background: transparent; color: #8f1d1d; }
-        .kz-del { color: #8f1d1d; font-weight: bold; font-size: 13px; padding: 4px 8px; flex-shrink: 0; }
-        .kz-add { display: flex; gap: 6px; margin-top: 6px; }
-        .kz-input { flex: 1; min-width: 0; background: transparent; border: none; border-bottom: 1px dashed #8f1d1d; font-family: 'Special Elite', cursive; font-size: 13px; color: #1c1c4a; padding: 4px 2px; outline: none; }
-        .kz-input::placeholder { color: #a8786f; font-family: 'Courier Prime', monospace; font-size: 11px; }
-        .kz-hist { font-size: 10px; color: #44403c; }
+        .kz-balance { font-size: 12px; text-transform: uppercase; font-weight: 800; color: #111; }
+        .kz-balance b { font-family: 'Oswald', sans-serif; font-size: 20px; }
+        .kz-today { font-size: 11px; font-weight: 800; color: #111; margin: 3px 0 6px; padding: 4px 6px; border-left: 4px solid #57534e; background: rgba(255,255,255,0.45); }
+        .kz-today.ok { border-left-color: #14532d; } .kz-today.todo { border-left-color: #8f1d1d; }
+        .kz-rule { font-size: 10px; line-height: 1.35; color: #111; font-weight: 700; margin-bottom: 8px; }
+        .kz-label { font-size: 10px; font-weight: 800; color: #111; text-transform: uppercase; letter-spacing: 1px; border-bottom: 2px solid #111; margin: 10px 0 4px; }
+        .kz-list li { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px dotted #111; }
+        .kz-list .kz-name { flex: 1; min-width: 0; font-size: 13px; font-weight: 800; color: #111; word-break: break-word; }
+        .kz-btn { font-family: 'Courier Prime', monospace; font-size: 11px; font-weight: 800; text-transform: uppercase; padding: 6px 9px; border: 2px solid #111; color: #111; background: rgba(255,255,255,0.5); flex-shrink: 0; }
+        .kz-btn:active, .kz-btn:hover { background: #111; color: #ebe5c3; }
+        .kz-btn:disabled { opacity: 0.35; border-style: dashed; background: transparent; color: #111; }
+        .kz-del { color: #111; font-weight: 800; font-size: 14px; padding: 4px 8px; flex-shrink: 0; background: transparent; }
+        .kz-add { display: flex; gap: 6px; margin-top: 8px; }
+        .kz-input { flex: 1; min-width: 0; background: transparent; border: none; border-bottom: 2px dashed #111; font-family: 'Special Elite', cursive; font-size: 13px; font-weight: 700; color: #111; padding: 4px 2px; outline: none; }
+        .kz-input::placeholder { color: #57534e; font-family: 'Courier Prime', monospace; font-size: 11px; font-weight: 700; }
+        .kz-hist { font-size: 11px; font-weight: 700; color: #111; list-style: none; padding: 0; }
         .kz-hist li { padding: 1px 0; }
-        .kz-stamp { position: absolute; right: 10px; bottom: 34px; width: 74px; height: 74px; border-radius: 50%; border: 3px double #2c2c8a; color: #2c2c8a; font-family: 'Oswald', sans-serif; font-size: 10px; line-height: 1.15; text-transform: uppercase; display: flex; align-items: center; justify-content: center; text-align: center; transform: rotate(-16deg); opacity: 0.5; pointer-events: none; mix-blend-mode: multiply; }
-        .kz-foot { font-size: 8px; text-align: center; margin-top: 10px; padding-top: 4px; border-top: 1px solid #8f1d1d; text-transform: uppercase; letter-spacing: 0.5px; }
+        .kz-foot { font-size: 9px; font-weight: 800; color: #111; text-align: center; margin-top: 10px; padding-top: 4px; border-top: 2px solid #111; text-transform: uppercase; letter-spacing: 0.5px; }
 
         /* ---- KOMUNIKAT NA DOLE EKRANU ---- */
         #prl-toast { position: fixed; left: 50%; bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 200%); background: #1a1a1a; color: #dcd0c0; border: 2px solid #8c1c1c; padding: 10px 14px; font-family: 'Courier Prime', monospace; font-size: 12px; font-weight: bold; z-index: 100001; width: max-content; max-width: 90%; text-align: center; transition: transform 0.3s; box-shadow: 4px 4px 0 rgba(0,0,0,0.5); pointer-events: none; }
@@ -312,7 +311,7 @@
                 <p id="splash-status" class="font-mono text-xs text-gray-500 uppercase tracking-widest h-4">Inicjalizacja biurokracji...</p>
             </div>
             <div id="start-container" class="hidden flex-col items-center mt-6">
-                <p class="font-['Special_Elite'] text-sm sm:text-lg mb-6 leading-relaxed text-[#dcd0c0] border-t border-b border-[#444] py-4">„Obywatelu, nie błądź myślami w chmurach, gdy na stanowisku czeka kolejka zadań!”</p>
+                <p id="splash-quote" class="font-['Special_Elite'] text-sm sm:text-lg mb-6 leading-relaxed text-[#dcd0c0] border-t border-b border-[#444] py-4">„Obywatelu, nie błądź myślami w chmurach, gdy na stanowisku czeka kolejka zadań!”</p>
                 <button onclick="enterApp()" class="bg-[#8c1c1c] text-white font-['Oswald'] text-xl sm:text-2xl px-6 sm:px-8 py-2 sm:py-3 border-2 border-[#dcd0c0] hover:bg-[#631212] active:bg-[#631212] hover:scale-105 active:scale-105 transition shadow-[0_0_15px_rgba(140,28,28,0.5)] cursor-pointer">PRZYSTĄP DO PRACY</button>
             </div>
         </div>
@@ -408,7 +407,7 @@
                     </div>
                     <h2 class="text-xl font-bold text-[#292524] mb-6">Planer Robót Lokalnych</h2>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-sm font-mono">
-                        <div><label class="block text-[10px] uppercase font-bold text-gray-700">Obywatel(ka):</label><input type="text" id="citizen-name" value="Jan Kowalski" class="prl-input w-full font-bold text-lg"></div>
+                        <div><label class="block text-[10px] uppercase font-bold text-gray-700">Obywatel(ka):</label><input type="text" id="citizen-name" value="Jan Kowalski" class="prl-input w-full font-bold text-lg"><select id="citizen-form" onchange="setFormaZwracania(this.value)" class="mt-1 w-full bg-transparent border border-dashed border-gray-500 text-[10px] font-mono py-0.5" aria-label="Forma zwracania się"><option value="auto">Zwracaj się: automatycznie</option><option value="k">Zwracaj się: „Obywatelko”</option><option value="m">Zwracaj się: „Obywatelu”</option></select></div>
                         <div><label class="block text-[10px] uppercase font-bold text-gray-700">Data sporządzenia:</label><div id="date-display" class="border-b border-gray-500 py-1 font-bold cursor-pointer hover:bg-white/30 transition" onclick="resetCalendarToToday()"></div></div>
                     </div>
                 </div>
@@ -492,9 +491,7 @@
 
                     <div id="kartki-section" class="kz-card">
                         <div class="kz-head">
-                            <div class="kz-letter">Z</div>
                             <div class="kz-title"><div class="kz-small">Polska Rzeczpospolita Ludowa</div><div class="kz-big">Kartka zaopatrzenia</div><div class="kz-sub">na zachcianki • <span id="kz-month"></span></div></div>
-                            <div class="kz-letter">Z</div>
                         </div>
                         <div class="kz-owner">Obywatel(ka): <span id="kz-owner"></span></div>
                         <div id="kartki-grid" class="kz-grid"></div>
@@ -504,9 +501,8 @@
                         <div class="kz-label">Asortyment – 1 odcinek = 1 towar</div>
                         <ul id="kartki-rewards" class="kz-list"></ul>
                         <div class="kz-add"><input type="text" id="reward-name" maxlength="60" placeholder="dopisz towar, np. kawa na mieście" class="kz-input selectable-text" aria-label="Nazwa towaru"><button onclick="addReward()" class="kz-btn">Dopisz</button></div>
-                        <div class="kz-label">Zrealizowano</div>
+                        <div id="kz-hist-label" class="kz-label">Zrealizowano</div>
                         <ul id="kartki-history" class="kz-hist"></ul>
-                        <div class="kz-stamp" aria-hidden="true">Urząd<br>Gminy<br>★ PRL ★</div>
                         <div class="kz-foot">Zgubionej kartki nie wydaje się ponownie. Odstąpienie odcinków innej osobie karalne!</div>
                     </div>
 
@@ -549,7 +545,7 @@
 
     <!-- WYSZUKIWARKA -->
     <div id="search-modal" class="app-modal-overlay" style="align-items: flex-start; padding-top: calc(1.5rem + env(safe-area-inset-top, 0px));"><div class="app-modal-window" style="max-width: 520px; width: 94%; text-align: left;"><h3 class="font-bold text-xl mb-3 text-[#8c1c1c] uppercase border-b-2 border-gray-600 pb-2 font-['Oswald']">BIURO WYSZUKIWAŃ</h3>
-        <input type="search" id="search-input" oninput="renderSearch()" placeholder="Czego szukasz, obywatelko?" class="w-full bg-white border-2 border-gray-600 p-2 font-mono mb-3 outline-none text-sm selectable-text" aria-label="Szukaj">
+        <input type="search" id="search-input" oninput="renderSearch()" placeholder="Czego szukasz, obywatelu?" class="w-full bg-white border-2 border-gray-600 p-2 font-mono mb-3 outline-none text-sm selectable-text" aria-label="Szukaj">
         <div id="search-results" class="max-h-[55vh] overflow-y-auto custom-scrollbar bg-white/40 border border-gray-400"></div>
         <button onclick="closeModalUI('search-modal')" class="w-full mt-3 px-2 py-2 border-2 border-[#2b2b2b] font-bold uppercase hover:bg-gray-300 active:bg-gray-300 transition text-xs">Zamknij</button>
     </div></div>
@@ -564,7 +560,7 @@
     <!-- DZIENNIK TELEWIZYJNY -->
     <div id="dt-modal" class="app-modal-overlay"><div class="app-modal-window no-night">
         <div class="dt-screen"><div class="dt-title">Dziennik Telewizyjny</div><div id="dt-content"></div></div>
-        <button onclick="closeDziennik()" class="w-full mt-4 px-2 py-3 bg-[#8c1c1c] text-white font-bold uppercase hover:bg-[#631212] active:bg-[#631212] transition text-sm font-['Oswald'] tracking-wider">Przyjąłem do wiadomości</button>
+        <button onclick="closeDziennik()" class="w-full mt-4 px-2 py-3 bg-[#8c1c1c] text-white font-bold uppercase hover:bg-[#631212] active:bg-[#631212] transition text-sm font-['Oswald'] tracking-wider">Przyjęto do wiadomości</button>
     </div></div>
 
     <!-- KOPIE AUTOMATYCZNE -->
@@ -636,7 +632,7 @@
         });
 
         function exitArchive() { const index = modalStack.indexOf('archive-fullscreen'); if (index > -1) { const steps = modalStack.length - index; forceCloseModal('archive-fullscreen'); modalStack.length = index; window.ignorePopstate = true; window.history.go(-steps); setTimeout(() => { window.ignorePopstate = false; }, 500); } else { forceCloseModal('archive-fullscreen'); } state.activeFolderId = 'all'; saveState(); renderArchiveFolders(); renderArchiveNotes(); }
-        let confirmCallback = null; function showAlert(text) { document.getElementById('alert-text').innerText = text; openModalUI('alert-modal'); } let confirmAltCallback = null; function resetConfirmButtons() { const a = document.getElementById('confirm-alt-btn'), o = document.getElementById('confirm-ok-btn'); if (a) { a.classList.add('hidden'); a.innerText = ''; } if (o) o.innerText = 'Zatwierdź'; } function showConfirm(text, callback) { resetConfirmButtons(); document.getElementById('confirm-text').innerText = text; confirmCallback = callback; confirmAltCallback = null; openModalUI('confirm-modal'); } function showChoice(text, labelA, cbA, labelB, cbB) { showConfirm(text, cbB); const a = document.getElementById('confirm-alt-btn'), o = document.getElementById('confirm-ok-btn'); if (a) { a.innerText = labelA; a.classList.remove('hidden'); } if (o) o.innerText = labelB; confirmAltCallback = cbA; } function resolveConfirm(result) { const cb = result === 'alt' ? confirmAltCallback : (result ? confirmCallback : null); confirmCallback = null; confirmAltCallback = null; if (cb) closeModalThen('confirm-modal', cb); else closeModalUI('confirm-modal'); }
+        let confirmCallback = null; function showAlert(text) { document.getElementById('alert-text').innerText = (typeof forma === 'function' ? forma(text) : text); openModalUI('alert-modal'); } let confirmAltCallback = null; function resetConfirmButtons() { const a = document.getElementById('confirm-alt-btn'), o = document.getElementById('confirm-ok-btn'); if (a) { a.classList.add('hidden'); a.innerText = ''; } if (o) o.innerText = 'Zatwierdź'; } function showConfirm(text, callback) { resetConfirmButtons(); document.getElementById('confirm-text').innerText = (typeof forma === 'function' ? forma(text) : text); confirmCallback = callback; confirmAltCallback = null; openModalUI('confirm-modal'); } function showChoice(text, labelA, cbA, labelB, cbB) { showConfirm(text, cbB); const a = document.getElementById('confirm-alt-btn'), o = document.getElementById('confirm-ok-btn'); if (a) { a.innerText = labelA; a.classList.remove('hidden'); } if (o) o.innerText = labelB; confirmAltCallback = cbA; } function resolveConfirm(result) { const cb = result === 'alt' ? confirmAltCallback : (result ? confirmCallback : null); confirmCallback = null; confirmAltCallback = null; if (cb) closeModalThen('confirm-modal', cb); else closeModalUI('confirm-modal'); }
         function downloadDiploma() { const captureArea = document.getElementById('diploma-capture-area'); const btn = document.getElementById('btn-download-diploma'); if(btn) btn.style.display = 'none'; html2canvas(captureArea, { scale: 2, useCORS: true, backgroundColor: null, scrollY: 0 }).then(canvas => { if(btn) btn.style.display = 'flex'; const link = document.createElement('a'); link.download = `Dyplom_${state.citizenName ? state.citizenName.replace(/\s+/g, '_') : 'Obywatel'}.png`; link.href = canvas.toDataURL('image/png'); link.click(); }).catch(err => { if(btn) btn.style.display = 'flex'; showAlert("Błąd aparatu."); }); }
 
         const AudioContext = window.AudioContext || window.webkitAudioContext; const audioCtx = new AudioContext(); let stampBuffer = null; fetch('freesound_community-stamp-81635.mp3').then(res => res.arrayBuffer()).then(data => audioCtx.decodeAudioData(data)).then(buffer => { stampBuffer = buffer; }).catch(e => console.log(e));
@@ -812,7 +808,7 @@
         function loadPhoto(inp) { if(inp.files && inp.files[0]) { const rd = new FileReader(); rd.onload = (ev) => { const img = new Image(); img.onload = function() { const cvs = document.createElement('canvas'), ctx = cvs.getContext('2d'), MAX_W = 200, MAX_H = 260; let w = img.width, h = img.height; if (w > h) { if (w > MAX_W) { h *= MAX_W / w; w = MAX_W; } } else { if (h > MAX_H) { w *= MAX_H / h; h = MAX_H; } } cvs.width = w; cvs.height = h; ctx.drawImage(img, 0, 0, w, h); state.photo = cvs.toDataURL('image/jpeg', 0.85); const pI = document.getElementById('user-photo'), pP = document.getElementById('photo-placeholder'); if(pI) { pI.src = state.photo; pI.classList.remove('hidden'); } if(pP) pP.classList.add('hidden'); saveState(); }; img.src = ev.target.result; }; rd.readAsDataURL(inp.files[0]); } }
 
         function initQuote() { currentQuoteIndex = Math.floor(Math.random() * quotes.length); renderQuote(); }
-        function renderQuote() { const b = document.getElementById('quote-banner'); if (b) b.innerText = `"${quotes[currentQuoteIndex]}"`; }
+        function renderQuote() { const b = document.getElementById('quote-banner'); if (b) b.innerText = `"${typeof forma === 'function' ? forma(quotes[currentQuoteIndex]) : quotes[currentQuoteIndex]}"`; }
         function cycleQuote() { currentQuoteIndex = (currentQuoteIndex + 1) % quotes.length; renderQuote(); }
         function renderDate() { const d = document.getElementById('date-display'); if (!d) return; try { d.innerText = new Date().toLocaleDateString('pl-PL', {weekday:'long', year:'numeric', month:'long', day:'numeric'}).toUpperCase(); } catch(e) { const now = new Date(); d.innerText = `${now.getDate()}.${now.getMonth()+1}.${now.getFullYear()}`; } }
 
