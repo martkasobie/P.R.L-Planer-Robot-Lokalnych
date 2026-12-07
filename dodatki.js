@@ -305,6 +305,12 @@ function renderKartki() {
     const bal = document.getElementById('kartki-balance'); if (bal) bal.innerText = have;
     const mon = document.getElementById('kz-month'); if (mon) mon.innerText = `${MIESIACE[now.getMonth()]} ${now.getFullYear()}`;
     const own = document.getElementById('kz-owner'); if (own) own.innerText = (document.getElementById('citizen-name')?.value || state.citizenName || '').trim() || '................';
+    // Numer seryjny: stały dla danej osoby w danym miesiącu (nowa kartka co miesiąc)
+    const sn = document.getElementById('kz-serial');
+    if (sn) { const key = ((document.getElementById('citizen-name')?.value || state.citizenName || '') + '|' + ymd(now).slice(0, 7)); let h = 2166136261; for (let k = 0; k < key.length; k++) h = Math.imul(h ^ key.charCodeAt(k), 16777619) >>> 0; sn.innerText = String(h % 10000000).padStart(7, '0'); }
+    const RZYM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+    const sm = document.getElementById('kz-stamp-month'); if (sm) sm.innerText = RZYM[now.getMonth()];
+    const sy = document.getElementById('kz-stamp-year'); if (sy) sy.innerText = now.getFullYear();
 
     // Odcinki: zrealizowane w tym miesiącu (wycięte), ważne (do wykorzystania), puste pola
     const grid = document.getElementById('kartki-grid');
