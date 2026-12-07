@@ -656,6 +656,7 @@ function prlAfterInit() {
     renderKartki(); renderBackupInfo(); applyNightMode(); odswiezForme();
     const cn = document.getElementById('citizen-name'); if (cn) cn.addEventListener('input', () => { const o = document.getElementById('kz-owner'); if (o) o.innerText = cn.value.trim() || '................'; odswiezForme(); });
     initTaskDrag(); initSearch(); initBackups(); initDeptSwipe(); initOverlayClose();
+    const rn = document.getElementById('reward-name'); if (rn) rn.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.keyCode === 13) { ev.preventDefault(); addReward(); } });
     const tr = document.getElementById('task-repeat'); if (tr) tr.addEventListener('change', () => { if (document.activeElement) document.activeElement.blur(); });
 }
 // Wywoływane po ustawieniu stateLoaded w init()
