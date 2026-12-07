@@ -103,7 +103,7 @@
         .holiday-other { background-color: rgba(87, 83, 78, 0.15) !important; color: #44403c !important; border-bottom: 1px dashed #57534e; }
         
         /* ZADANIA DODANE PRZEZ UŻYTKOWNIKA */
-        .user-event { background-color: rgba(255, 255, 255, 0.9); color: #44403c; border: 1px solid transparent; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+        .user-event { background-color: #d1d5db; color: #1f2937; border: 1px solid #9ca3af; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
         .weekend .user-event { border: 1px solid #8c1c1c !important; } /* Czerwona ramka na zadaniu wpisanym w weekend */
 
         .event-marker { width: 6px; height: 6px; background-color: #8c1c1c; border-radius: 50%; position: absolute; top: 2px; right: 2px; z-index: 5; box-shadow: 0 0 2px rgba(0,0,0,0.3); }
@@ -256,7 +256,7 @@
         /* ---- KARTKA ZAOPATRZENIA (kartki na zachcianki) ---- */
         /* Postarzona kartka: przybrudzony papier, plamy, zagięcie na pół, ciemniejsze brzegi, wyblakły druk */
         .kz-card { position: relative; overflow: hidden; padding: 14px 14px 10px; color: #7a2a24; font-family: 'Courier Prime', monospace;
-            background-color: #cfc5b3;
+            background-color: #dad1c1;
             background-image:
                 radial-gradient(ellipse 22% 16% at 14% 22%, rgba(120,80,30,0.20), transparent 70%),
                 radial-gradient(circle at 86% 74%, rgba(110,70,30,0.17) 0, transparent 13%),
@@ -264,8 +264,8 @@
                 radial-gradient(circle at 30% 88%, rgba(90,60,20,0.12) 0, transparent 9%),
                 linear-gradient(90deg, transparent 49.4%, rgba(60,40,20,0.10) 49.8%, rgba(255,250,240,0.18) 50.2%, transparent 50.8%),
                 linear-gradient(0deg, transparent 58.5%, rgba(60,40,20,0.07) 58.8%, rgba(255,250,240,0.12) 59.1%, transparent 59.6%),
-                radial-gradient(ellipse at center, transparent 50%, rgba(90,60,30,0.33) 100%);
-            border: 2px solid rgba(122,42,36,0.85); box-shadow: inset 0 0 0 4px #cfc5b3, inset 0 0 0 5px rgba(122,42,36,0.75), inset 0 0 22px rgba(90,55,25,0.35), 3px 4px 0 rgba(0,0,0,0.25); }
+                radial-gradient(ellipse at center, transparent 52%, rgba(90,60,30,0.26) 100%);
+            border: 2px solid rgba(122,42,36,0.85); box-shadow: inset 0 0 0 4px #dad1c1, inset 0 0 0 5px rgba(122,42,36,0.75), inset 0 0 22px rgba(90,55,25,0.28), 3px 4px 0 rgba(0,0,0,0.25); }
         .kz-card > * { position: relative; }
         .kz-card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; z-index: 1; background: radial-gradient(circle at 5px -1px, var(--paper-bg) 3px, transparent 3.5px) 0 0 / 10px 6px repeat-x; }
         .kz-head { display: flex; align-items: center; gap: 8px; border-bottom: 2px solid rgba(122,42,36,0.85); padding-bottom: 6px; margin-top: 4px; }
@@ -296,7 +296,7 @@
         .kz-list li { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px dotted #111; }
         .kz-list .kz-name { flex: 1; min-width: 0; font-size: 13px; font-weight: 800; color: #111; word-break: break-word; }
         .kz-btn { font-family: 'Courier Prime', monospace; font-size: 11px; font-weight: 800; text-transform: uppercase; padding: 6px 9px; border: 2px solid #111; color: #111; background: rgba(255,250,240,0.3); flex-shrink: 0; }
-        .kz-btn:active, .kz-btn:hover { background: #111; color: #cfc5b3; }
+        .kz-btn:active, .kz-btn:hover { background: #111; color: #dad1c1; }
         .kz-btn:disabled { opacity: 0.35; border-style: dashed; background: transparent; color: #111; }
         .kz-del { color: #111; font-weight: 800; font-size: 14px; padding: 4px 8px; flex-shrink: 0; background: transparent; }
         .kz-add { display: flex; gap: 6px; margin-top: 8px; }
@@ -349,7 +349,7 @@
         body.night-mode .paper-sheet .calendar-cell.today { background-color: #5a2a26 !important; border-color: #e0837b; }
         body.night-mode .paper-sheet .calendar-cell.active { background-color: #45403a; }
         body.night-mode .paper-sheet .cal-header { background-color: #45403a; color: #ddd5c9; }
-        body.night-mode .paper-sheet .user-event { background-color: #45403a; color: #ddd5c9; }
+        body.night-mode .paper-sheet .user-event { background-color: #4b5563; color: #e5e7eb; border-color: #6b7280; }
         body.night-mode .paper-sheet :is(.holiday-pl) { background-color: rgba(224,131,123,0.12) !important; color: #e0837b !important; }
         body.night-mode .paper-sheet :is(.holiday-other) { background-color: rgba(255,255,255,0.06) !important; color: #c9c0b4 !important; }
         /* pieczątki zostają w swoich kolorach - tylko jasne tło pod rysunkiem, przygaszone */
@@ -363,7 +363,7 @@
         body.night-mode .paper-sheet .bar-label-vertical { background-color: rgba(0,0,0,0.45); color: #ddd5c9; }
         body.night-mode .paper-sheet .bar-value { background: rgba(0,0,0,0.45); color: #ddd5c9; }
         /* kartka zaopatrzenia w swoich kolorach, trochę ciemniejsza */
-        body.night-mode .paper-sheet .kz-card { filter: brightness(0.75) contrast(1.05); }
+        body.night-mode .paper-sheet .kz-card { filter: brightness(0.82) contrast(1.04); }
     </style>
 </head>
 <body>
