@@ -254,30 +254,40 @@
         .dt-outro { text-align: center; font-weight: bold; margin-top: 10px; text-transform: uppercase; font-size: 12px; color: #f2f2f2; }
 
         /* ---- KARTKA ZAOPATRZENIA (kartki na zachcianki) ---- */
-        .kz-card { position: relative; overflow: hidden; padding: 14px 14px 10px; color: #8f1d1d; font-family: 'Courier Prime', monospace;
-            background-color: #dcd0c0;
-            background-image: repeating-linear-gradient(45deg, rgba(143,29,29,0.045) 0 1px, transparent 1px 6px), repeating-linear-gradient(-45deg, rgba(30,90,50,0.05) 0 1px, transparent 1px 6px), radial-gradient(ellipse at 30% 20%, rgba(255,255,255,0.5), transparent 60%);
-            border: 2px solid #8f1d1d; box-shadow: inset 0 0 0 4px #dcd0c0, inset 0 0 0 5px #8f1d1d, 3px 4px 0 rgba(0,0,0,0.25); }
-        .kz-card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: radial-gradient(circle at 5px -1px, #dcd0c0 3px, transparent 3.5px) 0 0 / 10px 6px repeat-x; }
-        .kz-head { display: flex; align-items: center; gap: 8px; border-bottom: 2px solid #8f1d1d; padding-bottom: 6px; margin-top: 4px; }
-        .kz-title { flex: 1; text-align: center; }
-        .kz-small { font-size: 8px; letter-spacing: 2px; text-transform: uppercase; }
-        .kz-big { font-family: 'Oswald', sans-serif; font-size: 19px; letter-spacing: 1px; text-transform: uppercase; line-height: 1.1; font-weight: 700; }
-        .kz-sub { font-size: 10px; text-transform: uppercase; font-weight: bold; }
-        .kz-owner { font-size: 10px; margin: 6px 0; text-transform: uppercase; border-bottom: 1px dotted #8f1d1d; padding-bottom: 2px; }
-        .kz-owner span { font-family: 'Special Elite', cursive; font-size: 12px; color: #1c1917; text-transform: none; }
-        .kz-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid #8f1d1d; margin: 6px 0; }
-        .kz-cell { position: relative; aspect-ratio: 1 / 1.05; border: 1.5px dashed #8f1d1d; margin: -0.75px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; background: rgba(255,255,255,0.25); }
-        .kz-cell .kz-c-code { font-size: 8px; position: absolute; top: 3px; left: 4px; }
-        .kz-cell .kz-c-val { font-family: 'Oswald', sans-serif; font-size: 20px; font-weight: 700; }
-        .kz-cell .kz-c-txt { font-size: 7px; text-transform: uppercase; margin-top: 2px; letter-spacing: 0.5px; }
-        .kz-cell.kz-used { background: transparent; }
-        .kz-cell.kz-used > * { opacity: 0.25; }
-        /* Okrągła, wyblakła, czarna pieczątka na zrealizowanym odcinku */
-        .kz-cell.kz-used::after { content: "ZREALIZ."; position: absolute; left: 50%; top: 50%; width: 82%; aspect-ratio: 1 / 1; border-radius: 50%; border: 2.5px solid #111; background: radial-gradient(circle, transparent 60%, #111 61%, #111 64%, transparent 65%); display: flex; align-items: center; justify-content: center; font-family: 'Special Elite', cursive; font-size: 12px; font-weight: 900; letter-spacing: 0.5px; color: #111; transform: translate(-50%, -50%) rotate(-18deg); opacity: 0.5; -webkit-mask-image: radial-gradient(circle at 35% 30%, #000 45%, rgba(0,0,0,0.55) 70%, rgba(0,0,0,0.8) 100%); mask-image: radial-gradient(circle at 35% 30%, #000 45%, rgba(0,0,0,0.55) 70%, rgba(0,0,0,0.8) 100%); }
-        .kz-cell.kz-empty { background: transparent; }
-        .kz-cell.kz-empty > * { opacity: 0.2; }
-        .kz-cell.kz-more .kz-c-val { font-size: 15px; }
+        /* Pozioma kartka na wzór kartek na mięso z lat 80.: odcinki dookoła, pole środkowe z literą, kupon rejestracyjny */
+        .kz-section { display: flex; flex-direction: column; gap: 12px; }
+        .kz-ticket { --kz-ink: #8a3b26; position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); aspect-ratio: 1.5 / 1; overflow: hidden; width: 100%; max-width: 560px; margin: 0 auto; padding: 5px; color: var(--kz-ink); font-family: 'Oswald', sans-serif;
+            background-color: #e3d8c5;
+            background-image:
+                radial-gradient(circle at 30% 40%, rgba(110,80,50,0.18) 0.6px, transparent 1.2px),
+                radial-gradient(circle at 70% 20%, rgba(110,80,50,0.12) 0.6px, transparent 1.1px),
+                radial-gradient(ellipse at center, transparent 55%, rgba(110,80,50,0.20) 100%);
+            background-size: 19px 23px, 31px 17px, auto;
+            border: 1px solid rgba(138,59,38,0.55); border-radius: 2px; box-shadow: 3px 4px 0 rgba(0,0,0,0.22); }
+        /* odcinek: perforacja (kreski) + wewnętrzna ramka z nadrukiem */
+        .kz-cp { display: flex; padding: 3px; border: 1px dashed rgba(138,59,38,0.5); margin: -0.5px; min-width: 0; min-height: 0; overflow: hidden; }
+        .kz-cp-in { position: relative; flex: 1; min-width: 0; border: 1.5px solid var(--kz-ink); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; line-height: 1.05; font-weight: 700; font-size: clamp(8px, 2.6vw, 13px); padding: 1px; }
+        .kz-cp-in b { font-weight: 700; }
+        .kz-cp-in span { display: block; }
+        .kz-cp[data-slot="1"] { grid-area: 1 / 1; } .kz-cp[data-slot="2"] { grid-area: 1 / 2; } .kz-cp[data-slot="3"] { grid-area: 1 / 3; } .kz-cp[data-slot="4"] { grid-area: 1 / 4; } .kz-cp[data-slot="5"] { grid-area: 1 / 5; }
+        .kz-cp[data-slot="6"] { grid-area: 2 / 1; } .kz-cp[data-slot="7"] { grid-area: 3 / 1; }
+        .kz-cp[data-slot="8"] { grid-area: 4 / 1; } .kz-cp[data-slot="9"] { grid-area: 4 / 2; } .kz-cp[data-slot="10"] { grid-area: 4 / 3; } .kz-cp[data-slot="11"] { grid-area: 4 / 4; } .kz-cp[data-slot="12"] { grid-area: 4 / 5; }
+        .kz-cp.kz-empty .kz-cp-in { opacity: 0.28; }
+        /* zrealizowany odcinek: okrągła, czarna, wyblakła pieczątka */
+        .kz-cp.kz-used .kz-cp-in > * { opacity: 0.3; }
+        .kz-cp.kz-used .kz-cp-in::after { content: "ZREALIZ."; position: absolute; left: 50%; top: 50%; width: 78%; max-width: 64px; aspect-ratio: 1 / 1; border-radius: 50%; border: 2px solid #111; background: radial-gradient(circle, transparent 60%, #111 61%, #111 64%, transparent 65%); display: flex; align-items: center; justify-content: center; font-family: 'Special Elite', cursive; font-size: clamp(7px, 2.2vw, 10px); color: #111; transform: translate(-50%, -50%) rotate(-18deg); opacity: 0.5; }
+        /* pole środkowe */
+        .kz-center { grid-area: 2 / 2 / 4 / 5; min-height: 0; position: relative; overflow: hidden; margin: 3px; border: 3px solid var(--kz-ink); background: #d9cab4; padding: 4px 8px; display: flex; flex-direction: column; justify-content: center; }
+        .kz-center::before { content: "Z"; position: absolute; right: 8%; top: 50%; transform: translateY(-52%); font-family: 'Oswald', sans-serif; font-weight: 700; font-size: clamp(64px, 21vw, 130px); line-height: 1; color: rgba(140,28,28,0.17); pointer-events: none; }
+        .kz-c-top { position: relative; font-size: clamp(10px, 3.2vw, 16px); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; line-height: 1.1; margin-bottom: 4px; }
+        .kz-c-top span { display: block; font-size: 0.65em; letter-spacing: 1.5px; }
+        .kz-c-line { position: relative; border-bottom: 1px solid var(--kz-ink); min-height: 1.3em; font-family: 'Special Elite', cursive; font-size: clamp(10px, 3vw, 14px); color: #2b2b2b; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .kz-c-lab { position: relative; font-family: 'Courier Prime', monospace; font-size: clamp(7px, 2vw, 9px); text-align: center; margin-bottom: 3px; }
+        /* kupon rejestracyjny z pionowym napisem */
+        .kz-reg { grid-area: 2 / 5 / 4 / 6; margin: 3px; border: 1.5px solid var(--kz-ink); display: flex; align-items: center; justify-content: center; min-height: 0; overflow: hidden; padding: 3px 0; }
+        .kz-reg span { writing-mode: vertical-rl; transform: rotate(180deg); font-weight: 700; text-transform: uppercase; font-size: clamp(8px, 2.4vw, 12px); letter-spacing: 1px; text-align: center; line-height: 1.15; max-height: 100%; }
+        /* zasady, asortyment i historia pod kartką */
+        .kz-panel { border: 2px solid #78716c; background: rgba(255,255,255,0.3); padding: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
         .kz-balance { font-size: 12px; text-transform: uppercase; font-weight: 800; color: #111; }
         .kz-balance b { font-family: 'Oswald', sans-serif; font-size: 20px; }
         .kz-today { font-size: 11px; font-weight: 800; color: #111; margin: 3px 0 6px; padding: 4px 6px; border-left: 4px solid #57534e; background: rgba(255,255,255,0.45); }
@@ -354,7 +364,14 @@
         body.night-mode .paper-sheet .bar-label-vertical { background-color: rgba(0,0,0,0.45); color: #ddd5c9; }
         body.night-mode .paper-sheet .bar-value { background: rgba(0,0,0,0.45); color: #ddd5c9; }
         /* kartka zaopatrzenia w swoich kolorach, trochę ciemniejsza */
-        body.night-mode .paper-sheet .kz-card { filter: brightness(0.72) contrast(1.05); }
+        body.night-mode .paper-sheet .kz-ticket { filter: brightness(0.75) contrast(1.05); }
+        body.night-mode .paper-sheet .kz-panel { background: rgba(255,255,255,0.05); border-color: #6b645c; }
+        body.night-mode .paper-sheet .kz-panel :is(.kz-balance, .kz-today, .kz-rule, .kz-label, .kz-name, .kz-hist, .kz-del, .kz-btn, .kz-input) { color: #ddd5c9 !important; }
+        body.night-mode .paper-sheet .kz-panel :is(.kz-label, .kz-btn, .kz-input) { border-color: #8a8178 !important; }
+        body.night-mode .paper-sheet .kz-panel .kz-list li { border-color: #6b645c; }
+        body.night-mode .paper-sheet .kz-panel .kz-today { background: rgba(255,255,255,0.06); }
+        body.night-mode .paper-sheet .kz-panel .kz-btn { background: rgba(255,255,255,0.06); }
+        body.night-mode .paper-sheet .kz-panel .kz-input::placeholder { color: #8a8178; }
     </style>
 </head>
 <body>
@@ -525,20 +542,29 @@
                     </div>
 
                     <div class="mt-6">
-                    <div id="kartki-section" class="kz-card">
-                        <div class="kz-head">
-                            <div class="kz-title"><div class="kz-small">Polska Rzeczpospolita Ludowa</div><div class="kz-big">Kartka zaopatrzenia</div><div class="kz-sub">na zachcianki • <span id="kz-month"></span></div></div>
+                    <div id="kartki-section" class="kz-section">
+                        <div class="kz-ticket" role="img" aria-label="Kartka zaopatrzenia na zachcianki">
+                            <div class="kz-cp" data-slot="1"></div><div class="kz-cp" data-slot="2"></div><div class="kz-cp" data-slot="3"></div><div class="kz-cp" data-slot="4"></div><div class="kz-cp" data-slot="5"></div><div class="kz-cp" data-slot="6"></div><div class="kz-cp" data-slot="7"></div><div class="kz-cp" data-slot="8"></div><div class="kz-cp" data-slot="9"></div><div class="kz-cp" data-slot="10"></div><div class="kz-cp" data-slot="11"></div><div class="kz-cp" data-slot="12"></div>
+                            <div class="kz-center">
+                                <div class="kz-c-top">Kartka zaopatrzenia <span>na zachcianki</span></div>
+                                <div class="kz-c-line"><span id="kz-owner"></span></div>
+                                <div class="kz-c-lab">nazwisko i imię</div>
+                                <div class="kz-c-line"><span id="kz-month"></span></div>
+                                <div class="kz-c-lab">miesiąc</div>
+                            </div>
+                            <div class="kz-reg"><span>Kupon rejestracyjny karty „Z”</span></div>
                         </div>
-                        <div class="kz-owner">Obywatel(ka): <span id="kz-owner"></span></div>
-                        <div id="kartki-grid" class="kz-grid"></div>
-                        <div class="kz-balance">Ważne odcinki: <b id="kartki-balance">0</b></div>
-                        <p id="kartki-today" class="kz-today"></p>
-                        <div class="kz-rule">Odcinek przysługuje za każdy dzień, w którym wykonano <b>wszystkie</b> zadania ze wszystkich wydziałów.</div>
-                        <div class="kz-label">Asortyment – 1 odcinek = 1 towar</div>
-                        <ul id="kartki-rewards" class="kz-list"></ul>
-                        <div class="kz-add"><input type="text" id="reward-name" enterkeyhint="send" autocomplete="off" maxlength="60" placeholder="dopisz towar, np. kawa na mieście" class="kz-input selectable-text" aria-label="Nazwa towaru"><button onclick="addReward()" class="kz-btn">Dopisz</button></div>
-                        <div id="kz-hist-label" class="kz-label">Zrealizowano</div>
-                        <ul id="kartki-history" class="kz-hist"></ul>
+                        <div id="kartki-grid" hidden></div>
+                        <div class="kz-panel">
+                            <div class="kz-balance">Ważne odcinki: <b id="kartki-balance">0</b></div>
+                            <p id="kartki-today" class="kz-today"></p>
+                            <div class="kz-rule">Odcinek przysługuje za każdy dzień, w którym wykonano <b>wszystkie</b> zadania ze wszystkich wydziałów.</div>
+                            <div class="kz-label">Asortyment – 1 odcinek = 1 towar</div>
+                            <ul id="kartki-rewards" class="kz-list"></ul>
+                            <div class="kz-add"><input type="text" id="reward-name" enterkeyhint="send" autocomplete="off" maxlength="60" placeholder="dopisz towar, np. kawa na mieście" class="kz-input selectable-text" aria-label="Nazwa towaru"><button onclick="addReward()" class="kz-btn">Dopisz</button></div>
+                            <div id="kz-hist-label" class="kz-label">Zrealizowano</div>
+                            <ul id="kartki-history" class="kz-hist"></ul>
+                        </div>
                     </div>
                     </div>
                 </div>
