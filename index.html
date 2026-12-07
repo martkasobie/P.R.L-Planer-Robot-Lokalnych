@@ -227,6 +227,12 @@
         @keyframes slideFromRight { from { transform: translateX(40px); opacity: 0.2; } to { transform: none; opacity: 1; } }
         @keyframes slideFromLeft { from { transform: translateX(-40px); opacity: 0.2; } to { transform: none; opacity: 1; } }
 
+        .czysto-stamp { font-family: 'Special Elite', cursive; font-size: 2.6rem; font-weight: 400; letter-spacing: 6px; color: #3f3b37; border: 4px double #3f3b37; padding: 10px 18px 6px; transform: rotate(-12deg); line-height: 1; opacity: 0.75; text-shadow: 0.5px 0.5px 0 rgba(63,59,55,0.4);
+            -webkit-mask-image: radial-gradient(circle at 18% 30%, transparent 0 3px, #000 4px), radial-gradient(circle at 72% 70%, rgba(0,0,0,0.35) 0 9px, #000 14px), repeating-linear-gradient(97deg, #000 0 2px, rgba(0,0,0,0.55) 2px 3px, #000 3px 7px);
+            mask-image: radial-gradient(circle at 18% 30%, transparent 0 3px, #000 4px), radial-gradient(circle at 72% 70%, rgba(0,0,0,0.35) 0 9px, #000 14px), repeating-linear-gradient(97deg, #000 0 2px, rgba(0,0,0,0.55) 2px 3px, #000 3px 7px);
+            -webkit-mask-composite: source-in; mask-composite: intersect; }
+        body.night-mode .paper-sheet .czysto-stamp { color: #c9c0b4; border-color: #c9c0b4; }
+
         /* ---- WYSZUKIWARKA ---- */
         .search-hit { padding: 8px; border-bottom: 1px dashed #a8a29e; cursor: pointer; text-align: left; }
         .search-hit:hover, .search-hit:active { background: rgba(255,255,255,0.6); }
@@ -238,20 +244,20 @@
         .report-stamp { position: absolute; right: 8px; top: 8px; border: 4px double currentColor; padding: 6px 10px; font-family: 'Special Elite', cursive; font-size: 17px; font-weight: 900; transform: rotate(-8deg); opacity: 0.85; mix-blend-mode: multiply; text-transform: uppercase; }
 
         /* ---- DZIENNIK TELEWIZYJNY ---- */
-        #dt-modal .app-modal-window { background: #1a1a1a; border-color: #444; color: #e5e5e5; max-width: 440px; width: 94%; }
-        .dt-screen { background: radial-gradient(ellipse at center, #2b3a2b 0%, #0d120d 100%); border: 10px solid #3b2f22; border-radius: 22px; padding: 14px; position: relative; text-align: left; box-shadow: inset 0 0 40px rgba(0,0,0,0.9); font-family: 'Courier Prime', monospace; color: #d8f0d0; max-height: 62vh; overflow-y: auto; }
-        .dt-screen::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,0.25) 0 1px, transparent 1px 3px); }
-        .dt-title { font-family: 'Oswald', sans-serif; letter-spacing: 3px; font-size: 22px; text-align: center; color: #fff; text-shadow: 0 0 8px rgba(200,255,200,0.6); text-transform: uppercase; }
-        .dt-date { font-size: 11px; text-align: center; text-transform: uppercase; margin-bottom: 10px; color: #a3c9a0; }
+        #dt-modal .app-modal-window { background: #1c1b1a; border-color: #3a3734; color: #e5e5e5; max-width: 440px; width: 94%; }
+        .dt-screen { background: radial-gradient(ellipse at center, #3b3b3b 0%, #1e1e1e 55%, #0b0b0b 100%); border: 12px solid #2a2826; border-radius: 26px; padding: 16px; position: relative; text-align: left; box-shadow: inset 0 0 50px rgba(0,0,0,0.95), 0 0 0 2px #121110; font-family: 'Courier Prime', monospace; color: #d9d9d9; max-height: 62vh; overflow-y: auto; filter: grayscale(1); }
+        .dt-screen::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,0.28) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.55) 100%); }
+        .dt-title { font-family: 'Oswald', sans-serif; letter-spacing: 3px; font-size: 22px; text-align: center; color: #f2f2f2; text-shadow: 0 0 6px rgba(255,255,255,0.35); text-transform: uppercase; }
+        .dt-date { font-size: 11px; text-align: center; text-transform: uppercase; margin-bottom: 10px; color: #a6a6a6; }
         .dt-item { font-size: 12px; margin-bottom: 8px; line-height: 1.4; }
-        .dt-item b { color: #fff; }
-        .dt-outro { text-align: center; font-weight: bold; margin-top: 10px; text-transform: uppercase; font-size: 12px; color: #fff; }
+        .dt-item b { color: #ffffff; }
+        .dt-outro { text-align: center; font-weight: bold; margin-top: 10px; text-transform: uppercase; font-size: 12px; color: #f2f2f2; }
 
         /* ---- KARTKA ZAOPATRZENIA (kartki na zachcianki) ---- */
         .kz-card { position: relative; overflow: hidden; padding: 14px 14px 10px; color: #8f1d1d; font-family: 'Courier Prime', monospace;
-            background-color: #ebe5c3;
+            background-color: #e4ddd1;
             background-image: repeating-linear-gradient(45deg, rgba(143,29,29,0.045) 0 1px, transparent 1px 6px), repeating-linear-gradient(-45deg, rgba(30,90,50,0.05) 0 1px, transparent 1px 6px), radial-gradient(ellipse at 30% 20%, rgba(255,255,255,0.5), transparent 60%);
-            border: 2px solid #8f1d1d; box-shadow: inset 0 0 0 4px #ebe5c3, inset 0 0 0 5px #8f1d1d, 3px 4px 0 rgba(0,0,0,0.25); }
+            border: 2px solid #8f1d1d; box-shadow: inset 0 0 0 4px #e4ddd1, inset 0 0 0 5px #8f1d1d, 3px 4px 0 rgba(0,0,0,0.25); }
         .kz-card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: radial-gradient(circle at 5px -1px, #dcd0c0 3px, transparent 3.5px) 0 0 / 10px 6px repeat-x; }
         .kz-head { display: flex; align-items: center; gap: 8px; border-bottom: 2px solid #8f1d1d; padding-bottom: 6px; margin-top: 4px; }
         .kz-title { flex: 1; text-align: center; }
@@ -281,7 +287,7 @@
         .kz-list li { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px dotted #111; }
         .kz-list .kz-name { flex: 1; min-width: 0; font-size: 13px; font-weight: 800; color: #111; word-break: break-word; }
         .kz-btn { font-family: 'Courier Prime', monospace; font-size: 11px; font-weight: 800; text-transform: uppercase; padding: 6px 9px; border: 2px solid #111; color: #111; background: rgba(255,255,255,0.5); flex-shrink: 0; }
-        .kz-btn:active, .kz-btn:hover { background: #111; color: #ebe5c3; }
+        .kz-btn:active, .kz-btn:hover { background: #111; color: #e4ddd1; }
         .kz-btn:disabled { opacity: 0.35; border-style: dashed; background: transparent; color: #111; }
         .kz-del { color: #111; font-weight: 800; font-size: 14px; padding: 4px 8px; flex-shrink: 0; background: transparent; }
         .kz-add { display: flex; gap: 6px; margin-top: 8px; }

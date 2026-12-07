@@ -152,7 +152,7 @@ function renderTasks() {
     const dep = state.activeDepartment || 'ogolny';
     const all = (state.tasks || []).filter(t => (t.department || 'ogolny') === dep);
     if (all.length === 0) {
-        l.innerHTML = '<div id="empty-tasks" class="absolute inset-0 flex items-center justify-center opacity-30 pointer-events-none"><span class="text-4xl font-bold -rotate-12 border-4 border-gray-500 p-4 text-center leading-none">CZYSTO</span></div>';
+        l.innerHTML = '<div id="empty-tasks" class="absolute inset-0 flex items-center justify-center opacity-30 pointer-events-none"><span class="czysto-stamp">CZYSTO</span></div>';
     } else {
         // Najpierw kolejka (niewykonane, w ustalonej kolejności), na dole wykonane
         let html = ''; let nr = 0;

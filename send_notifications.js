@@ -5,7 +5,7 @@ const { getDatabase } = require('firebase-admin/database');
 // --- USTAWIENIA SYRENY ---
 const GODZINA_SYRENY = 17;          // o której ma zawyć syrena (czas polski)
 const STREFA = 'Europe/Warsaw';
-const MAKS_SPOZNIENIE_MIN = 120;    // jeśli GitHub spóźni się bardziej, nie budzimy ludzi wieczorem
+const MAKS_SPOZNIENIE_MIN = 120;    // jeśli start spóźni się bardziej, nie budzimy ludzi wieczorem
 const WAZNOSC_DEPESZY_SEK = 2 * 60 * 60; // telefon offline dłużej niż 2h -> stara syrena przepada
 
 const wyslijOdRazu = process.env.WYSLIJ_OD_RAZU === 'true';
@@ -46,7 +46,7 @@ async function poczekajDoSyreny() {
   console.log(`Czas w Polsce: ${teraz.opis}.`);
 
   if (doSyrenyMs > 0) {
-    console.log(`Czekam ${Math.round(doSyrenyMs / 60000)} min do ${GODZINA_SYRENY}:00...`);
+    console.log(`Czekam ${Math.max(1, Math.round(doSyrenyMs / 60000))} min do ${GODZINA_SYRENY}:00...`);
     await spij(doSyrenyMs);
     return true;
   }
