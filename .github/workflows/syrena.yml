@@ -1,25 +1,30 @@
 name: Poranna Syrena PRL
 
 on:
+  # GŁÓWNY START: zewnętrzny budzik (cron-job.org) o 17:00 czasu polskiego wywołuje
+  # ten workflow przez API z trybem "syrena". Takie uruchomienie startuje od razu -
+  # harmonogram GitHuba potrafi się spóźniać o wiele godzin.
+  workflow_dispatch:
+    inputs:
+      tryb:
+        description: 'test = wyślij od razu (próba); syrena = codzienna syrena o 17:00 (raz dziennie)'
+        type: choice
+        options: [test, syrena]
+        default: test
+  # ZAPAS: harmonogram GitHuba. Startuje wcześniej i czeka do 17:00; jeśli GitHub
+  # spóźni się o ponad 2 godziny, nie wysyła. Syrena wychodzi tylko RAZ dziennie.
+  #  13:17 UTC = 14:17 zimą / 15:17 latem,  14:47 UTC = 15:47 zimą / 16:47 latem
   schedule:
-    # GitHub uruchamia harmonogramy w czasie UTC i często z opóźnieniem (nawet 30-60 min),
-    # dlatego robot startuje WCZEŚNIEJ, a potem sam czeka do równej 17:00 czasu polskiego
-    # (skrypt sam pilnuje czasu zimowego i letniego).
-    #  13:17 UTC = 14:17 zimą / 15:17 latem  (główny start)
-    #  14:47 UTC = 15:47 zimą / 16:47 latem  (zapasowy start, gdyby GitHub pominął pierwszy)
-    # Syrena wyjdzie tylko RAZ dziennie - drugi start sprawdza, czy już wysłano.
     - cron: '17 13 * * *'
     - cron: '47 14 * * *'
-  workflow_dispatch:
 
 # Domyślnie zero uprawnień - każde zadanie dostaje tylko to, czego potrzebuje
 permissions: {}
 
-# Przebiegi z harmonogramu ustawiają się w kolejce jeden po drugim.
-# Ręczny przycisk "Run workflow" ma osobną kolejkę, więc wysyła od razu
-# i nie blokuje (ani nie podmienia) zapasowego startu.
+# Codzienna syrena (budzik i harmonogram) ma jedną kolejkę - nigdy nie wyślą równocześnie.
+# Próba ("test") ma osobną kolejkę i wysyła od razu.
 concurrency:
-  group: syrena-${{ github.event_name }}
+  group: syrena-${{ (github.event_name == 'workflow_dispatch' && inputs.tryb != 'syrena') && 'test' || 'codzienna' }}
   cancel-in-progress: false
 
 jobs:
@@ -61,6 +66,6 @@ jobs:
       - name: Odpalenie Syreny o 17:00!
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          # Ręczne uruchomienie (przycisk "Run workflow") wysyła od razu, bez czekania.
-          WYSLIJ_OD_RAZU: ${{ github.event_name == 'workflow_dispatch' }}
+          # Próba (przycisk "Run workflow" z trybem test) wysyła od razu, bez czekania i bez blokady dnia.
+          WYSLIJ_OD_RAZU: ${{ github.event_name == 'workflow_dispatch' && inputs.tryb != 'syrena' }}
         run: node send_notifications.js
