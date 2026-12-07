@@ -321,9 +321,14 @@ function renderKartki() {
         for (let k = 0; k < active; k++) kinds.push('kz-active');
         if (more > 0) kinds.push('kz-more');
         while (kinds.length < slots.length) kinds.push('kz-empty');
+        // Każda pieczątka "odbita" inaczej - wartości zależą od realizacji, więc przy odświeżeniu się nie zmieniają
+        const realizacje = (state.redemptions || []).filter(r => String(r.date || '').startsWith(monthKey));
+        const odbicie = seed => { let h = (Number(seed) || 1) >>> 0; const rnd = () => { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0; h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+            return `--st-rot:${(-34 + rnd() * 32).toFixed(1)}deg;--st-dx:${(-3 + rnd() * 6).toFixed(1)}px;--st-dy:${(-2 + rnd() * 4).toFixed(1)}px;--st-sc:${(0.9 + rnd() * 0.12).toFixed(2)};--st-op:${(0.48 + rnd() * 0.16).toFixed(2)};--st-mx:${Math.round(10 + rnd() * 80)}%;--st-my:${Math.round(10 + rnd() * 80)}%;--st-ang:${Math.round(rnd() * 360)}deg;--st-ang2:${Math.round(80 + rnd() * 30)}deg;--st-fade:${(0.35 + rnd() * 0.4).toFixed(2)}`; };
         slots.forEach((el, k) => {
             const kind = kinds[k];
             el.className = 'kz-cp ' + (kind === 'kz-more' ? 'kz-active' : kind);
+            el.style.cssText = kind === 'kz-used' ? odbicie((realizacje[k] && realizacje[k].id) || (k + 1) * 7919) : '';
             el.innerHTML = kind === 'kz-more'
                 ? `<div class="kz-cp-in"><b>Odcinki</b><span>+${more}</span><span>${mies}</span></div>`
                 : `<div class="kz-cp-in"><b>Odcinek</b><span>1 szt.</span><span>${mies}</span></div>`;
@@ -412,7 +417,7 @@ function renderRaport() {
     const reports = (state.reports || []).filter(r => inRange(Number(r.id))).length;
     const spent = (state.redemptions || []).filter(r => { const d = parseYmd(r.date); return !isNaN(d) && inRange(d.getTime()); });
     const norm = added > 0 ? Math.round(done / added * 100) : (done > 0 ? 100 : 0);
-    const rating = norm >= 90 ? ['PRZODOWNIK PRACY', 'col-green'] : norm >= 60 ? ['WZOROWY OBYWATEL', 'col-blue'] : norm >= 30 ? ['WYMAGA NADZORU', 'col-violet'] : ['WYMAGA REEDUKACJI', 'col-red'];
+    const rating = norm >= 90 ? ['PRZODOWNIK PRACY', ''] : norm >= 60 ? ['WZOROWY OBYWATEL', ''] : norm >= 30 ? ['WYMAGA NADZORU', ''] : ['WYMAGA REEDUKACJI', ''];
     const depRows = Object.keys(WYDZIALY).map(k => `<tr><td>Wydział ${WYDZIALY[k]}</td><td class="text-right font-bold">${byDep[k] || 0}</td></tr>`).join('');
     const name = (document.getElementById('citizen-name')?.value || state.citizenName || 'OBYWATEL(KA)').trim();
     doc.innerHTML = `
