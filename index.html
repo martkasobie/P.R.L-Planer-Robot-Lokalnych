@@ -256,16 +256,18 @@
         /* ---- KARTKA ZAOPATRZENIA (kartki na zachcianki) ---- */
         /* Postarzona kartka: przybrudzony papier, plamy, zagięcie na pół, ciemniejsze brzegi, wyblakły druk */
         .kz-card { position: relative; overflow: hidden; padding: 14px 14px 10px; color: #7a2a24; font-family: 'Courier Prime', monospace;
-            background-color: #dad1c1;
+            /* Papier makulaturowy: szarobeżowy, z drobnymi włóknami i kropkami */
+            background-color: #d6d0c3;
             background-image:
-                radial-gradient(ellipse 22% 16% at 14% 22%, rgba(120,80,30,0.20), transparent 70%),
-                radial-gradient(circle at 86% 74%, rgba(110,70,30,0.17) 0, transparent 13%),
-                radial-gradient(circle at 63% 34%, rgba(90,60,20,0.10) 0, transparent 7%),
-                radial-gradient(circle at 30% 88%, rgba(90,60,20,0.12) 0, transparent 9%),
-                linear-gradient(90deg, transparent 49.4%, rgba(60,40,20,0.10) 49.8%, rgba(255,250,240,0.18) 50.2%, transparent 50.8%),
-                linear-gradient(0deg, transparent 58.5%, rgba(60,40,20,0.07) 58.8%, rgba(255,250,240,0.12) 59.1%, transparent 59.6%),
-                radial-gradient(ellipse at center, transparent 52%, rgba(90,60,30,0.26) 100%);
-            border: 2px solid rgba(122,42,36,0.85); box-shadow: inset 0 0 0 4px #dad1c1, inset 0 0 0 5px rgba(122,42,36,0.75), inset 0 0 22px rgba(90,55,25,0.28), 3px 4px 0 rgba(0,0,0,0.25); }
+                radial-gradient(rgba(60,50,40,0.20) 0.6px, transparent 1.1px),
+                radial-gradient(rgba(60,50,40,0.13) 0.6px, transparent 1.1px),
+                radial-gradient(rgba(255,255,255,0.4) 0.7px, transparent 1.3px),
+                repeating-linear-gradient(23deg, transparent 0 17px, rgba(90,70,50,0.06) 17px 18px),
+                repeating-linear-gradient(-61deg, transparent 0 23px, rgba(90,70,50,0.05) 23px 24px),
+                radial-gradient(ellipse at center, transparent 55%, rgba(80,60,40,0.20) 100%);
+            background-size: 7px 7px, 11px 9px, 13px 17px, auto, auto, auto;
+            background-position: 0 0, 3px 4px, 5px 2px, 0 0, 0 0, 0 0;
+            border: 2px solid rgba(122,42,36,0.85); box-shadow: inset 0 0 0 4px #d6d0c3, inset 0 0 0 5px rgba(122,42,36,0.75), inset 0 0 18px rgba(80,60,40,0.18), 3px 4px 0 rgba(0,0,0,0.25); }
         .kz-card > * { position: relative; }
         .kz-card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; z-index: 1; background: radial-gradient(circle at 5px -1px, var(--paper-bg) 3px, transparent 3.5px) 0 0 / 10px 6px repeat-x; }
         .kz-head { display: flex; align-items: center; gap: 8px; border-bottom: 2px solid rgba(122,42,36,0.85); padding-bottom: 6px; margin-top: 4px; }
@@ -296,7 +298,7 @@
         .kz-list li { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px dotted #111; }
         .kz-list .kz-name { flex: 1; min-width: 0; font-size: 13px; font-weight: 800; color: #111; word-break: break-word; }
         .kz-btn { font-family: 'Courier Prime', monospace; font-size: 11px; font-weight: 800; text-transform: uppercase; padding: 6px 9px; border: 2px solid #111; color: #111; background: rgba(255,250,240,0.3); flex-shrink: 0; }
-        .kz-btn:active, .kz-btn:hover { background: #111; color: #dad1c1; }
+        .kz-btn:active, .kz-btn:hover { background: #111; color: #d6d0c3; }
         .kz-btn:disabled { opacity: 0.35; border-style: dashed; background: transparent; color: #111; }
         .kz-del { color: #111; font-weight: 800; font-size: 14px; padding: 4px 8px; flex-shrink: 0; background: transparent; }
         .kz-add { display: flex; gap: 6px; margin-top: 8px; }
