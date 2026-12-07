@@ -306,20 +306,28 @@ function renderKartki() {
     const mon = document.getElementById('kz-month'); if (mon) mon.innerText = `${MIESIACE[now.getMonth()]} ${now.getFullYear()}`;
     const own = document.getElementById('kz-owner'); if (own) own.innerText = (document.getElementById('citizen-name')?.value || state.citizenName || '').trim() || '................';
 
-    // Odcinki: zrealizowane w tym miesiącu (wycięte), ważne (do wykorzystania), puste pola
-    const grid = document.getElementById('kartki-grid');
-    if (grid) {
+    // Odcinki na kartce (12 miejsc dookoła pola środkowego): najpierw zrealizowane w tym miesiącu,
+    // potem ważne (do wykorzystania), reszta pusta. Przy ponad 12 ostatni odcinek pokazuje "+N".
+    const slots = [...document.querySelectorAll('.kz-ticket .kz-cp')];
+    if (slots.length) {
         const monthKey = ymd(now).slice(0, 7);
-        const usedThisMonth = (state.redemptions || []).filter(r => String(r.date || '').startsWith(monthKey)).length;
-        const used = Math.min(usedThisMonth, 8), active = Math.min(have, 23), more = have - active;
-        let cells = [], n = 0;
-        const cell = (cls, val, txt) => { n++; cells.push(`<div class="kz-cell ${cls}"><span class="kz-c-code">Z-${n}</span><span class="kz-c-val">${val}</span><span class="kz-c-txt">${txt}</span></div>`); };
-        for (let k = 0; k < used; k++) cell('kz-used', '1', 'odcinek');
-        for (let k = 0; k < active; k++) cell('kz-active', '1', 'odcinek');
-        if (more > 0) cell('kz-active kz-more', '+' + more, 'odcinków');
-        const total = Math.max(8, Math.ceil(cells.length / 4) * 4);
-        while (cells.length < total) cell('kz-empty', '1', MIES_SKROT[now.getMonth()]);
-        grid.innerHTML = cells.join('');
+        const RZYM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+        const mies = `${RZYM[now.getMonth()]} ${String(now.getFullYear()).slice(2)}`;
+        const used = Math.min((state.redemptions || []).filter(r => String(r.date || '').startsWith(monthKey)).length, 6);
+        const wolne = slots.length - used;
+        const active = have > wolne ? wolne - 1 : have, more = have - active;
+        const kinds = [];
+        for (let k = 0; k < used; k++) kinds.push('kz-used');
+        for (let k = 0; k < active; k++) kinds.push('kz-active');
+        if (more > 0) kinds.push('kz-more');
+        while (kinds.length < slots.length) kinds.push('kz-empty');
+        slots.forEach((el, k) => {
+            const kind = kinds[k];
+            el.className = 'kz-cp ' + (kind === 'kz-more' ? 'kz-active' : kind);
+            el.innerHTML = kind === 'kz-more'
+                ? `<div class="kz-cp-in"><b>Odcinki</b><span>+${more}</span><span>${mies}</span></div>`
+                : `<div class="kz-cp-in"><b>Odcinek</b><span>1 szt.</span><span>${mies}</span></div>`;
+        });
     }
 
     const st = document.getElementById('kartki-today');
