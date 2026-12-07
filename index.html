@@ -254,50 +254,52 @@
         .dt-outro { text-align: center; font-weight: bold; margin-top: 10px; text-transform: uppercase; font-size: 12px; color: #f2f2f2; }
 
         /* ---- KARTKA ZAOPATRZENIA (kartki na zachcianki) ---- */
-        /* Postarzona kartka: przybrudzony papier, plamy, zagięcie na pół, ciemniejsze brzegi, wyblakły druk */
-        .kz-card { position: relative; overflow: hidden; padding: 14px 14px 10px; color: #7a2a24; font-family: 'Courier Prime', monospace;
-            background-color: #dad1c1;
+        /* Postarzona kartka: przybrudzony papier, plamy, zagięcia, ciemniejsze brzegi, wyblakły druk.
+           Kolorystyka w zmiennych: --kz-paper (papier), --kz-ink (druk, R,G,B), --kz-title (tytuł, R,G,B), --kz-stain (plamy, R,G,B). */
+        .kz-card { --kz-paper: #d3cdc3; --kz-ink: 122,42,36; --kz-title: var(--kz-ink); --kz-stain: 90,72,55;
+            position: relative; overflow: hidden; padding: 14px 14px 10px; color: rgb(var(--kz-ink)); font-family: 'Courier Prime', monospace;
+            background-color: var(--kz-paper);
             background-image:
-                radial-gradient(ellipse 22% 16% at 14% 22%, rgba(120,80,30,0.20), transparent 70%),
-                radial-gradient(circle at 86% 74%, rgba(110,70,30,0.17) 0, transparent 13%),
-                radial-gradient(circle at 63% 34%, rgba(90,60,20,0.10) 0, transparent 7%),
-                radial-gradient(circle at 30% 88%, rgba(90,60,20,0.12) 0, transparent 9%),
-                linear-gradient(90deg, transparent 49.4%, rgba(60,40,20,0.10) 49.8%, rgba(255,250,240,0.18) 50.2%, transparent 50.8%),
-                linear-gradient(0deg, transparent 58.5%, rgba(60,40,20,0.07) 58.8%, rgba(255,250,240,0.12) 59.1%, transparent 59.6%),
-                radial-gradient(ellipse at center, transparent 52%, rgba(90,60,30,0.26) 100%);
-            border: 2px solid rgba(122,42,36,0.85); box-shadow: inset 0 0 0 4px #dad1c1, inset 0 0 0 5px rgba(122,42,36,0.75), inset 0 0 22px rgba(90,55,25,0.28), 3px 4px 0 rgba(0,0,0,0.25); }
+                /* drobne paprochy i kropki brudu */
+                radial-gradient(circle at 30% 40%, rgba(var(--kz-stain),0.28) 0.7px, transparent 1.3px),
+                radial-gradient(circle at 70% 20%, rgba(var(--kz-stain),0.20) 0.6px, transparent 1.1px),
+                radial-gradient(circle at 15% 75%, rgba(var(--kz-stain),0.24) 0.9px, transparent 1.5px),
+                /* ślad po kubku */
+                radial-gradient(circle at 78% 18%, transparent 0 26px, rgba(var(--kz-stain),0.22) 27px, rgba(var(--kz-stain),0.10) 30px, transparent 32px),
+                /* plamy */
+                radial-gradient(ellipse 24% 18% at 14% 22%, rgba(var(--kz-stain),0.30), transparent 70%),
+                radial-gradient(circle at 86% 74%, rgba(var(--kz-stain),0.26) 0, transparent 14%),
+                radial-gradient(circle at 63% 34%, rgba(var(--kz-stain),0.16) 0, transparent 8%),
+                radial-gradient(circle at 30% 88%, rgba(var(--kz-stain),0.20) 0, transparent 10%),
+                radial-gradient(ellipse 18% 9% at 45% 62%, rgba(var(--kz-stain),0.14), transparent 70%),
+                radial-gradient(circle at 8% 60%, rgba(var(--kz-stain),0.18) 0, transparent 7%),
+                /* zagięcia (przetarte, ciemniejsze) */
+                linear-gradient(90deg, transparent 49.2%, rgba(var(--kz-stain),0.22) 49.8%, rgba(255,250,240,0.20) 50.3%, transparent 51%),
+                linear-gradient(0deg, transparent 58.3%, rgba(var(--kz-stain),0.17) 58.8%, rgba(255,250,240,0.14) 59.2%, transparent 59.8%),
+                /* przybrudzone, ciemniejsze brzegi */
+                radial-gradient(ellipse at center, transparent 45%, rgba(var(--kz-stain),0.42) 100%);
+            background-size: 17px 23px, 29px 19px, 41px 37px, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto;
+            background-position: 0 0, 7px 11px, 19px 5px, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
+            border: 2px solid rgba(var(--kz-ink),0.85); box-shadow: inset 0 0 0 4px var(--kz-paper), inset 0 0 0 5px rgba(var(--kz-ink),0.75), inset 0 0 26px rgba(var(--kz-stain),0.40), 3px 4px 0 rgba(0,0,0,0.25); }
+        .kz-card .kz-big, .kz-card .kz-small, .kz-card .kz-sub { color: rgb(var(--kz-title)); }
         .kz-card > * { position: relative; }
-        /* Ośli róg: róg kartki zagięty (wycięty z kartki + zagięta klapka), cień pod kartką na opakowaniu */
-        .kz-wrap { filter: drop-shadow(3px 4px 0 rgba(0,0,0,0.25)); }
-        .kz-card { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 30px), calc(100% - 30px) 100%, 0 100%); }
-        .kz-card::after { content: ""; position: absolute; right: 0; bottom: 0; width: 30px; height: 30px; z-index: 3; pointer-events: none;
-            background: linear-gradient(to bottom right, #c3b59c 0%, #ddd2bf 46%, rgba(60,40,20,0.35) 49%, transparent 51%); }
-        /* Numer seryjny w rogu */
-        .kz-card > .kz-serial { display: flex; justify-content: space-between; font-family: 'Special Elite', cursive; font-size: 9px; letter-spacing: 1px; color: rgba(122,42,36,0.85); margin: -4px 0 2px; }
-        .kz-serial b { font-weight: 400; letter-spacing: 2px; }
-        /* Czarna, krzywo odbita, wyblakła pieczątka miesiąca */
-        .kz-card > .kz-month-stamp { position: absolute; top: 70px; right: 14px; z-index: 2; pointer-events: none; display: flex; flex-direction: column; align-items: center; line-height: 1; padding: 4px 8px 3px; border: 2.5px double #1a1a1a; color: #1a1a1a; font-family: 'Special Elite', cursive; font-size: 8px; text-transform: uppercase; letter-spacing: 1.5px; transform: rotate(9deg); opacity: 0.5; mix-blend-mode: multiply;
-            -webkit-mask-image: radial-gradient(circle at 25% 35%, rgba(0,0,0,0.4) 0 6px, #000 10px), repeating-linear-gradient(83deg, #000 0 2px, rgba(0,0,0,0.6) 2px 3px, #000 3px 6px); -webkit-mask-composite: source-in;
-            mask-image: radial-gradient(circle at 25% 35%, rgba(0,0,0,0.4) 0 6px, #000 10px), repeating-linear-gradient(83deg, #000 0 2px, rgba(0,0,0,0.6) 2px 3px, #000 3px 6px); mask-composite: intersect; }
-        .kz-month-stamp b { font-family: 'Oswald', sans-serif; font-size: 18px; font-weight: 700; letter-spacing: 1px; margin: 1px 0; }
         .kz-card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; z-index: 1; background: radial-gradient(circle at 5px -1px, var(--paper-bg) 3px, transparent 3.5px) 0 0 / 10px 6px repeat-x; }
-        .kz-head { display: flex; align-items: center; gap: 8px; border-bottom: 2px solid rgba(122,42,36,0.85); padding-bottom: 6px; margin-top: 4px; }
+        .kz-head { display: flex; align-items: center; gap: 8px; border-bottom: 2px solid rgba(var(--kz-ink),0.85); padding-bottom: 6px; margin-top: 4px; }
         .kz-title { flex: 1; text-align: center; }
         .kz-small { font-size: 8px; letter-spacing: 2px; text-transform: uppercase; }
         .kz-big { font-family: 'Oswald', sans-serif; font-size: 19px; letter-spacing: 1px; text-transform: uppercase; line-height: 1.1; font-weight: 700; }
         .kz-sub { font-size: 10px; text-transform: uppercase; font-weight: bold; }
-        .kz-owner { font-size: 10px; margin: 6px 0; text-transform: uppercase; border-bottom: 1px dotted rgba(122,42,36,0.85); padding-bottom: 2px; }
+        .kz-owner { font-size: 10px; margin: 6px 0; text-transform: uppercase; border-bottom: 1px dotted rgba(var(--kz-ink),0.85); padding-bottom: 2px; }
         .kz-owner span { font-family: 'Special Elite', cursive; font-size: 12px; color: #1c1917; text-transform: none; }
-        .kz-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid rgba(122,42,36,0.85); margin: 6px 0; }
-        .kz-cell { position: relative; aspect-ratio: 1 / 1.05; border: 1.5px dashed rgba(122,42,36,0.8); margin: -0.75px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; background: rgba(255,250,240,0.14); }
+        .kz-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid rgba(var(--kz-ink),0.85); margin: 6px 0; }
+        .kz-cell { position: relative; aspect-ratio: 1 / 1.05; border: 1.5px dashed rgba(var(--kz-ink),0.8); margin: -0.75px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; background: rgba(255,250,240,0.14); }
         .kz-cell .kz-c-code { font-size: 8px; position: absolute; top: 3px; left: 4px; }
         .kz-cell .kz-c-val { font-family: 'Oswald', sans-serif; font-size: 20px; font-weight: 700; }
         .kz-cell .kz-c-txt { font-size: 7px; text-transform: uppercase; margin-top: 2px; letter-spacing: 0.5px; }
-        /* Zrealizowany odcinek: wycięty nożyczkami - w kartce zostaje dziura z poszarpanym brzegiem */
-        .kz-cell.kz-used { background: transparent; border-color: transparent; }
-        .kz-cell.kz-used > * { opacity: 0; }
-        .kz-cell.kz-used::after { content: ""; position: absolute; inset: 1px; background: var(--paper-bg); box-shadow: inset 2px 3px 5px rgba(0,0,0,0.45);
-            clip-path: polygon(0% 3%, 7% 0%, 15% 2%, 24% 0%, 33% 3%, 42% 1%, 51% 3%, 60% 0%, 69% 2%, 78% 0%, 87% 3%, 95% 1%, 100% 3%, 98% 13%, 100% 24%, 97% 35%, 100% 46%, 98% 57%, 100% 68%, 97% 79%, 100% 90%, 98% 100%, 89% 97%, 80% 100%, 70% 98%, 60% 100%, 50% 97%, 40% 100%, 30% 98%, 20% 100%, 10% 97%, 2% 100%, 0% 91%, 3% 80%, 0% 69%, 2% 58%, 0% 47%, 3% 36%, 0% 25%, 2% 14%); }
+        .kz-cell.kz-used { background: transparent; }
+        .kz-cell.kz-used > * { opacity: 0.25; }
+        /* Okrągła, wyblakła, czarna pieczątka na zrealizowanym odcinku */
+        .kz-cell.kz-used::after { content: "ZREALIZ."; position: absolute; left: 50%; top: 50%; width: 82%; aspect-ratio: 1 / 1; border-radius: 50%; border: 2.5px solid #111; background: radial-gradient(circle, transparent 60%, #111 61%, #111 64%, transparent 65%); display: flex; align-items: center; justify-content: center; font-family: 'Special Elite', cursive; font-size: 12px; font-weight: 900; letter-spacing: 0.5px; color: #111; transform: translate(-50%, -50%) rotate(-18deg); opacity: 0.5; -webkit-mask-image: radial-gradient(circle at 35% 30%, #000 45%, rgba(0,0,0,0.55) 70%, rgba(0,0,0,0.8) 100%); mask-image: radial-gradient(circle at 35% 30%, #000 45%, rgba(0,0,0,0.55) 70%, rgba(0,0,0,0.8) 100%); }
         .kz-cell.kz-empty { background: transparent; }
         .kz-cell.kz-empty > * { opacity: 0.2; }
         .kz-cell.kz-more .kz-c-val { font-size: 15px; }
@@ -310,7 +312,7 @@
         .kz-list li { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px dotted #111; }
         .kz-list .kz-name { flex: 1; min-width: 0; font-size: 13px; font-weight: 800; color: #111; word-break: break-word; }
         .kz-btn { font-family: 'Courier Prime', monospace; font-size: 11px; font-weight: 800; text-transform: uppercase; padding: 6px 9px; border: 2px solid #111; color: #111; background: rgba(255,250,240,0.3); flex-shrink: 0; }
-        .kz-btn:active, .kz-btn:hover { background: #111; color: #dad1c1; }
+        .kz-btn:active, .kz-btn:hover { background: #111; color: var(--kz-paper); }
         .kz-btn:disabled { opacity: 0.35; border-style: dashed; background: transparent; color: #111; }
         .kz-del { color: #111; font-weight: 800; font-size: 14px; padding: 4px 8px; flex-shrink: 0; background: transparent; }
         .kz-add { display: flex; gap: 6px; margin-top: 8px; }
@@ -377,7 +379,7 @@
         body.night-mode .paper-sheet .bar-label-vertical { background-color: rgba(0,0,0,0.45); color: #ddd5c9; }
         body.night-mode .paper-sheet .bar-value { background: rgba(0,0,0,0.45); color: #ddd5c9; }
         /* kartka zaopatrzenia w swoich kolorach, trochę ciemniejsza */
-        body.night-mode .paper-sheet .kz-wrap { filter: brightness(0.82) contrast(1.04) drop-shadow(3px 4px 0 rgba(0,0,0,0.35)); }
+        body.night-mode .paper-sheet .kz-card { filter: brightness(0.82) contrast(1.04); }
     </style>
 </head>
 <body>
@@ -548,13 +550,11 @@
                     </div>
 
                     <div class="mt-6">
-                    <div class="kz-wrap"><div id="kartki-section" class="kz-card">
-                        <div class="kz-serial">Seria ZA <span>Nr <b id="kz-serial">0000000</b></span></div>
+                    <div id="kartki-section" class="kz-card">
                         <div class="kz-head">
                             <div class="kz-title"><div class="kz-small">Polska Rzeczpospolita Ludowa</div><div class="kz-big">Kartka zaopatrzenia</div><div class="kz-sub">na zachcianki • <span id="kz-month"></span></div></div>
                         </div>
                         <div class="kz-owner">Obywatel(ka): <span id="kz-owner"></span></div>
-                        <div class="kz-month-stamp" aria-hidden="true">Wydano<b id="kz-stamp-month">XII</b><span id="kz-stamp-year">2026</span></div>
                         <div id="kartki-grid" class="kz-grid"></div>
                         <div class="kz-balance">Ważne odcinki: <b id="kartki-balance">0</b></div>
                         <p id="kartki-today" class="kz-today"></p>
@@ -564,7 +564,7 @@
                         <div class="kz-add"><input type="text" id="reward-name" enterkeyhint="send" autocomplete="off" maxlength="60" placeholder="dopisz towar, np. kawa na mieście" class="kz-input selectable-text" aria-label="Nazwa towaru"><button onclick="addReward()" class="kz-btn">Dopisz</button></div>
                         <div id="kz-hist-label" class="kz-label">Zrealizowano</div>
                         <ul id="kartki-history" class="kz-hist"></ul>
-                    </div></div>
+                    </div>
                     </div>
                 </div>
 
