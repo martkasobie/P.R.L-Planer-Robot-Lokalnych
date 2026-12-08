@@ -382,14 +382,16 @@
         body.night-mode .paper-sheet .kz-panel .kz-btn { background: rgba(255,255,255,0.06); }
         body.night-mode .paper-sheet .kz-panel .kz-input::placeholder { color: #8a8178; }
         /* ---- KALENDARZ ŚCIENNY Z ZAKŁADU + KARTKA ZE ZDZIERAKA ---- */
-        #calendar-swipe-zone.kal-scienny { background: #f3eee2 !important; border: 1px solid #b9ae9b !important; padding: 10px 10px 12px !important; box-shadow: 2px 3px 8px rgba(0,0,0,0.25) !important; }
-        #calendar-swipe-zone.kal-scienny::before { content: "ZAKŁADY PLANERA • KALENDARZ ŚCIENNY"; display: block; text-align: center; font-family: 'Courier Prime', monospace; font-size: 8px; letter-spacing: 2px; color: #57534e; border-bottom: 1px solid #8c1c1c; padding-bottom: 3px; }
-        #calendar-swipe-zone.kal-scienny #calendar-month-year { font-family: 'Oswald', sans-serif !important; font-size: 20px !important; color: #8c1c1c !important; letter-spacing: 4px; }
+        #calendar-swipe-zone.kal-scienny { background: #f3eee2 !important; border: 1px solid #b9ae9b !important; box-shadow: 2px 3px 8px rgba(0,0,0,0.25) !important; }
+        #calendar-swipe-zone.kal-scienny #calendar-month-year { font-family: 'Oswald', sans-serif !important; font-size: 15px !important; color: #8c1c1c !important; letter-spacing: 2px; padding: 0 2px !important; white-space: nowrap; }
+        #calendar-swipe-zone.kal-scienny .kal-srodek { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; }
+        #calendar-swipe-zone.kal-scienny > div:has(.kal-srodek) { margin-top: 0 !important; padding-bottom: 2px !important; }
+        #calendar-swipe-zone.kal-scienny .zdz .zi { max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         #calendar-swipe-zone.kal-scienny .calendar-grid { gap: 0 !important; border-top: 2px solid #1c1917; }
         #calendar-swipe-zone.kal-scienny .cal-header { background: transparent !important; color: #1c1917 !important; font-family: 'Oswald', sans-serif !important; font-size: 10px !important; border-bottom: 1px solid #1c1917; padding: 3px 0 !important; }
         #calendar-swipe-zone.kal-scienny .cal-header:nth-child(6), #calendar-swipe-zone.kal-scienny .cal-header:nth-child(7) { color: #8c1c1c !important; }
-        #calendar-swipe-zone.kal-scienny .calendar-cell { border: none !important; border-right: 1px solid #d3c9b8 !important; border-bottom: 1px solid #d3c9b8 !important; background: transparent !important; aspect-ratio: 1 / 1.05; }
-        #calendar-swipe-zone.kal-scienny .calendar-cell > span:first-child { font-family: 'Oswald', sans-serif; font-size: 15px; font-weight: 400 !important; color: #1c1917; line-height: 1.1; }
+        #calendar-swipe-zone.kal-scienny .calendar-cell { border: none !important; border-right: 1px solid #d3c9b8 !important; border-bottom: 1px solid #d3c9b8 !important; background: transparent !important; aspect-ratio: 1; }
+        #calendar-swipe-zone.kal-scienny .calendar-cell > span:first-child { font-family: 'Oswald', sans-serif; font-size: 13px; font-weight: 400 !important; color: #1c1917; line-height: 1.1; }
         #calendar-swipe-zone.kal-scienny .calendar-cell.weekend, #calendar-swipe-zone.kal-scienny .calendar-cell.weekend > span:first-child { color: #8c1c1c; }
         #calendar-swipe-zone.kal-scienny .calendar-cell.active:not(.today) { background: #d1d5db !important; }
         #calendar-swipe-zone.kal-scienny .calendar-cell.today { background: transparent !important; border: none !important; border-right: 1px solid #d3c9b8 !important; border-bottom: 1px solid #d3c9b8 !important; }
@@ -399,20 +401,19 @@
         #calendar-swipe-zone.kal-scienny .calendar-cell .user-event { background: transparent !important; border: none !important; box-shadow: none !important; color: #44403c !important; font-family: 'Special Elite', cursive; font-weight: 400 !important; }
         #calendar-swipe-zone.kal-scienny .calendar-cell:hover, #calendar-swipe-zone.kal-scienny .calendar-cell:active { background-color: rgba(140,28,28,0.06) !important; }
         /* mała kartka ze zdzieraka: dzisiejszy dzień */
-        #calendar-swipe-zone.kal-scienny .zdz { position: relative; display: flex; align-items: center; gap: 10px; width: fit-content; max-width: 92%; margin: 10px auto 8px; padding: 7px 14px 8px 12px; background: #fbf7ee; border: 1px solid #c8bca8; cursor: pointer; font-family: 'Oswald', sans-serif; color: #1c1917;
-            box-shadow: 1px 2px 0 #e3d9c6, 2px 4px 0 #d6cab4, 3px 6px 8px rgba(0,0,0,0.22); }
-        #calendar-swipe-zone.kal-scienny .zdz::before { content: ""; position: absolute; top: -4px; left: 50%; width: 26px; height: 5px; transform: translateX(-50%); background: linear-gradient(#c9c9c9, #8a8a8a); border-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,0.4); }
-        #calendar-swipe-zone.kal-scienny .zdz::after { content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 5px; background: radial-gradient(circle at 4px 0, transparent 2.5px, #fbf7ee 3px) 0 0 / 8px 5px repeat-x; }
-        #calendar-swipe-zone.kal-scienny .zdz .zd { font-size: 40px; font-weight: 700; line-height: 0.9; min-width: 1.1em; text-align: center; }
-        #calendar-swipe-zone.kal-scienny .zdz .zr { display: flex; flex-direction: column; line-height: 1.15; border-left: 1px solid #1c1917; padding-left: 9px; }
-        #calendar-swipe-zone.kal-scienny .zdz .zm { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #8c1c1c; }
-        #calendar-swipe-zone.kal-scienny .zdz .zw { font-size: 14px; letter-spacing: 1px; text-transform: uppercase; }
-        #calendar-swipe-zone.kal-scienny .zdz .zi { font-family: 'Courier Prime', monospace; font-size: 8px; color: #57534e; margin-top: 1px; }
+        #calendar-swipe-zone.kal-scienny .zdz { position: relative; display: flex; align-items: center; gap: 6px; flex-shrink: 0; margin: 0 0 3px; padding: 2px 7px 3px 6px; background: #fbf7ee; border: 1px solid #c8bca8; cursor: pointer; font-family: 'Oswald', sans-serif; color: #1c1917;
+            box-shadow: 1px 1px 0 #e3d9c6, 2px 2px 0 #d6cab4, 2px 3px 5px rgba(0,0,0,0.2); }
+        #calendar-swipe-zone.kal-scienny .zdz::before { content: ""; position: absolute; top: -3px; left: 50%; width: 16px; height: 4px; transform: translateX(-50%); background: linear-gradient(#c9c9c9, #8a8a8a); border-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,0.4); }
+        #calendar-swipe-zone.kal-scienny .zdz::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 3px; background: radial-gradient(circle at 3px 0, transparent 1.5px, #fbf7ee 2px) 0 0 / 6px 3px repeat-x; }
+        #calendar-swipe-zone.kal-scienny .zdz .zd { font-size: 22px; font-weight: 700; line-height: 1; min-width: 1.1em; text-align: center; }
+        #calendar-swipe-zone.kal-scienny .zdz .zr { display: flex; flex-direction: column; line-height: 1.1; border-left: 1px solid #1c1917; padding-left: 6px; }
+        #calendar-swipe-zone.kal-scienny .zdz .zm { display: none; }
+        #calendar-swipe-zone.kal-scienny .zdz .zw { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; }
+        #calendar-swipe-zone.kal-scienny .zdz .zi { font-family: 'Courier Prime', monospace; font-size: 7px; color: #57534e; }
         #calendar-swipe-zone.kal-scienny .zdz.wolne .zd, #calendar-swipe-zone.kal-scienny .zdz.wolne .zw { color: #8c1c1c; }
         #calendar-swipe-zone.kal-scienny .zdz:active { transform: translateY(1px); }
         /* tryb nocny */
         body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny { background: #2f2b28 !important; border-color: #57534e !important; }
-        body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny::before { color: #aaa196; border-color: #e0837b; }
         body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny #calendar-month-year { color: #e0837b !important; }
         body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .calendar-grid { border-color: #ddd5c9; }
         body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .cal-header { background: transparent !important; color: #ddd5c9 !important; border-color: #ddd5c9; }
@@ -423,8 +424,8 @@
         body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .calendar-cell.active:not(.today), body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .calendar-cell.today.active { background: #4b5563 !important; }
         body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .calendar-cell.today::after { border-color: #e0837b; }
         body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .calendar-cell .user-event { color: #e5e7eb !important; }
-        body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .zdz { background: #3b3632; border-color: #57534e; color: #ddd5c9; box-shadow: 1px 2px 0 #34302c, 2px 4px 0 #2b2724, 3px 6px 8px rgba(0,0,0,0.4); }
-        body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .zdz::after { background: radial-gradient(circle at 4px 0, transparent 2.5px, #3b3632 3px) 0 0 / 8px 5px repeat-x; }
+        body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .zdz { background: #3b3632; border-color: #57534e; color: #ddd5c9; box-shadow: 1px 1px 0 #34302c, 2px 2px 0 #2b2724, 2px 3px 5px rgba(0,0,0,0.4); }
+        body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .zdz::after { background: radial-gradient(circle at 3px 0, transparent 1.5px, #3b3632 2px) 0 0 / 6px 3px repeat-x; }
         body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .zdz .zr { border-color: #ddd5c9; }
         body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .zdz .zm, body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .zdz.wolne .zd, body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .zdz.wolne .zw { color: #e0837b; }
         body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .zdz .zi { color: #aaa196; }
@@ -628,10 +629,10 @@
                 <div class="lg:col-span-5 space-y-6 relative z-10">
                     <div id="calendar-swipe-zone" class="kal-scienny bg-white/30 p-2 border border-gray-500 shadow-sm relative touch-pan-y">
                         <div class="absolute -top-2 left-1/2 transform -translate-x-1/2 w-3 h-3 rounded-full bg-[#444] border-2 border-[#222] shadow-[2px_3px_5px_rgba(0,0,0,0.5)] z-20"></div>
-                        <div id="zdzierak" class="zdz" onclick="otworzDzisiaj()" role="button" aria-label="Dzisiejszy dzień – pokaż wezwania na dziś"></div>
                         <div class="flex justify-between items-center mb-2 border-b border-gray-500 pb-1 mt-2">
                             <button onclick="changeMonth(-1)" class="font-bold hover:text-[#8c1c1c] active:text-[#8c1c1c] px-2 text-lg hover:bg-gray-300 active:bg-gray-300 transition">&lt;</button>
-                            <h3 id="calendar-month-year" class="text-center font-bold uppercase text-xs cursor-pointer hover:bg-gray-400 active:bg-gray-400 px-2 py-1 rounded transition" onclick="openJumpDateModal()" title="Zmień miesiąc/rok"></h3>
+                            <div class="kal-srodek"><div id="zdzierak" class="zdz" onclick="otworzDzisiaj()" role="button" aria-label="Dzisiejszy dzień – pokaż wezwania na dziś"></div>
+                            <h3 id="calendar-month-year" class="text-center font-bold uppercase text-xs cursor-pointer hover:bg-gray-400 active:bg-gray-400 px-2 py-1 rounded transition" onclick="openJumpDateModal()" title="Zmień miesiąc/rok"></h3></div>
                             <button onclick="changeMonth(1)" class="font-bold hover:text-[#8c1c1c] active:text-[#8c1c1c] px-2 text-lg hover:bg-gray-300 active:bg-gray-300 transition">&gt;</button>
                         </div>
                         <div id="calendar-grid" class="calendar-grid"></div>

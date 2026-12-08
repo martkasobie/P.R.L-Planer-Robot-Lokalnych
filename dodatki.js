@@ -264,11 +264,11 @@ function renderZdzierak() {
     const el = document.getElementById('zdzierak'); if (!el) return;
     const d = new Date(), y = d.getFullYear();
     const dzienRoku = Math.round((new Date(y, d.getMonth(), d.getDate()) - new Date(y, 0, 1)) / 864e5) + 1;
-    const ileDni = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 366 : 365, zostalo = ileDni - dzienRoku;
+    const ileDni = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 366 : 365;
     const swieta = getHolidays(y).filter(h => h.d === d.getDate() && h.m === d.getMonth() + 1);
     const wolne = d.getDay() === 0 || swieta.some(h => h.isFree);
     el.classList.toggle('wolne', wolne);
-    const opis = swieta.length ? esc(swieta[0].name) : `${dzienRoku}. dzień roku • ${zostalo === 0 ? 'ostatni dzień roku' : `zostało ${zostalo} ${zostalo === 1 ? 'dzień' : 'dni'}`}`;
+    const opis = swieta.length ? esc(swieta[0].name) : `dzień ${dzienRoku} z ${ileDni}`;
     el.innerHTML = `<div class="zd">${d.getDate()}</div><div class="zr"><span class="zm">${MIESIACE_DOPELNIACZ[d.getMonth()]} ${y}</span><span class="zw">${esc(d.toLocaleDateString('pl-PL', { weekday: 'long' }))}</span><span class="zi">${opis}</span></div>`;
 }
 // Stuknięcie w kartkę: kalendarz wraca do bieżącego miesiąca i pokazuje wezwania na dziś
