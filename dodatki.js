@@ -268,8 +268,40 @@ function renderZdzierak() {
     const swieta = getHolidays(y).filter(h => h.d === d.getDate() && h.m === d.getMonth() + 1);
     const wolne = d.getDay() === 0 || swieta.some(h => h.isFree);
     el.classList.toggle('wolne', wolne);
-    const opis = swieta.length ? esc(swieta[0].name) : `dzień ${dzienRoku} z ${ileDni}`;
-    el.innerHTML = `<div class="zd">${d.getDate()}</div><div class="zr"><span class="zm">${MIESIACE_DOPELNIACZ[d.getMonth()]} ${y}</span><span class="zw">${esc(d.toLocaleDateString('pl-PL', { weekday: 'long' }))}</span><span class="zi">${opis}</span></div>`;
+    const opis = swieta.length ? esc(swieta[0].name) : `${dzienRoku}. dzień roku`;
+    el.innerHTML = `<span class="zm">${MIESIACE[d.getMonth()]} ${y}</span><span class="zd">${d.getDate()}</span><span class="zw">${esc(d.toLocaleDateString('pl-PL', { weekday: 'long' }))}</span><span class="zi">${opis}</span>`;
+}
+// Kółko flamastrem wokół dzisiejszego dnia: co dzień inne – raz niedociągnięte, raz zachodzące, raz wyblakłe
+function zakreslDzis() {
+    const c = document.querySelector('#calendar-grid .calendar-cell.today'); if (!c) return;
+    const stare = c.querySelector('.kal-marker'); if (stare) stare.remove();
+    const d = new Date(); let z = (d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate()) * 7919 % 2147483647;
+    const r = () => (z = z * 16807 % 2147483647) / 2147483647;
+    for (let i = 0; i < 3; i++) r();
+    const cx = 17, cy = 15, rx = 11.5 + r() * 2.5, ry = 9.5 + r() * 2, obrot = (-16 + r() * 22) * Math.PI / 180;
+    const start = r() * Math.PI * 2, luk = Math.PI * 2 * (0.8 + r() * 0.32), dryf = (r() - 0.5) * 0.16;
+    const pkt = [];
+    for (let i = 0; i <= 32; i++) {
+        const t = i / 32, a = start + luk * t, k = 1 + dryf * t + (r() - 0.5) * 0.04;
+        const x = rx * k * Math.cos(a), y = ry * k * Math.sin(a);
+        pkt.push([cx + x * Math.cos(obrot) - y * Math.sin(obrot), cy + x * Math.sin(obrot) + y * Math.cos(obrot)]);
+    }
+    let dPath = `M${pkt[0][0].toFixed(1)} ${pkt[0][1].toFixed(1)}`;
+    for (let i = 1; i < pkt.length - 1; i++) {
+        const mx = (pkt[i][0] + pkt[i + 1][0]) / 2, my = (pkt[i][1] + pkt[i + 1][1]) / 2;
+        dPath += ` Q${pkt[i][0].toFixed(1)} ${pkt[i][1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;
+    }
+    const grub = (1.5 + r() * 1.1).toFixed(2), krycie = (0.45 + r() * 0.45).toFixed(2), koniec = (0.25 + r() * 0.5).toFixed(2);
+    const kx = Math.cos(start + luk), ky = Math.sin(start + luk);
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'kal-marker'); svg.setAttribute('viewBox', '0 0 34 30'); svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = `<defs><linearGradient id="kal-marker-g" x1="${(0.5 - kx / 2).toFixed(2)}" y1="${(0.5 - ky / 2).toFixed(2)}" x2="${(0.5 + kx / 2).toFixed(2)}" y2="${(0.5 + ky / 2).toFixed(2)}"><stop offset="0" stop-color="currentColor" stop-opacity="1"/><stop offset="1" stop-color="currentColor" stop-opacity="${koniec}"/></linearGradient></defs>`
+        + `<path d="${dPath}" fill="none" stroke="url(#kal-marker-g)" stroke-width="${grub}" stroke-linecap="round" opacity="${krycie}"/>`;
+    c.appendChild(svg);
+}
+if (typeof renderCalendar === 'function') {
+    const _renderCalendar = renderCalendar;
+    window.renderCalendar = function () { _renderCalendar.apply(this, arguments); zakreslDzis(); };
 }
 // Stuknięcie w kartkę: kalendarz wraca do bieżącego miesiąca i pokazuje wezwania na dziś
 function otworzDzisiaj() {
