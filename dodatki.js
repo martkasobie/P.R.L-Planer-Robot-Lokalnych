@@ -605,7 +605,7 @@ function applyNightMode() {
     const mode = nightSetting(), on = mode === 'on' || (mode === 'auto' && isCurfewHour());
     document.body.classList.toggle('night-mode', on);
     const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.setAttribute('content', on ? '#0d0d0d' : '#262626');
-    const b = document.getElementById('night-toggle'); if (b) b.innerText = mode === 'auto' ? '☾\uFE0E Noc: auto' : (mode === 'on' ? '☾\uFE0E Noc: wł.' : '☀\uFE0E Noc: wył.');
+    const b = document.getElementById('night-toggle'); if (b) b.innerText = (on ? '☾\uFE0E' : '☀\uFE0E') + ' Noc: ' + (mode === 'auto' ? 'auto' : (mode === 'on' ? 'wł.' : 'wył.'));
     // Komunikat o godzinie milicyjnej - raz na noc
     const splash = document.getElementById('splash-screen'), splashGone = !splash || splash.style.display === 'none';
     if (on && mode === 'auto' && splashGone && stateLoaded) {
