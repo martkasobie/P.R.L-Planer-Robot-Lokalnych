@@ -260,16 +260,61 @@ function moveTaskToFront() {
 }
 
 // ---------- KARTKA ZE ZDZIERAKA (dzisiejszy dzień nad kalendarzem) ----------
+// Generator liczb zależny od daty: ten sam dzień = ten sam wygląd, nowy dzień = nowy
+function losujDnia(d, sol = 0) {
+    let z = ((d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate()) * 7919 + sol * 104729) % 2147483647 || 1;
+    const r = () => (z = z * 16807 % 2147483647) / 2147483647;
+    for (let i = 0; i < 4; i++) r();
+    return r;
+}
+// Poszarpana górna krawędź kartki: co dzień inne ząbki, raz głębiej z lewej, raz z prawej
+function poszarpanyBrzeg(r, gl) {
+    const pkt = [], n = 11 + Math.floor(r() * 6), skos = (r() - 0.5) * gl * 1.2;
+    for (let i = 0; i <= n; i++) {
+        const x = i / n * 100, y = Math.max(0, Math.min(gl, gl / 2 + skos * (x / 100 - 0.5) + (r() - 0.5) * gl * 0.9));
+        pkt.push(`${x.toFixed(1)}% ${y.toFixed(1)}px`);
+    }
+    return `polygon(${pkt.join(',')},100% 100%,0 100%)`;
+}
+// Przybliżony wschód i zachód słońca dla Warszawy, w czasie lokalnym
+function slonceWarszawa(d, lat = 52.23, lon = 21.01) {
+    const rad = Math.PI / 180, N = Math.floor((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(d.getFullYear(), 0, 0)) / 864e5);
+    const g = 2 * Math.PI / 365 * (N - 1 + 0.5);
+    const eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+    const dec = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+    const ha = Math.acos(Math.cos(90.833 * rad) / (Math.cos(lat * rad) * Math.cos(dec)) - Math.tan(lat * rad) * Math.tan(dec)) / rad;
+    const off = -new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12).getTimezoneOffset();
+    const f = m => { m = Math.round(m + off); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); };
+    return [f(720 - 4 * (lon + ha) - eq), f(720 - 4 * (lon - ha) - eq)];
+}
+function najblizszeSwieto(d) {
+    const dzis = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const lista = [];
+    [d.getFullYear(), d.getFullYear() + 1].forEach(y => getHolidays(y).forEach(h => { if (!/^Niedz/.test(h.name)) lista.push({ name: h.name, dt: new Date(y, h.m - 1, h.d) }); }));
+    return lista.filter(h => h.dt > dzis).sort((a, b) => a.dt - b.dt)[0] || null;
+}
 function renderZdzierak() {
     const el = document.getElementById('zdzierak'); if (!el) return;
-    const d = new Date(), y = d.getFullYear();
-    const dzienRoku = Math.round((new Date(y, d.getMonth(), d.getDate()) - new Date(y, 0, 1)) / 864e5) + 1;
-    const ileDni = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 366 : 365;
-    const swieta = getHolidays(y).filter(h => h.d === d.getDate() && h.m === d.getMonth() + 1);
-    const wolne = d.getDay() === 0 || swieta.some(h => h.isFree);
-    el.classList.toggle('wolne', wolne);
+    const d = new Date(), y = d.getFullYear(), n = d.getDate();
+    const dzienRoku = Math.round((new Date(y, d.getMonth(), n) - new Date(y, 0, 1)) / 864e5) + 1;
+    const swieta = getHolidays(y).filter(h => h.d === n && h.m === d.getMonth() + 1);
+    el.classList.toggle('wolne', d.getDay() === 0 || swieta.some(h => h.isFree));
     const opis = swieta.length ? esc(swieta[0].name) : `${dzienRoku}. dzień roku`;
-    el.innerHTML = `<span class="zm">${MIESIACE[d.getMonth()]} ${y}</span><span class="zd">${d.getDate()}</span><span class="zw">${esc(d.toLocaleDateString('pl-PL', { weekday: 'long' }))}</span><span class="zi">${opis}</span>`;
+    const r = losujDnia(d, 3);
+    let pod = '';
+    ['#e9e1cf', '#ece4d3', '#efe8d8'].forEach((kolor, k) => {
+        const obrot = (-5 + r() * 10).toFixed(1), dx = ((r() - 0.5) * 8).toFixed(1), dy = ((3 - k) * 3).toFixed(1);
+        pod += `<div class="pod" style="transform:translate(${dx}px,${dy}px) rotate(${obrot}deg);background:${kolor};clip-path:${poszarpanyBrzeg(r, 12)}"></div>`;
+    });
+    const obrot = (-4 + r() * 5).toFixed(1);
+    el.innerHTML = pod + `<div class="karta" style="transform:rotate(${obrot}deg);clip-path:${poszarpanyBrzeg(r, 16)}"><div class="t">${MIESIACE[d.getMonth()]} ${y}</div><div class="d">${n}</div><div class="s">${esc(d.toLocaleDateString('pl-PL', { weekday: 'long' }))}</div><div class="i">${opis}</div></div>`;
+    // boki: wezwania na dziś, najbliższe święto, słońce
+    const bl = document.getElementById('kal-bok-l'), bp = document.getElementById('kal-bok-p'); if (!bl || !bp) return;
+    const ev = (typeof getEventsForDate === 'function' ? getEventsForDate(n, d.getMonth() + 1, y) : (state.events || {})[`${n}-${d.getMonth() + 1}-${y}`]) || [];
+    const sl = slonceWarszawa(d), sw = najblizszeSwieto(d);
+    const ileDo = sw ? Math.round((sw.dt - new Date(y, d.getMonth(), n)) / 864e5) : 0;
+    bl.innerHTML = `<div class="h">Wezwania dziś</div><div class="w">${ev.length}</div><div class="m">${ev[0] ? esc(ev[0].text) : 'brak'}</div><div class="sl">wschód ${sl[0]}</div>`;
+    bp.innerHTML = sw ? `<div class="h">Najbliższe święto</div><div class="w">${ileDo} ${ileDo === 1 ? 'dzień' : 'dni'}</div><div class="m">${esc(sw.name)}</div><div class="sl">zachód ${sl[1]}</div>` : `<div class="sl">zachód ${sl[1]}</div>`;
 }
 // Kółko flamastrem wokół dzisiejszego dnia: co dzień inne – raz niedociągnięte, raz zachodzące, raz wyblakłe
 function zakreslDzis() {
@@ -291,7 +336,7 @@ function zakreslDzis() {
         const mx = (pkt[i][0] + pkt[i + 1][0]) / 2, my = (pkt[i][1] + pkt[i + 1][1]) / 2;
         dPath += ` Q${pkt[i][0].toFixed(1)} ${pkt[i][1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;
     }
-    const grub = (1.5 + r() * 1.1).toFixed(2), krycie = (0.45 + r() * 0.45).toFixed(2), koniec = (0.25 + r() * 0.5).toFixed(2);
+    const grub = (0.9 + r() * 0.4).toFixed(2), krycie = (0.45 + r() * 0.45).toFixed(2), koniec = (0.25 + r() * 0.5).toFixed(2);
     const kx = Math.cos(start + luk), ky = Math.sin(start + luk);
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', 'kal-marker'); svg.setAttribute('viewBox', '0 0 34 30'); svg.setAttribute('aria-hidden', 'true');
@@ -301,7 +346,7 @@ function zakreslDzis() {
 }
 if (typeof renderCalendar === 'function') {
     const _renderCalendar = renderCalendar;
-    window.renderCalendar = function () { _renderCalendar.apply(this, arguments); zakreslDzis(); };
+    window.renderCalendar = function () { _renderCalendar.apply(this, arguments); zakreslDzis(); renderZdzierak(); };
 }
 // Stuknięcie w kartkę: kalendarz wraca do bieżącego miesiąca i pokazuje wezwania na dziś
 function otworzDzisiaj() {
