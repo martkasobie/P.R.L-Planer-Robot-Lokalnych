@@ -259,6 +259,25 @@ function moveTaskToFront() {
     saveState(); renderTasks(); closeModalUI('task-options-modal'); showToast('Zadanie przesunięte na początek kolejki.');
 }
 
+// ---------- KARTKA ZE ZDZIERAKA (dzisiejszy dzień nad kalendarzem) ----------
+function renderZdzierak() {
+    const el = document.getElementById('zdzierak'); if (!el) return;
+    const d = new Date(), y = d.getFullYear();
+    const dzienRoku = Math.round((new Date(y, d.getMonth(), d.getDate()) - new Date(y, 0, 1)) / 864e5) + 1;
+    const ileDni = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 366 : 365, zostalo = ileDni - dzienRoku;
+    const swieta = getHolidays(y).filter(h => h.d === d.getDate() && h.m === d.getMonth() + 1);
+    const wolne = d.getDay() === 0 || swieta.some(h => h.isFree);
+    el.classList.toggle('wolne', wolne);
+    const opis = swieta.length ? esc(swieta[0].name) : `${dzienRoku}. dzień roku • ${zostalo === 0 ? 'ostatni dzień roku' : `zostało ${zostalo} ${zostalo === 1 ? 'dzień' : 'dni'}`}`;
+    el.innerHTML = `<div class="zd">${d.getDate()}</div><div class="zr"><span class="zm">${MIESIACE_DOPELNIACZ[d.getMonth()]} ${y}</span><span class="zw">${esc(d.toLocaleDateString('pl-PL', { weekday: 'long' }))}</span><span class="zi">${opis}</span></div>`;
+}
+// Stuknięcie w kartkę: kalendarz wraca do bieżącego miesiąca i pokazuje wezwania na dziś
+function otworzDzisiaj() {
+    const d = new Date();
+    resetCalendarToToday();
+    openEventModal(`${d.getDate()}-${d.getMonth() + 1}-${d.getFullYear()}`);
+}
+
 // ---------- PRZESUWANIE WYDZIAŁÓW PALCEM ----------
 const KOLEJNOSC_WYDZIALOW = ['ogolny', 'zaopatrzenie', 'domowy', 'sluzbowy'];
 function initDeptSwipe() {
@@ -666,7 +685,7 @@ function prlAfterInit() {
     // Porządki: wpisy o realizacji starsze niż 13 miesięcy są usuwane (sprawozdanie roczne ich nie potrzebuje)
     const granica = new Date(); granica.setMonth(granica.getMonth() - 13); const gr = ymd(granica);
     state.redemptions = state.redemptions.filter(r => String(r.date || '') >= gr);
-    renderKartki(); renderBackupInfo(); applyNightMode(); odswiezForme();
+    renderKartki(); renderBackupInfo(); applyNightMode(); odswiezForme(); renderZdzierak();
     const cn = document.getElementById('citizen-name'); if (cn) cn.addEventListener('input', () => { const o = document.getElementById('kz-owner'); if (o) o.innerText = cn.value.trim() || '................'; odswiezForme(); });
     initTaskDrag(); initSearch(); initBackups(); initDeptSwipe(); initOverlayClose();
     const rn = document.getElementById('reward-name'); if (rn) rn.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.keyCode === 13) { ev.preventDefault(); addReward(); } });
@@ -676,7 +695,7 @@ function prlAfterInit() {
 function prlAfterLoad() {
     processRepeatingTasks(); dailySnapshot();
     let ostatniDzien = todayYmd();
-    const tik = () => { processRepeatingTasks(); applyNightMode(); if (todayYmd() !== ostatniDzien) { ostatniDzien = todayYmd(); renderKartki(); } };
+    const tik = () => { processRepeatingTasks(); applyNightMode(); if (todayYmd() !== ostatniDzien) { ostatniDzien = todayYmd(); renderKartki(); renderZdzierak(); renderCalendar(); } };
     setInterval(tik, 60000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) tik(); });
 }
