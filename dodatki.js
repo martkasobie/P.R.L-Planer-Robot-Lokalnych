@@ -303,11 +303,11 @@ function renderZdzierak() {
     const r = losujDnia(d, 3);
     let pod = '';
     ['#e9e1cf', '#ece4d3', '#efe8d8'].forEach((kolor, k) => {
-        const obrot = (-5 + r() * 10).toFixed(1), dx = ((r() - 0.5) * 8).toFixed(1), dy = ((3 - k) * 3).toFixed(1);
-        pod += `<div class="pod" style="transform:translate(${dx}px,${dy}px) rotate(${obrot}deg);background:${kolor};clip-path:${poszarpanyBrzeg(r, 12)}"></div>`;
+        const obrot = (-5 + r() * 10).toFixed(1), dx = ((r() - 0.5) * 8).toFixed(1), dy = ((3 - k) * 2.5).toFixed(1);
+        pod += `<div class="pod" style="transform:translate(${dx}px,${dy}px) rotate(${obrot}deg);background:${kolor};clip-path:${poszarpanyBrzeg(r, 10)}"></div>`;
     });
     const obrot = (-4 + r() * 5).toFixed(1);
-    el.innerHTML = pod + `<div class="karta" style="transform:rotate(${obrot}deg);clip-path:${poszarpanyBrzeg(r, 16)}"><div class="t">${MIESIACE[d.getMonth()]} ${y}</div><div class="d">${n}</div><div class="s">${esc(d.toLocaleDateString('pl-PL', { weekday: 'long' }))}</div><div class="i">${opis}</div></div>`;
+    el.innerHTML = pod + `<div class="karta" style="transform:rotate(${obrot}deg);clip-path:${poszarpanyBrzeg(r, 13)}"><div class="t">${MIESIACE[d.getMonth()]} ${y}</div><div class="d">${n}</div><div class="s">${esc(d.toLocaleDateString('pl-PL', { weekday: 'long' }))}</div><div class="i">${opis}</div></div>`;
     // boki: wezwania na dziś, najbliższe święto, słońce
     const bl = document.getElementById('kal-bok-l'), bp = document.getElementById('kal-bok-p'); if (!bl || !bp) return;
     const ev = (typeof getEventsForDate === 'function' ? getEventsForDate(n, d.getMonth() + 1, y) : (state.events || {})[`${n}-${d.getMonth() + 1}-${y}`]) || [];
