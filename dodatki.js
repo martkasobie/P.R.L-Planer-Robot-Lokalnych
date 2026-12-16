@@ -798,6 +798,7 @@ async function pobierzGazete() {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         const w = poprawneWydanie(await r.json());
         if (w) { gazetaStan().ostatnie = w; saveState(); }
+        renderGazetaSkrot();
     } catch (e) { /* bez sieci – zostaje ostatnie pobrane wydanie */ }
     return poprawneWydanie(gazetaStan().ostatnie);
 }
@@ -843,6 +844,21 @@ function renderGazeta() {
         + w.artykuly.map((x, i) => `<span class="gz-kropka${i === gazetaIdx ? ' akt' : ''}${artykulDostepny(x, i) ? '' : ' platny'}"></span>`).join('')
         + `<button class="gz-str" onclick="gazetaStrona(1)" ${gazetaIdx === w.artykuly.length - 1 ? 'disabled' : ''} aria-label="Następny artykuł">&gt;</button>`;
 }
+function renderGazetaSkrot() {
+    const el = document.getElementById('gazeta-skrot'); if (!el) return;
+    const w = poprawneWydanie(gazetaStan().ostatnie);
+    const d = w ? new Date(w.data + 'T12:00:00') : new Date();
+    const data = `${d.getDate()} ${MIESIACE_DOPELNIACZ[d.getMonth()]} ${d.getFullYear()}`;
+    let nag, info;
+    if (w && w.artykuly.length) {
+        const platne = w.artykuly.filter((a, i) => !artykulDostepny(a, i)).length;
+        nag = esc(w.artykuly[0].tytul);
+        info = `Dziś ${w.artykuly.length} artykułów • ${Math.min(GAZETA_DARMOWE, w.artykuly.length)} bezpłatne${platne ? ` • ${platne} do kupienia` : ''}${w.data !== todayYmd() ? ' • wydanie z ' + esc(fmtShort(w.data)) : ''}`;
+    } else { nag = 'Pierwsze wydanie jeszcze w drukarni'; info = 'Gazeta przychodzi codziennie rano'; }
+    el.innerHTML = `<div class="gs-gora"><span class="gs-tytul">ŻYCIE OBYWATELA</span><span class="gs-data">${esc(data)}<br>cena 1 zł</span></div>
+        <div class="gs-nag">${nag}</div><div class="gs-info">${info}</div>
+        <div class="gs-dol"><span class="gs-portfel"><img src="moneta-1zl.png" alt="">Portfel: <b class="gz-saldo">${zl(portfel())}</b></span><span class="gz-btn">Czytaj gazetę</span></div>`;
+}
 function gazetaStrona(k) { gazetaIdx += k; renderGazeta(); }
 function kupArtykul() {
     const w = gazetaWydanie; if (!w) return; const a = w.artykuly[gazetaIdx]; if (!a || artykulDostepny(a, gazetaIdx)) return;
@@ -850,7 +866,7 @@ function kupArtykul() {
     dodajGrosze(-GR_ARTYKUL);
     const g = gazetaStan();
     if (g.kupioneData !== w.data) { g.kupione = {}; g.kupioneData = w.data; }
-    g.kupione[a.id] = true; saveState(); playSound('stamp'); renderGazeta();
+    g.kupione[a.id] = true; saveState(); playSound('stamp'); renderGazeta(); renderGazetaSkrot();
 }
 function czytajArtykul() {
     const w = gazetaWydanie; if (!w) return; const a = w.artykuly[gazetaIdx]; if (!a || !artykulDostepny(a, gazetaIdx)) return;
@@ -858,9 +874,9 @@ function czytajArtykul() {
 }
 // Wywoływane po ustawieniu stateLoaded w init()
 function prlAfterLoad() {
-    processRepeatingTasks(); dailySnapshot(); renderPortfel(); pobierzGazete();
+    processRepeatingTasks(); dailySnapshot(); renderPortfel(); renderGazetaSkrot(); pobierzGazete();
     let ostatniDzien = todayYmd();
-    const tik = () => { processRepeatingTasks(); applyNightMode(); if (todayYmd() !== ostatniDzien) { ostatniDzien = todayYmd(); renderKartki(); renderZdzierak(); renderCalendar(); } };
+    const tik = () => { processRepeatingTasks(); applyNightMode(); if (todayYmd() !== ostatniDzien) { ostatniDzien = todayYmd(); renderKartki(); renderZdzierak(); renderCalendar(); pobierzGazete(); } };
     setInterval(tik, 60000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) tik(); });
 }
