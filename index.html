@@ -251,7 +251,24 @@
         .gz-belka { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
         .gz-portfel { display: inline-flex; align-items: center; gap: 7px; background: #ece6d8; border: 1px solid #8f8778; padding: 3px 9px 3px 4px; font-size: 12px; box-shadow: 1px 2px 0 rgba(0,0,0,0.15); }
         .gz-portfel b { font-family: 'Oswald', sans-serif; font-size: 15px; }
-        .gz-moneta { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #d9d4c9, #8f8a80); border: 1px solid #57534e; font-family: 'Oswald', sans-serif; font-size: 10px; display: inline-flex; align-items: center; justify-content: center; }
+        .gz-moneta { width: 30px; height: 30px; display: inline-block; flex-shrink: 0; filter: drop-shadow(1px 1px 1px rgba(0,0,0,0.35)); }
+        /* GAZETA – skrót pod czynem społecznym */
+        .gz-skrot { position: relative; background: #ece6d8; border: 1px solid #8f8778; padding: 8px 10px 10px; cursor: pointer; box-shadow: 2px 3px 0 rgba(0,0,0,0.15); transform: rotate(-0.4deg); }
+        .gz-skrot:active { transform: rotate(-0.4deg) translateY(1px); }
+        .gz-skrot .gs-gora { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 3px double #1c1917; padding-bottom: 2px; gap: 8px; }
+        .gz-skrot .gs-tytul { font-family: 'Oswald', sans-serif; font-weight: 700; color: #8c1c1c; font-size: 20px; letter-spacing: 1px; line-height: 1.1; white-space: nowrap; }
+        .gz-skrot .gs-data { font-size: 9px; text-transform: uppercase; text-align: right; }
+        .gz-skrot .gs-nag { font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 16px; line-height: 1.2; margin: 7px 0 4px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        .gz-skrot .gs-info { font-size: 9.5px; color: #57534e; text-transform: uppercase; }
+        .gz-skrot .gs-dol { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; border-top: 1px solid #1c1917; padding-top: 7px; }
+        .gz-skrot .gs-portfel { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; }
+        .gz-skrot .gs-portfel b { font-family: 'Oswald', sans-serif; font-size: 14px; }
+        .gz-skrot .gs-portfel img { width: 30px; height: 30px; filter: drop-shadow(1px 1px 1px rgba(0,0,0,0.35)); }
+        body.night-mode .paper-sheet .gz-skrot { background: #3b3632; border-color: #57534e; color: #ddd5c9; }
+        body.night-mode .paper-sheet .gz-skrot .gs-tytul { color: #e0837b; }
+        body.night-mode .paper-sheet .gz-skrot .gs-gora, body.night-mode .paper-sheet .gz-skrot .gs-dol { border-color: #aaa196; }
+        body.night-mode .paper-sheet .gz-skrot .gs-info { color: #aaa196; }
+        body.night-mode .paper-sheet .gz-skrot .gz-btn { background: #ddd5c9; color: #1c1917; }
         .gz-zasady { font-size: 9px; color: #57534e; }
         .gz-gazeta { position: relative; background: #ece6d8; border: 1px solid #8f8778; padding: 10px 12px 12px; color: #1c1917; overflow: hidden; }
         .gz-gora { display: flex; justify-content: space-between; gap: 6px; font-size: 9px; border-bottom: 1px solid #1c1917; padding-bottom: 3px; }
@@ -661,6 +678,8 @@
                             <button onclick="openRaport()" class="w-full mt-3 bg-[#44403c] text-white font-bold uppercase text-xs py-2 border border-[#1c1917] shadow-sm hover:bg-[#292524] active:bg-[#292524] transition font-['Oswald'] tracking-wider">Sprawozdanie z wykonania planu</button>
                         </div>
                     </div>
+
+                    <div id="gazeta-skrot" class="gz-skrot" onclick="openGazeta()" role="button" aria-label="Otwórz gazetę"></div>
                     
                     <div class="mt-6">
                     <div id="kartki-section" class="kz-section">
@@ -797,7 +816,7 @@
 
     <!-- GAZETA "ŻYCIE OBYWATELA" -->
     <div id="gazeta-modal" class="app-modal-overlay" style="align-items: flex-start; overflow-y: auto; padding-top: calc(1rem + env(safe-area-inset-top, 0px)); padding-bottom: 1rem;"><div class="app-modal-window gz-okno my-auto">
-        <div class="gz-belka"><span class="gz-portfel"><span class="gz-moneta">zł</span>Portfel: <b class="gz-saldo">0,00 zł</b></span><span class="gz-zasady">+20 gr za zadanie • +50 gr za cały dzień</span></div>
+        <div class="gz-belka"><span class="gz-portfel"><img class="gz-moneta" src="moneta-1zl.png" alt="1 zł">Portfel: <b class="gz-saldo">0,00 zł</b></span><span class="gz-zasady">+20 gr za zadanie • +50 gr za cały dzień</span></div>
         <div id="gz-tresc"></div>
         <div id="gz-pager" class="gz-pager"></div>
         <button onclick="closeModalUI('gazeta-modal')" class="w-full mt-3 px-2 py-2 border-2 border-[#2b2b2b] font-bold uppercase hover:bg-gray-300 active:bg-gray-300 transition text-xs">Odłóż gazetę</button>

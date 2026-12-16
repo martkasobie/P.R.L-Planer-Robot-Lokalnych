@@ -1,4 +1,4 @@
-const SW_VERSION = 'v160'; // <--- Podbita wersja, wymuszamy aktualizację Magazynu!
+const SW_VERSION = 'v161'; // <--- Podbita wersja, wymuszamy aktualizację Magazynu!
 const CACHE_NAME = 'prl-magazyn-' + SW_VERSION;
 
 // Podstawowe akta, które muszą być na stałe w szufladzie
@@ -7,7 +7,8 @@ const CORE_ASSETS = [
   './index.html',
   './dodatki.js',
   './manifest.json',
-  './icon-512.png'
+  './icon-512.png',
+  './moneta-1zl.png'
 ];
 
 // --- 1. IMPORTY I KONFIGURACJA CENTRALI (FIREBASE) ---
