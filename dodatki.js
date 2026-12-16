@@ -84,7 +84,7 @@ function processRepeatingTasks() {
     const today = todayYmd(); let changed = false;
     state.tasks.forEach(t => {
         if (t.done && t.repeat && t.repeat !== 'none' && t.nextDue && t.nextDue <= today) {
-            t.done = false; t.stamp = null; t.doneAt = null; changed = true;
+            t.done = false; t.stamp = null; t.doneAt = null; t.zaplacono = false; changed = true;
         }
     });
     if (changed) { saveState(); renderTasks(); renderKartki(); }
@@ -105,7 +105,7 @@ function toggleTask(id) {
     const t = state.tasks.find(x => x.id === id); if (!t) return;
     const today = todayYmd();
     if (!t.done) {
-        t.done = true; t.doneAt = Date.now();
+        t.done = true; t.doneAt = Date.now(); t.zaplacono = true; dodajGrosze(GR_ZADANIE);
         bumpStat(today, t.department, 'done', 1);
         if (t.repeat && t.repeat !== 'none') t.nextDue = nextDueDate(today, t.repeat);
         const sid = state.stampSelectionMode === 'random' ? stampDefinitions[Math.floor(Math.random() * stampDefinitions.length)].id : (state.selectedStampIds[Math.floor(Math.random() * state.selectedStampIds.length)] || 2);
@@ -115,6 +115,7 @@ function toggleTask(id) {
     } else {
         if (t.doneAt) bumpStat(ymd(new Date(t.doneAt)), t.department, 'done', -1);
         t.done = false; t.stamp = null; t.doneAt = null; t.nextDue = null;
+        if (t.zaplacono) { t.zaplacono = false; dodajGrosze(-GR_ZADANIE); }
         revokeDailyCard();
     }
     checkDailyCard();
@@ -129,12 +130,12 @@ function checkDailyCard() {
     if (!state.creditDays || typeof state.creditDays !== 'object') state.creditDays = {};
     const today = todayYmd();
     if (state.creditDays[today] || !(state.tasks || []).length || openTasksCount() > 0 || doneTodayCount() === 0) return;
-    state.creditDays[today] = true; state.credits = credits() + 1;
-    setTimeout(() => showToast('WSZYSTKO WYKONANE! Dzisiejszy odcinek przydzielony.'), 400);
+    state.creditDays[today] = true; state.credits = credits() + 1; dodajGrosze(GR_DZIEN);
+    setTimeout(() => showToast('WSZYSTKO WYKONANE! Dzisiejszy odcinek przydzielony i +50 gr premii do portfela.'), 400);
 }
 function revokeDailyCard() {
     const today = todayYmd();
-    if (state.creditDays && state.creditDays[today]) { delete state.creditDays[today]; state.credits = Math.max(0, credits() - 1); showToast('Dzisiejszy odcinek cofnięty – w kolejce znów jest zadanie.'); }
+    if (state.creditDays && state.creditDays[today]) { delete state.creditDays[today]; state.credits = Math.max(0, credits() - 1); dodajGrosze(-GR_DZIEN); showToast('Dzisiejszy odcinek cofnięty – w kolejce znów jest zadanie.'); }
 }
 
 function taskItemHtml(t, nr) {
@@ -769,9 +770,95 @@ function prlAfterInit() {
     const rn = document.getElementById('reward-name'); if (rn) rn.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.keyCode === 13) { ev.preventDefault(); addReward(); } });
     const tr = document.getElementById('task-repeat'); if (tr) tr.addEventListener('change', () => { if (document.activeElement) document.activeElement.blur(); });
 }
+// ---------- PORTFEL (złotówki do gazety) ----------
+// Kwoty trzymane w groszach. +20 gr za każde wykonane zadanie, +50 gr premii za cały wykonany dzień.
+// Niewydane pieniądze przechodzą na kolejne dni.
+const GR_ZADANIE = 20, GR_DZIEN = 50, GR_ARTYKUL = 100, GAZETA_DARMOWE = 2;
+function portfel() { const g = Number(state.portfel); return Number.isFinite(g) && g > 0 ? Math.floor(g) : 0; }
+function dodajGrosze(g) { state.portfel = Math.max(0, portfel() + g); renderPortfel(); }
+function zl(g) { return (g / 100).toFixed(2).replace('.', ',') + ' zł'; }
+function renderPortfel() { document.querySelectorAll('.gz-saldo').forEach(el => el.textContent = zl(portfel())); }
+
+// ---------- GAZETA "ŻYCIE OBYWATELA" ----------
+// Drukarnia (GitHub Actions) codziennie zapisuje gazeta/dzis.json. Dwa pierwsze artykuły są za darmo,
+// każdy następny kosztuje 1 zł z portfela. Pełny tekst czyta się na stronie źródła.
+let gazetaWydanie = null, gazetaIdx = 0;
+function gazetaStan() {
+    if (!state.gazeta || typeof state.gazeta !== 'object') state.gazeta = {};
+    if (!state.gazeta.kupione || typeof state.gazeta.kupione !== 'object') state.gazeta.kupione = {};
+    return state.gazeta;
+}
+function poprawneWydanie(w) {
+    return w && typeof w === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(String(w.data)) && Array.isArray(w.artykuly)
+        ? { data: w.data, artykuly: w.artykuly.filter(a => a && typeof a.tytul === 'string' && safeUrl(a.link)).slice(0, 12) } : null;
+}
+async function pobierzGazete() {
+    try {
+        const r = await fetch('./gazeta/dzis.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const w = poprawneWydanie(await r.json());
+        if (w) { gazetaStan().ostatnie = w; saveState(); }
+    } catch (e) { /* bez sieci – zostaje ostatnie pobrane wydanie */ }
+    return poprawneWydanie(gazetaStan().ostatnie);
+}
+async function openGazeta() {
+    gazetaWydanie = poprawneWydanie(gazetaStan().ostatnie);
+    gazetaIdx = 0; renderGazeta(); openModalUI('gazeta-modal');
+    const w = await pobierzGazete();
+    if (w && (!gazetaWydanie || w.data !== gazetaWydanie.data || w.artykuly.length !== gazetaWydanie.artykuly.length)) { gazetaWydanie = w; gazetaIdx = 0; renderGazeta(); }
+}
+function artykulDostepny(a, i) { return i < GAZETA_DARMOWE || !!gazetaStan().kupione[a.id]; }
+function gazetaNr(data) { const d = new Date(data + 'T12:00:00'); return Math.round((d - new Date(d.getFullYear(), 0, 1)) / 864e5) + 1; }
+function renderGazeta() {
+    renderPortfel();
+    const box = document.getElementById('gz-tresc'), pager = document.getElementById('gz-pager'); if (!box) return;
+    const w = gazetaWydanie;
+    if (!w || !w.artykuly.length) {
+        box.innerHTML = `<div class="gz-pusta">Pierwsze wydanie jeszcze w drukarni.<br>Gazeta przychodzi codziennie rano.</div>`;
+        if (pager) pager.innerHTML = ''; return;
+    }
+    gazetaIdx = Math.max(0, Math.min(gazetaIdx, w.artykuly.length - 1));
+    const a = w.artykuly[gazetaIdx], dostep = artykulDostepny(a, gazetaIdx), kupiony = !!gazetaStan().kupione[a.id];
+    const d = new Date(w.data + 'T12:00:00');
+    const dzienTyg = d.toLocaleDateString('pl-PL', { weekday: 'long' }).toUpperCase();
+    const stara = w.data !== todayYmd() ? `<div class="gz-stare">Wydanie z ${esc(fmtShort(w.data))} – dzisiejsze jeszcze w drukarni</div>` : '';
+    const jezyk = a.jezyk === 'en' ? ' • po angielsku' : '';
+    const wstep = a.wstep ? esc(a.wstep) : 'Pełny tekst na stronie źródła.';
+    box.innerHTML = `${stara}<div class="gz-gazeta${dostep ? '' : ' zamknieta'}">
+        <div class="gz-tresc-g">
+          <div class="gz-gora"><span>NR ${gazetaNr(w.data)}</span><span>${esc(dzienTyg)}, ${d.getDate()} ${MIESIACE_DOPELNIACZ[d.getMonth()].toUpperCase()} ${d.getFullYear()}</span><span>CENA 1 ZŁ</span></div>
+          <div class="gz-tytul">ŻYCIE OBYWATELA</div>
+          <div class="gz-haslo">Dziennik Zakładów Planera</div>
+          <div class="gz-linia"><span>ARTYKUŁ ${gazetaIdx + 1} Z ${w.artykuly.length}${gazetaIdx < GAZETA_DARMOWE ? ' • BEZPŁATNY' : ''}</span><span>${esc(a.zrodlo || '')}${jezyk}</span></div>
+          <h3 class="gz-naglowek">${esc(a.tytul)}</h3>
+          <div class="gz-lead${wstep.length > 170 ? ' dlugi' : ''}">${wstep}</div>
+          <div class="gz-stopka"><span>Źródło: ${esc(a.zrodlo || '')}</span>${dostep ? `<button class="gz-btn" onclick="czytajArtykul()">Czytaj całość</button>` : ''}</div>
+          ${kupiony ? `<div class="gz-stempel">ZAPŁACONO<small>1,00 ZŁ</small></div>` : ''}
+        </div>
+        ${dostep ? '' : `<div class="gz-banderola"><div class="a">ARTYKUŁ DO KUPIENIA</div><div class="b">dwa pierwsze dziś za darmo • ten za 1,00 zł</div>
+            <button class="gz-btn jasny" onclick="kupArtykul()" ${portfel() < GR_ARTYKUL ? 'disabled' : ''}>Kup za 1 zł</button>
+            ${portfel() < GR_ARTYKUL ? `<div class="b">${forma('Za mało w portfelu, Obywatelu. Wykonaj czyn społeczny.')}</div>` : ''}</div>`}
+      </div>`;
+    if (pager) pager.innerHTML = `<button class="gz-str" onclick="gazetaStrona(-1)" ${gazetaIdx === 0 ? 'disabled' : ''} aria-label="Poprzedni artykuł">&lt;</button>`
+        + w.artykuly.map((x, i) => `<span class="gz-kropka${i === gazetaIdx ? ' akt' : ''}${artykulDostepny(x, i) ? '' : ' platny'}"></span>`).join('')
+        + `<button class="gz-str" onclick="gazetaStrona(1)" ${gazetaIdx === w.artykuly.length - 1 ? 'disabled' : ''} aria-label="Następny artykuł">&gt;</button>`;
+}
+function gazetaStrona(k) { gazetaIdx += k; renderGazeta(); }
+function kupArtykul() {
+    const w = gazetaWydanie; if (!w) return; const a = w.artykuly[gazetaIdx]; if (!a || artykulDostepny(a, gazetaIdx)) return;
+    if (portfel() < GR_ARTYKUL) return renderGazeta();
+    dodajGrosze(-GR_ARTYKUL);
+    const g = gazetaStan();
+    if (g.kupioneData !== w.data) { g.kupione = {}; g.kupioneData = w.data; }
+    g.kupione[a.id] = true; saveState(); playSound('stamp'); renderGazeta();
+}
+function czytajArtykul() {
+    const w = gazetaWydanie; if (!w) return; const a = w.artykuly[gazetaIdx]; if (!a || !artykulDostepny(a, gazetaIdx)) return;
+    const u = safeUrl(a.link); if (u) window.open(u, '_blank', 'noopener');
+}
 // Wywoływane po ustawieniu stateLoaded w init()
 function prlAfterLoad() {
-    processRepeatingTasks(); dailySnapshot();
+    processRepeatingTasks(); dailySnapshot(); renderPortfel(); pobierzGazete();
     let ostatniDzien = todayYmd();
     const tik = () => { processRepeatingTasks(); applyNightMode(); if (todayYmd() !== ostatniDzien) { ostatniDzien = todayYmd(); renderKartki(); renderZdzierak(); renderCalendar(); } };
     setInterval(tik, 60000);

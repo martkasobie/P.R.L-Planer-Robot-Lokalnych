@@ -1,0 +1,12 @@
+{
+  "opis": "Strony, z których drukarnia bierze artykuły do gazety. Każda strona potrzebuje adresu kanału RSS. Można dopisać kolejne w tym samym formacie.",
+  "artykulowDziennie": 6,
+  "zrodla": [
+    {
+      "nazwa": "Nauka w Polsce",
+      "rss": "https://naukawpolsce.pl/naukowy/rss.xml",
+      "jezyk": "pl",
+      "uwaga": "Bez kategorii Świat, bez zdjęć – zgodnie z regulaminem serwisu."
+    }
+  ]
+}
