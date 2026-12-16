@@ -50,7 +50,7 @@ function forma(text) {
     const k = plecObywatela() === 'k';
     const pary = [['Obywatelu', 'Obywatelko'], ['OBYWATELU', 'OBYWATELKO'], ['obywatelu', 'obywatelko'],
         ['Myślałeś', 'Myślałaś'], ['zawstydziłeś', 'zawstydziłaś'], ['Przodownik pracy!', 'Przodownica pracy!'],
-        ['Obywatel nie zamierza być gorszy', 'Obywatelka nie zamierza być gorsza']];
+        ['Obywatel nie zamierza być gorszy', 'Obywatelka nie zamierza być gorsza'], ['Przyjąłem', 'Przyjęłam']];
     for (const [m, f] of pary) text = k ? text.split(m).join(f) : text.split(f).join(m);
     return text;
 }
@@ -656,15 +656,18 @@ function openDziennik(auto) {
     const goal = (state.plans || []).filter(p => p.targetValue > 0 && p.currentValue < p.targetValue).sort((a, b) => b.currentValue / b.targetValue - a.currentValue / a.targetValue)[0];
     const head = NAGLOWKI_DT[(now.getFullYear() * 400 + now.getMonth() * 31 + now.getDate()) % NAGLOWKI_DT.length];
     const weekday = now.toLocaleDateString('pl-PL', { weekday: 'long' });
-    let html = `<div class="dt-date">Wydanie z dnia: ${esc(weekday)}, ${fmtLong(now)}</div>`;
-    if (hols.length) html += `<div class="dt-item"><b>DZIŚ OBCHODZIMY:</b> ${hols.map(h => esc(h.name)).join(', ')}</div>`;
-    html += `<div class="dt-item"><b>WEZWANIA NA DZIŚ:</b> ${evs.length ? evs.map(e => esc(e.text)).join(' • ') : 'brak – rzadka chwila spokoju.'}</div>`;
-    html += `<div class="dt-item"><b>CZYN SPOŁECZNY:</b> ${open.length ? `w kolejce czeka ${open.length} zad. (${perDep.map(([k, n]) => WYDZIALY[k] + ': ' + n).join(', ')}).` : 'kolejka pusta. Czysto!'}</div>`;
-    if (yDone !== null) html += `<div class="dt-item"><b>WCZORAJ:</b> wykonano ${yDone} zad. ${dtComment(yDone)}</div>`;
-    if (goal) html += `<div class="dt-item"><b>PLAN DŁUGOTERMINOWY:</b> cel „${esc(goal.text)}” wykonany w ${Math.floor(goal.currentValue / goal.targetValue * 100)}%.</div>`;
-    html += `<div class="dt-item"><b>KARTKI:</b> na koncie ${credits()}.</div>`;
-    html += `<div class="dt-item"><b>Z KRAJU I ZE ŚWIATA:</b> ${esc(head)}</div>`;
-    html += `<div class="dt-outro">To wszystko w dzisiejszym wydaniu. Do roboty!</div>`;
+    const dep = [];
+    if (hols.length) dep.push(['Święto', hols.map(h => esc(h.name)).join(', '), '']);
+    dep.push(['Wezwania', evs.length ? evs.map(e => esc(e.text)).join(' • ') : 'brak – rzadka chwila spokoju.', evs.length ? 'pilne' : '']);
+    dep.push(['Czyn społeczny', open.length ? `w kolejce czeka ${open.length} zad. (${perDep.map(([k, n]) => WYDZIALY[k] + ': ' + n).join(', ')}).` : 'kolejka pusta. Czysto!', '']);
+    if (yDone !== null) dep.push(['Wczoraj', `wykonano ${yDone} zad. ${dtComment(yDone)}`, '']);
+    if (goal) dep.push(['Plan', `„${esc(goal.text)}” – ${Math.floor(goal.currentValue / goal.targetValue * 100)}%`, '']);
+    dep.push(['Kartki', `na koncie ${credits()}.`, '']);
+    dep.push(['Z kraju', esc(head), '']);
+    const html = dep.map(([t, txt, flag], i) => `<div class="dz-kaw" style="animation-delay:${(i * 0.18).toFixed(2)}s"><div class="dz-nr"><b>${String(i + 1).padStart(2, '0')} • ${t}</b><span>${flag}</span></div>${txt}</div>`).join('');
+    const odeb = document.getElementById('dz-odebrano'); if (odeb) odeb.textContent = `Odebrano ${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')} • ${dep.length} depesz`;
+    const dat = document.getElementById('dz-data'); if (dat) dat.textContent = `${esc(weekday)} ${String(now.getDate()).padStart(2, '0')}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getFullYear()).slice(2)}`;
+    const przy = document.getElementById('dz-przyjete'); if (przy) przy.textContent = forma('Przyjąłem');
     const c = document.getElementById('dt-content'); if (c) c.innerHTML = forma(html);
     openModalUI('dt-modal');
     if (auto) { state.lastDT = today; saveState(); }

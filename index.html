@@ -246,14 +246,28 @@
             mask-image: radial-gradient(circle at 72% 40%, rgba(0,0,0,0.25) 0 10px, #000 22px), repeating-linear-gradient(97deg, #000 0 2px, rgba(0,0,0,0.55) 2px 3px, #000 3px 7px); mask-composite: intersect; }
 
         /* ---- DZIENNIK TELEWIZYJNY ---- */
-        #dt-modal .app-modal-window { background: #1c1b1a; border-color: #3a3734; color: #e5e5e5; max-width: 440px; width: 94%; }
-        .dt-screen { background: radial-gradient(ellipse at center, #3b3b3b 0%, #1e1e1e 55%, #0b0b0b 100%); border: 12px solid #2a2826; border-radius: 26px; padding: 16px; position: relative; text-align: left; box-shadow: inset 0 0 50px rgba(0,0,0,0.95), 0 0 0 2px #121110; font-family: 'Courier Prime', monospace; color: #d9d9d9; max-height: 62vh; overflow-y: auto; filter: grayscale(1); }
-        .dt-screen::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,0.28) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.55) 100%); }
-        .dt-title { font-family: 'Oswald', sans-serif; letter-spacing: 3px; font-size: 22px; text-align: center; color: #f2f2f2; text-shadow: 0 0 6px rgba(255,255,255,0.35); text-transform: uppercase; }
-        .dt-date { font-size: 11px; text-align: center; text-transform: uppercase; margin-bottom: 10px; color: #a6a6a6; }
-        .dt-item { font-size: 12px; margin-bottom: 8px; line-height: 1.4; }
-        .dt-item b { color: #ffffff; }
-        .dt-outro { text-align: center; font-weight: bold; margin-top: 10px; text-transform: uppercase; font-size: 12px; color: #f2f2f2; }
+        /* DZIENNIK – depesze z dalekopisu */
+        #dt-modal .app-modal-window { background: #2f2b28; border-color: #1c1917; color: #292524; max-width: 440px; width: 94%; padding: 14px 12px 14px; }
+        .dz-lampka { display: flex; justify-content: space-between; align-items: center; font-family: 'Courier Prime', monospace; color: #e0837b; font-size: 10px; letter-spacing: 1px; margin-bottom: 4px; text-transform: uppercase; }
+        .dz-lampka b { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #c0392b; box-shadow: 0 0 6px #c0392b; margin-right: 6px; animation: dz-miga 1.4s steps(2, start) infinite; }
+        .dz-lampka > span:last-child { color: #a8a29e; }
+        .dz-tytul { font-family: 'Oswald', sans-serif; color: #efe8d6; font-size: 17px; letter-spacing: 2px; text-align: center; text-transform: uppercase; margin: 2px 0 10px; white-space: nowrap; }
+        .dz-kaw { position: relative; background: #efe8d6; font-family: 'Courier Prime', monospace; color: #292524; font-size: 12px; line-height: 1.45; text-transform: uppercase; padding: 7px 24px 9px; margin-bottom: 12px; overflow-wrap: anywhere; text-align: left;
+            background-image: radial-gradient(circle, #2f2b28 2.2px, transparent 2.6px), radial-gradient(circle, #2f2b28 2.2px, transparent 2.6px);
+            background-size: 12px 12px, 12px 12px; background-position: 5px 2px, calc(100% - 5px) 2px; background-repeat: repeat-y;
+            animation: dz-wjazd 0.45s ease-out both; }
+        .dz-kaw::after { content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 5px; background: linear-gradient(135deg, #efe8d6 50%, transparent 50%) 0 0 / 7px 5px repeat-x, linear-gradient(225deg, #efe8d6 50%, transparent 50%) 0 0 / 7px 5px repeat-x; }
+        .dz-kaw:nth-child(odd) { transform: rotate(-0.6deg); }
+        .dz-kaw:nth-child(even) { transform: rotate(0.5deg); }
+        .dz-kaw .dz-nr { display: flex; justify-content: space-between; font-weight: 700; font-size: 10.5px; color: #57534e; }
+        .dz-kaw .dz-nr b { color: #8c1c1c; }
+        .dz-koniec { text-align: center; font-family: 'Courier Prime', monospace; font-size: 10.5px; color: #a8a29e; text-transform: uppercase; margin: 2px 0 10px; }
+        .dz-koniec i { display: inline-block; width: 7px; height: 12px; background: #a8a29e; vertical-align: -2px; animation: dz-miga 1s steps(2, start) infinite; }
+        #dt-modal .dz-przyjete { width: 100%; padding: 10px 8px; background: #efe8d6; color: #1c1917; font-family: 'Oswald', sans-serif; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; font-size: 14px; }
+        #dt-modal .dz-przyjete:active { background: #d9d0bb; }
+        @keyframes dz-wjazd { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 -6px 0); } }
+        @keyframes dz-miga { to { visibility: hidden; } }
+        @media (prefers-reduced-motion: reduce) { .dz-kaw, .dz-lampka b, .dz-koniec i { animation: none; } }
 
         /* ---- KARTKA ZAOPATRZENIA (kartki na zachcianki) ---- */
         /* Pozioma kartka na wzór kartek na mięso z lat 80.: odcinki dookoła, pole środkowe z literą, kupon rejestracyjny */
@@ -736,8 +750,11 @@
 
     <!-- DZIENNIK TELEWIZYJNY -->
     <div id="dt-modal" class="app-modal-overlay"><div class="app-modal-window no-night">
-        <div class="dt-screen"><div class="dt-title">Dziennik Telewizyjny</div><div id="dt-content"></div></div>
-        <button onclick="closeDziennik()" class="w-full mt-4 px-2 py-3 bg-[#8c1c1c] text-white font-bold uppercase hover:bg-[#631212] active:bg-[#631212] transition text-sm font-['Oswald'] tracking-wider">Przyjęto do wiadomości</button>
+        <div class="dz-lampka"><span><b></b><span id="dz-odebrano">Odebrano</span></span><span id="dz-data"></span></div>
+        <div class="dz-tytul">Dziennik • depesze</div>
+        <div id="dt-content"></div>
+        <div class="dz-koniec">Koniec depesz ... do roboty ... stop <i></i></div>
+        <button id="dz-przyjete" onclick="closeDziennik()" class="dz-przyjete">Przyjąłem</button>
     </div></div>
 
     <!-- KOPIE AUTOMATYCZNE -->
