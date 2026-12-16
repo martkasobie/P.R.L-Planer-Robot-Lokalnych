@@ -101,7 +101,7 @@ async function artykulyZe(zrodlo) {
     if (!xml) { console.log(`  ${zrodlo.nazwa}: brak artykułów (${blad ? blad.message : 'nie znaleziono kanału'})`); return []; }
     const lista = parsujKanal(xml, zrodlo).sort((a, b) => b.czas - a.czas);
     console.log(`  ${zrodlo.nazwa}: ${lista.length} artykułów w kanale`);
-    return lista.map(a => ({ ...a, zrodlo: zrodlo.nazwa, jezyk: zrodlo.jezyk || 'pl' }));
+    return lista.filter(a => !/\/swiat\//i.test(a.link)).map(a => ({ ...a, wstep: zrodlo.tylkoTytul ? '' : a.wstep, zrodlo: zrodlo.nazwa, jezyk: zrodlo.jezyk || 'pl' }));
 }
 
 async function main() {

@@ -4,13 +4,16 @@
   "zrodla": [
     {
       "nazwa": "Nauka w Polsce",
-      "rss": "https://naukawpolsce.pl/all/rss.xml",
-      "jezyk": "pl"
+      "rss": "https://naukawpolsce.pl/naukowy/rss.xml",
+      "jezyk": "pl",
+      "uwaga": "Bez kategorii Świat, bez zdjęć – zgodnie z regulaminem serwisu."
     },
     {
       "nazwa": "MIT Technology Review",
       "rss": "https://www.technologyreview.com/feed/",
-      "jezyk": "en"
+      "jezyk": "en",
+      "tylkoTytul": true,
+      "uwaga": "Tylko nagłówek i link – regulamin nie pozwala kopiować tekstu."
     }
   ]
 }

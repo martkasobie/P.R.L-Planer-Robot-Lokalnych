@@ -832,7 +832,7 @@ function renderGazeta() {
           <div class="gz-linia"><span>ARTYKUŁ ${gazetaIdx + 1} Z ${w.artykuly.length}${gazetaIdx < GAZETA_DARMOWE ? ' • BEZPŁATNY' : ''}</span><span>${esc(a.zrodlo || '')}${jezyk}</span></div>
           <h3 class="gz-naglowek">${esc(a.tytul)}</h3>
           <div class="gz-lead${wstep.length > 170 ? ' dlugi' : ''}">${wstep}</div>
-          <div class="gz-stopka"><span>${esc(a.zrodlo || '')}</span>${dostep ? `<button class="gz-btn" onclick="czytajArtykul()">Czytaj całość</button>` : ''}</div>
+          <div class="gz-stopka"><span>Źródło: ${esc(a.zrodlo || '')}</span>${dostep ? `<button class="gz-btn" onclick="czytajArtykul()">Czytaj całość</button>` : ''}</div>
           ${kupiony ? `<div class="gz-stempel">ZAPŁACONO<small>1,00 ZŁ</small></div>` : ''}
         </div>
         ${dostep ? '' : `<div class="gz-banderola"><div class="a">ARTYKUŁ DO KUPIENIA</div><div class="b">dwa pierwsze dziś za darmo • ten za 1,00 zł</div>
