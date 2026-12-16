@@ -2,9 +2,15 @@
   "opis": "Strony, z których drukarnia bierze artykuły do gazety. Każda strona potrzebuje adresu kanału RSS. Można dopisać kolejne w tym samym formacie.",
   "artykulowDziennie": 6,
   "zrodla": [
-    { "nazwa": "Nauka w Polsce", "rss": "https://naukawpolsce.pl/all/rss.xml", "jezyk": "pl" },
-    { "nazwa": "MIT Technology Review", "rss": "https://www.technologyreview.com/feed/", "jezyk": "en" },
-    { "nazwa": "BBC Earth", "strona": "https://www.bbcearth.com", "rss": "https://www.bbcearth.com/rss", "jezyk": "en" },
-    { "nazwa": "BBC – Nauka i środowisko", "rss": "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml", "jezyk": "en", "zapasowe": true }
+    {
+      "nazwa": "Nauka w Polsce",
+      "rss": "https://naukawpolsce.pl/all/rss.xml",
+      "jezyk": "pl"
+    },
+    {
+      "nazwa": "MIT Technology Review",
+      "rss": "https://www.technologyreview.com/feed/",
+      "jezyk": "en"
+    }
   ]
 }
