@@ -300,28 +300,52 @@
         .gz-kropka.akt { background: #1c1917; }
         .gz-kropka.platny { border-color: #8c1c1c; }
         .gz-kropka.platny.akt { background: #8c1c1c; }
-        /* DZIENNIK – depesze z dalekopisu */
-        #dt-modal .app-modal-window { background: #2f2b28; border-color: #1c1917; color: #292524; max-width: 440px; width: 94%; padding: 14px 12px 14px; }
-        .dz-lampka { display: flex; justify-content: space-between; align-items: center; font-family: 'Courier Prime', monospace; color: #e0837b; font-size: 10px; letter-spacing: 1px; margin-bottom: 4px; text-transform: uppercase; }
-        .dz-lampka b { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #c0392b; box-shadow: 0 0 6px #c0392b; margin-right: 6px; animation: dz-miga 1.4s steps(2, start) infinite; }
-        .dz-lampka > span:last-child { color: #a8a29e; }
-        .dz-tytul { font-family: 'Oswald', sans-serif; color: #efe8d6; font-size: 17px; letter-spacing: 2px; text-align: center; text-transform: uppercase; margin: 2px 0 10px; white-space: nowrap; }
-        .dz-kaw { position: relative; background: #efe8d6; font-family: 'Courier Prime', monospace; color: #292524; font-size: 12px; line-height: 1.45; text-transform: uppercase; padding: 7px 24px 9px; margin-bottom: 12px; overflow-wrap: anywhere; text-align: left;
-            background-image: radial-gradient(circle, #2f2b28 2.2px, transparent 2.6px), radial-gradient(circle, #2f2b28 2.2px, transparent 2.6px);
-            background-size: 12px 12px, 12px 12px; background-position: 5px 2px, calc(100% - 5px) 2px; background-repeat: repeat-y;
-            animation: dz-wjazd 0.45s ease-out both; }
-        .dz-kaw::after { content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 5px; background: linear-gradient(135deg, #efe8d6 50%, transparent 50%) 0 0 / 7px 5px repeat-x, linear-gradient(225deg, #efe8d6 50%, transparent 50%) 0 0 / 7px 5px repeat-x; }
-        .dz-kaw:nth-child(odd) { transform: rotate(-0.6deg); }
-        .dz-kaw:nth-child(even) { transform: rotate(0.5deg); }
-        .dz-kaw .dz-nr { display: flex; justify-content: space-between; font-weight: 700; font-size: 10.5px; color: #57534e; }
-        .dz-kaw .dz-nr b { color: #8c1c1c; }
-        .dz-koniec { text-align: center; font-family: 'Courier Prime', monospace; font-size: 10.5px; color: #a8a29e; text-transform: uppercase; margin: 2px 0 10px; }
-        .dz-koniec i { display: inline-block; width: 7px; height: 12px; background: #a8a29e; vertical-align: -2px; animation: dz-miga 1s steps(2, start) infinite; }
-        #dt-modal .dz-przyjete { width: 100%; padding: 10px 8px; background: #efe8d6; color: #1c1917; font-family: 'Oswald', sans-serif; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; font-size: 14px; }
-        #dt-modal .dz-przyjete:active { background: #d9d0bb; }
-        @keyframes dz-wjazd { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 -6px 0); } }
+        /* DZIENNIK – kaseta z radiowęzła */
+        #dt-modal .app-modal-window { background: #e8e1d2; border-color: #8f8778; color: #1c1917; max-width: 440px; width: 94%; padding: 14px; text-align: left; }
+        .dz-kas { background: #3f3a36; border-radius: 8px; padding: 10px 12px 12px; margin-bottom: 12px; position: relative; box-shadow: inset 0 1px 0 rgba(255,255,255,0.15); }
+        .dz-kas .ety { background: #f4efe2; color: #1c1917; border-radius: 3px; padding: 0 10px 8px; overflow: hidden; }
+        .dz-kas .pas { height: 8px; background: #8c1c1c; margin: 0 -10px 5px; }
+        .dz-kas .linia { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; border-bottom: 1px solid #8f8778; font-size: 10px; }
+        .dz-kas .linia b { font-family: 'Oswald', sans-serif; font-size: 17px; letter-spacing: 2px; font-weight: 700; }
+        .dz-kas .okienko { margin: 8px auto 0; width: min(210px, 70%); height: 44px; background: #1c1917; border-radius: 22px; display: flex; justify-content: space-between; align-items: center; padding: 0 12px; position: relative; }
+        .dz-kas .okienko::before { content: ""; position: absolute; left: 46px; right: 46px; top: 16px; height: 12px; background: #57524c; }
+        .dz-kas .szp { width: 32px; height: 32px; border-radius: 50%; position: relative; z-index: 1; background: radial-gradient(circle, #1c1917 0 5px, #e8e1d2 5px 7px, #6b4f36 7px 14px, #3a2a1c 14px); animation: dz-krec 1.2s linear 3; }
+        .dz-kas .szp::after { content: ""; position: absolute; left: 50%; top: 4px; width: 2px; height: 6px; margin-left: -1px; background: #e8e1d2; }
+        .dz-kas .szp.m { background: radial-gradient(circle, #1c1917 0 5px, #e8e1d2 5px 7px, #6b4f36 7px 9px, #3a2a1c 9px); }
+        .dz-kas .stopa { width: min(200px, 66%); height: 14px; margin: 8px auto 0; background: #2f2b28; clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%); }
+        .dz-kas .str { position: absolute; right: 14px; bottom: 9px; font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 14px; color: #e8e1d2; }
+        .dz-kas .rec { position: absolute; left: 14px; bottom: 10px; font-size: 9px; letter-spacing: 1px; color: #e0837b; text-transform: uppercase; }
+        .dz-kas .rec i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #c0392b; box-shadow: 0 0 5px #c0392b; margin-right: 4px; animation: dz-miga 1.4s steps(2, start) infinite; }
+        .dz-lista { display: flex; flex-direction: column; gap: 7px; }
+        .dz-poz { display: flex; align-items: stretch; background: #f4efe2; border: 1px solid #8f8778; font-size: 12px; animation: dz-wjazd 0.4s ease-out both; }
+        .dz-poz .tag { width: 108px; flex-shrink: 0; font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 11.5px; letter-spacing: 1px; text-transform: uppercase; padding: 7px 8px; display: flex; align-items: center; }
+        .dz-poz .tx { padding: 7px 9px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; line-height: 1.3; min-width: 0; overflow-wrap: anywhere; }
+        .dz-poz.swieto .tag { background: #f4efe2; color: #8c1c1c; border-right: 2px solid #8c1c1c; }
+        .dz-poz.wez .tag { background: #d1d5db; color: #1c1917; border-right: 1px solid #8f8778; }
+        .dz-poz.czyn .tag { background: #1c1917; color: #f4efe2; }
+        .dz-poz.wcz .tag { background: #8c1c1c; color: #f4efe2; }
+        .dz-poz.plan .tag { background: repeating-linear-gradient(135deg, #57534e 0 4px, #6b645c 4px 8px); color: #f4efe2; }
+        .dz-poz.kart .tag { background: #e6d9b8; color: #1c1917; border-right: 1px dashed #8c1c1c; }
+        .dz-pasek { display: inline-block; width: 70px; height: 9px; border: 1px solid #1c1917; padding: 1px; }
+        .dz-pasek i { display: block; height: 100%; background: #44403c; }
+        .dz-odc { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 18px; padding: 0 3px; border: 1px dashed #8c1c1c; font-weight: 700; background: #e6d9b8; }
+        .dz-polecamy { margin-top: 10px; border: 2px solid #8c1c1c; padding: 6px 9px; font-size: 11.5px; line-height: 1.35; background: #f4efe2; }
+        .dz-polecamy b { display: block; font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 2px; color: #8c1c1c; text-transform: uppercase; }
+        #dt-modal .dz-przyjete { width: 100%; margin-top: 12px; padding: 10px 8px; background: #1c1917; color: #e8e1d2; font-family: 'Oswald', sans-serif; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; font-size: 14px; }
+        #dt-modal .dz-przyjete:active { background: #000; }
+        body.night-mode #dt-modal .app-modal-window { background: #2f2b28; border-color: #57534e; color: #ddd5c9; }
+        body.night-mode .dz-poz, body.night-mode .dz-polecamy { background: #3b3632; border-color: #57534e; color: #ddd5c9; }
+        body.night-mode .dz-poz.swieto .tag { background: #3b3632; color: #e0837b; border-color: #e0837b; }
+        body.night-mode .dz-polecamy { border-color: #b3554c; }
+        body.night-mode .dz-polecamy b { color: #e0837b; }
+        body.night-mode .dz-pasek { border-color: #ddd5c9; }
+        body.night-mode .dz-pasek i { background: #aaa196; }
+        body.night-mode .dz-odc { background: #4a443e; border-color: #e0837b; }
+        body.night-mode #dt-modal .dz-przyjete { background: #ddd5c9; color: #1c1917; }
+        @keyframes dz-wjazd { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+        @keyframes dz-krec { to { transform: rotate(360deg); } }
         @keyframes dz-miga { to { visibility: hidden; } }
-        @media (prefers-reduced-motion: reduce) { .dz-kaw, .dz-lampka b, .dz-koniec i { animation: none; } }
+        @media (prefers-reduced-motion: reduce) { .dz-poz, .dz-kas .szp, .dz-kas .rec i { animation: none; } }
 
         /* ---- KARTKA ZAOPATRZENIA (kartki na zachcianki) ---- */
         /* Pozioma kartka na wzór kartek na mięso z lat 80.: odcinki dookoła, pole środkowe z literą, kupon rejestracyjny */
@@ -806,11 +830,12 @@
     </div></div>
 
     <!-- DZIENNIK TELEWIZYJNY -->
-    <div id="dt-modal" class="app-modal-overlay"><div class="app-modal-window no-night">
-        <div class="dz-lampka"><span><b></b><span id="dz-odebrano">Odebrano</span></span><span id="dz-data"></span></div>
-        <div class="dz-tytul">Dziennik</div>
+    <div id="dt-modal" class="app-modal-overlay" style="align-items: flex-start; overflow-y: auto; padding-top: calc(1rem + env(safe-area-inset-top, 0px)); padding-bottom: 1rem;"><div class="app-modal-window no-night my-auto">
+        <div class="dz-kas"><div class="ety"><div class="pas"></div>
+            <div class="linia"><b>RADIOWĘZEŁ</b><span id="dz-data"></span></div>
+            <div class="okienko"><span class="szp"></span><span class="szp m"></span></div></div>
+            <div class="stopa"></div><span class="rec"><i></i>Odtwarzam</span><span class="str">A</span></div>
         <div id="dt-content"></div>
-        <div class="dz-koniec">Koniec wydania ... do roboty ... stop <i></i></div>
         <button id="dz-przyjete" onclick="closeDziennik()" class="dz-przyjete">Przyjąłem</button>
     </div></div>
 

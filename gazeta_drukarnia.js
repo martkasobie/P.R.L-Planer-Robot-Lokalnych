@@ -11,6 +11,7 @@ const KATALOG = path.join(__dirname, 'gazeta');
 const PLIK_ZRODLA = path.join(KATALOG, 'zrodla.json');
 const PLIK_DZIS = path.join(KATALOG, 'dzis.json');
 const PLIK_HISTORIA = path.join(KATALOG, 'historia.json');
+const PLIK_WYDANIA = path.join(KATALOG, 'wydania.json');
 const MAKS_WSTEP = 320;
 const MAKS_HISTORIA = 400;
 const UA = 'Mozilla/5.0 (compatible; PRL-Planer-Gazeta/1.0; +https://martkasobie.github.io/P.R.L-Planer-Robot-Lokalnych/)';
@@ -101,51 +102,83 @@ async function artykulyZe(zrodlo) {
     if (!xml) { console.log(`  ${zrodlo.nazwa}: brak artykułów (${blad ? blad.message : 'nie znaleziono kanału'})`); return []; }
     const lista = parsujKanal(xml, zrodlo).sort((a, b) => b.czas - a.czas);
     console.log(`  ${zrodlo.nazwa}: ${lista.length} artykułów w kanale`);
-    return lista.filter(a => !/\/swiat\//i.test(a.link)).map(a => ({ ...a, wstep: zrodlo.tylkoTytul ? '' : a.wstep, zrodlo: zrodlo.nazwa, jezyk: zrodlo.jezyk || 'pl' }));
+    return lista.filter(a => !/\/swiat\//i.test(a.link)).map(a => ({ ...a, tylkoTytul: !!zrodlo.tylkoTytul, wstep: zrodlo.tylkoTytul ? '' : a.wstep, zrodlo: zrodlo.nazwa, jezyk: zrodlo.jezyk || 'pl' }));
 }
 
-async function main() {
-    const dzis = dataWarszawa();
-    const obecne = czytajJson(PLIK_DZIS, null);
-    if (obecne && obecne.data === dzis && process.env.WYMUS !== 'true') { console.log(`Wydanie z ${dzis} już wydrukowane – nic do zrobienia.`); return; }
-    const cfg = czytajJson(PLIK_ZRODLA, { zrodla: [] });
-    const ile = Math.max(1, Math.min(12, Number(cfg.artykulowDziennie) || 6));
-    const historia = czytajJson(PLIK_HISTORIA, { linki: [] });
-    const juz = new Set(historia.linki || []);
-    const tydzien = Date.now() - 10 * 864e5;
+// Wstęp ze strony artykułu (meta description – lead udostępniany przez wydawcę), gdy kanał go nie ma.
+async function wstepZeStrony(link) {
+    try {
+        const html = await pobierz(link);
+        const m = html.match(/<meta[^>]+(?:name|property)=["'](?:og:description|description|twitter:description)["'][^>]*>/i);
+        const c = m && m[0].match(/content=["']([^"']*)["']/i);
+        return c ? skroc(czystyTekst(c[1]), MAKS_WSTEP) : '';
+    } catch (e) { return ''; }
+}
+function dataPlus(data, dni) {
+    const d = new Date(data + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + dni); return d.toISOString().slice(0, 10);
+}
+function godzinaWarszawa() {
+    return Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Warsaw', hour: '2-digit', hourCycle: 'h23' }).format(new Date()));
+}
 
+async function wydrukuj(data, cfg, historia, juz) {
+    const ile = Math.max(1, Math.min(12, Number(cfg.artykulowDziennie) || 6));
+    const tydzien = Date.now() - 10 * 864e5;
     const glowne = (cfg.zrodla || []).filter(z => !z.zapasowe), zapas = (cfg.zrodla || []).filter(z => z.zapasowe);
-    console.log('Drukarnia: pobieram kanały...');
+    console.log(`Drukarnia: wydanie na ${data}, pobieram kanały...`);
     const kolejki = [];
     for (const z of glowne) kolejki.push(await artykulyZe(z));
-    // zapasowe źródło tylko wtedy, gdy któreś główne nic nie dało
     if (kolejki.some(k => !k.length)) for (const z of zapas) kolejki.push(await artykulyZe(z));
-    // nowe (nieużyte, z ostatnich dni) na początek; gdy brak nowych – starsze nieużyte
     const pule = kolejki.filter(k => k.length).map(k => {
         const nieuzyte = k.filter(a => !juz.has(a.link));
         return [...nieuzyte.filter(a => !a.czas || a.czas >= tydzien), ...nieuzyte.filter(a => a.czas && a.czas < tydzien)];
     }).filter(k => k.length);
     const wybrane = [];
-    for (let runda = 0; wybrane.length < ile && pule.some(p => p.length); runda++) {
+    while (wybrane.length < ile && pule.some(p => p.length)) {
         for (const p of pule) { if (wybrane.length >= ile) break; const a = p.shift(); if (a && !wybrane.some(w => w.link === a.link)) wybrane.push(a); }
     }
-    if (!wybrane.length) {
-        console.log('Żadne źródło nie dało nowych artykułów – zostaje poprzednie wydanie.');
-        if (obecne) return;
-    }
-    const wydanie = {
-        data: dzis,
-        wydrukowano: new Date().toISOString(),
+    if (!wybrane.length) { console.log('Żadne źródło nie dało nowych artykułów.'); return null; }
+    for (const a of wybrane) if (!a.wstep && !a.tylkoTytul) a.wstep = await wstepZeStrony(a.link);
+    wybrane.forEach(a => juz.add(a.link));
+    historia.linki = [...wybrane.map(a => a.link), ...(historia.linki || [])].slice(0, MAKS_HISTORIA);
+    return {
+        data, wydrukowano: new Date().toISOString(),
         artykuly: wybrane.map(a => ({
             id: crypto.createHash('sha1').update(a.link).digest('hex').slice(0, 12),
             tytul: a.tytul, wstep: a.wstep, link: a.link, zrodlo: a.zrodlo, jezyk: a.jezyk,
             opublikowano: a.czas ? new Date(a.czas).toISOString() : null
         }))
     };
-    fs.writeFileSync(PLIK_DZIS, JSON.stringify(wydanie, null, 2) + '\n');
-    historia.linki = [...wybrane.map(a => a.link), ...(historia.linki || [])].slice(0, MAKS_HISTORIA);
+}
+
+// Drukarnia drukuje z wyprzedzeniem: od południa gotowe jest już wydanie na jutro,
+// więc o 6:00 gazeta czeka w aplikacji, nawet gdy harmonogram GitHuba się spóźnia.
+async function main() {
+    const dzis = dataWarszawa(), jutro = dataPlus(dzis, 1);
+    const cfg = czytajJson(PLIK_ZRODLA, { zrodla: [] });
+    const historia = czytajJson(PLIK_HISTORIA, { linki: [] });
+    const juz = new Set(historia.linki || []);
+    const zbior = czytajJson(PLIK_WYDANIA, { wydania: [] });
+    let wydania = Array.isArray(zbior.wydania) ? zbior.wydania : [];
+    const stare = czytajJson(PLIK_DZIS, null);
+    if (stare && stare.data && !wydania.some(w => w.data === stare.data)) wydania.push(stare);
+    const wymus = process.env.WYMUS === 'true';
+    if (wymus) wydania = wydania.filter(w => w.data !== dzis && w.data !== jutro);
+
+    const doDruku = [];
+    if (!wydania.some(w => w.data === dzis)) doDruku.push(dzis);
+    if (godzinaWarszawa() >= 12 && !wydania.some(w => w.data === jutro)) doDruku.push(jutro);
+    if (!doDruku.length) { console.log('Wydania na dziś i jutro już wydrukowane – nic do zrobienia.'); return; }
+    for (const data of doDruku) {
+        const w = await wydrukuj(data, cfg, historia, juz);
+        if (w) { wydania.push(w); console.log(`Wydrukowano ${w.artykuly.length} artykułów na ${data}.`); }
+    }
+    wydania = wydania.filter(w => w && w.data && w.data >= dataPlus(dzis, -2)).sort((a, b) => b.data.localeCompare(a.data)).slice(0, 4);
+    fs.writeFileSync(PLIK_WYDANIA, JSON.stringify({ wydania }, null, 2) + '\n');
+    // dzis.json dla starszych wersji aplikacji: najnowsze wydanie, które już obowiązuje
+    const obow = wydania.find(w => w.data <= dzis);
+    if (obow) fs.writeFileSync(PLIK_DZIS, JSON.stringify(obow, null, 2) + '\n');
     fs.writeFileSync(PLIK_HISTORIA, JSON.stringify(historia, null, 2) + '\n');
-    console.log(`Wydrukowano ${wydanie.artykuly.length} artykułów na ${dzis}.`);
 }
 
 if (require.main === module) main().catch(e => { console.error('Drukarnia stanęła:', e); process.exit(1); });

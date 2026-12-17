@@ -656,18 +656,24 @@ function openDziennik(auto) {
     const perDep = Object.keys(WYDZIALY).map(k => [k, open.filter(t => (t.department || 'ogolny') === k).length]).filter(x => x[1] > 0);
     const goal = (state.plans || []).filter(p => p.targetValue > 0 && p.currentValue < p.targetValue).sort((a, b) => b.currentValue / b.targetValue - a.currentValue / a.targetValue)[0];
     const weekday = now.toLocaleDateString('pl-PL', { weekday: 'long' });
-    const dep = [];
-    if (hols.length) dep.push(['Święto', hols.map(h => esc(h.name)).join(', '), '']);
-    dep.push(['Wezwania', evs.length ? evs.map(e => esc(e.text)).join(' • ') : 'brak – rzadka chwila spokoju.', evs.length ? 'pilne' : '']);
-    dep.push(['Czyn społeczny', open.length ? `w kolejce czeka ${open.length} zad. (${perDep.map(([k, n]) => WYDZIALY[k] + ': ' + n).join(', ')}).` : 'kolejka pusta. Czysto!', '']);
-    if (yDone !== null) dep.push(['Wczoraj', `wykonano ${yDone} zad. ${dtComment(yDone)}`, '']);
-    if (goal) dep.push(['Plan', `„${esc(goal.text)}” – ${Math.floor(goal.currentValue / goal.targetValue * 100)}%`, '']);
-    dep.push(['Kartki', `na koncie ${credits()}.`, '']);
-    const html = dep.map(([t, txt, flag], i) => `<div class="dz-kaw" style="animation-delay:${(i * 0.18).toFixed(2)}s"><div class="dz-nr"><b>${String(i + 1).padStart(2, '0')} • ${t}</b><span>${flag}</span></div>${txt}</div>`).join('');
-    const odeb = document.getElementById('dz-odebrano'); if (odeb) odeb.textContent = `Odebrano ${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
-    const dat = document.getElementById('dz-data'); if (dat) dat.textContent = `${esc(weekday)} ${String(now.getDate()).padStart(2, '0')}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getFullYear()).slice(2)}`;
+    const poz = [];
+    if (hols.length) poz.push(['swieto', 'Święto', hols.map(h => esc(h.name)).join(' • ')]);
+    poz.push(['wez', 'Wezwania', evs.length ? evs.map(e => esc(e.text)).join(' • ') : 'brak – rzadka chwila spokoju']);
+    poz.push(['czyn', 'Czyn społeczny', open.length ? `${open.length} zad.: ${perDep.map(([k, n]) => WYDZIALY[k].toLowerCase() + ' ' + n).join(', ')}` : 'kolejka pusta. Czysto!']);
+    if (yDone !== null) poz.push(['wcz', 'Wczoraj', `wykonano ${yDone} zad.`]);
+    if (goal) { const pr = Math.floor(goal.currentValue / goal.targetValue * 100); poz.push(['plan', 'Plan', `„${esc(goal.text)}” <span class="dz-pasek"><i style="width:${pr}%"></i></span> ${pr}%`]); }
+    poz.push(['kart', 'Kartki', `na koncie <span class="dz-odc">${credits()}</span>`]);
+    let pol;
+    if (evs.length) pol = `Dziś najważniejsze: ${esc(evs[0].text)}. Pamiętaj o tym, Obywatelu!`;
+    else if (open.length) pol = `Na dobry początek: „${esc(open[0].text)}”.`;
+    else if (goal) pol = `Krok w stronę planu „${esc(goal.text)}”.`;
+    else pol = 'Dziś bez wezwań i zadań. Odpoczynek też jest w planie.';
+    const html = `<div class="dz-lista">${poz.map(([k, t, txt], i) => `<div class="dz-poz ${k}" style="animation-delay:${(i * 0.12).toFixed(2)}s"><span class="tag">${t}</span><div class="tx">${txt}</div></div>`).join('')}</div>`
+        + `<div class="dz-polecamy"><b>Polecamy</b>${pol}</div>`;
+    const dat = document.getElementById('dz-data'); if (dat) dat.textContent = `${weekday}, ${String(now.getDate()).padStart(2, '0')}.${String(now.getMonth() + 1).padStart(2, '0')}.${now.getFullYear()}`;
     const przy = document.getElementById('dz-przyjete'); if (przy) przy.textContent = forma('Przyjąłem');
     const c = document.getElementById('dt-content'); if (c) c.innerHTML = forma(html);
+    document.querySelectorAll('#dt-modal .szp').forEach(e => { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; });
     openModalUI('dt-modal');
     if (auto) { state.lastDT = today; saveState(); }
 }
@@ -792,18 +798,33 @@ function poprawneWydanie(w) {
     return w && typeof w === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(String(w.data)) && Array.isArray(w.artykuly)
         ? { data: w.data, artykuly: w.artykuly.filter(a => a && typeof a.tytul === 'string' && safeUrl(a.link)).slice(0, 12) } : null;
 }
+// Drukarnia trzyma kilka wydań (także jutrzejsze, drukowane z wyprzedzeniem) – bierzemy
+// najnowsze, które już obowiązuje. Starszy plik dzis.json zostaje jako zapas.
+function wydanieNaDzis(lista) {
+    const dzis = todayYmd();
+    return (lista || []).map(poprawneWydanie).filter(w => w && w.data <= dzis).sort((x, y) => y.data.localeCompare(x.data))[0] || null;
+}
 async function pobierzGazete() {
+    const g = gazetaStan();
     try {
-        const r = await fetch('./gazeta/dzis.json?t=' + Date.now(), { cache: 'no-store' });
+        const r = await fetch('./gazeta/wydania.json?t=' + Date.now(), { cache: 'no-store' });
         if (!r.ok) throw new Error('HTTP ' + r.status);
-        const w = poprawneWydanie(await r.json());
-        if (w) { gazetaStan().ostatnie = w; saveState(); }
-        renderGazetaSkrot();
-    } catch (e) { /* bez sieci – zostaje ostatnie pobrane wydanie */ }
-    return poprawneWydanie(gazetaStan().ostatnie);
+        const j = await r.json();
+        if (j && Array.isArray(j.wydania)) g.wydania = j.wydania.map(poprawneWydanie).filter(Boolean).slice(0, 4);
+    } catch (e) {
+        try {
+            const r = await fetch('./gazeta/dzis.json?t=' + Date.now(), { cache: 'no-store' });
+            if (r.ok) { const w = poprawneWydanie(await r.json()); if (w) g.ostatnie = w; }
+        } catch (e2) { /* bez sieci – zostają zapisane wydania */ }
+    }
+    const w = wydanieNaDzis([...(g.wydania || []), g.ostatnie]);
+    if (w) g.ostatnie = w;
+    saveState(); renderGazetaSkrot();
+    return w;
 }
 async function openGazeta() {
-    gazetaWydanie = poprawneWydanie(gazetaStan().ostatnie);
+    const g0 = gazetaStan();
+    gazetaWydanie = wydanieNaDzis([...(g0.wydania || []), g0.ostatnie]);
     gazetaIdx = 0; renderGazeta(); openModalUI('gazeta-modal');
     const w = await pobierzGazete();
     if (w && (!gazetaWydanie || w.data !== gazetaWydanie.data || w.artykuly.length !== gazetaWydanie.artykuly.length)) { gazetaWydanie = w; gazetaIdx = 0; renderGazeta(); }
@@ -846,7 +867,7 @@ function renderGazeta() {
 }
 function renderGazetaSkrot() {
     const el = document.getElementById('gazeta-skrot'); if (!el) return;
-    const w = poprawneWydanie(gazetaStan().ostatnie);
+    const g0 = gazetaStan(), w = wydanieNaDzis([...(g0.wydania || []), g0.ostatnie]);
     const d = w ? new Date(w.data + 'T12:00:00') : new Date();
     const data = `${d.getDate()} ${MIESIACE_DOPELNIACZ[d.getMonth()]} ${d.getFullYear()}`;
     let nag, info;
