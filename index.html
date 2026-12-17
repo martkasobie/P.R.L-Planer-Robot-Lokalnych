@@ -246,7 +246,7 @@
             mask-image: radial-gradient(circle at 72% 40%, rgba(0,0,0,0.25) 0 10px, #000 22px), repeating-linear-gradient(97deg, #000 0 2px, rgba(0,0,0,0.55) 2px 3px, #000 3px 7px); mask-composite: intersect; }
 
         /* ---- DZIENNIK TELEWIZYJNY ---- */
-        /* GAZETA "ŻYCIE OBYWATELA" */
+        /* GAZETA "PRZEGLĄD PORANNY" */
         .gz-okno { max-width: 460px; width: 94%; text-align: left; }
         .gz-belka { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
         .gz-portfel { display: inline-flex; align-items: center; gap: 7px; background: #ece6d8; border: 1px solid #8f8778; padding: 3px 9px 3px 4px; font-size: 12px; box-shadow: 1px 2px 0 rgba(0,0,0,0.15); }
@@ -256,7 +256,7 @@
         .gz-skrot { position: relative; background: #ece6d8; border: 1px solid #8f8778; padding: 8px 10px 10px; cursor: pointer; box-shadow: 2px 3px 0 rgba(0,0,0,0.15); transform: rotate(-0.4deg); }
         .gz-skrot:active { transform: rotate(-0.4deg) translateY(1px); }
         .gz-skrot .gs-gora { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 3px double #1c1917; padding-bottom: 2px; gap: 8px; }
-        .gz-skrot .gs-tytul { font-family: 'Oswald', sans-serif; font-weight: 700; color: #8c1c1c; font-size: 20px; letter-spacing: 1px; line-height: 1.1; white-space: nowrap; }
+        .gz-skrot .gs-tytul { font-family: 'Oswald', sans-serif; font-weight: 700; color: #8c1c1c; font-size: 17px; letter-spacing: 1px; line-height: 1.1; white-space: nowrap; }
         .gz-skrot .gs-data { font-size: 9px; text-transform: uppercase; text-align: right; }
         .gz-skrot .gs-nag { font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 16px; line-height: 1.2; margin: 7px 0 4px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
         .gz-skrot .gs-info { font-size: 9.5px; color: #57534e; text-transform: uppercase; }
@@ -272,7 +272,7 @@
         .gz-zasady { font-size: 9px; color: #57534e; }
         .gz-gazeta { position: relative; background: #ece6d8; border: 1px solid #8f8778; padding: 10px 12px 12px; color: #1c1917; overflow: hidden; }
         .gz-gora { display: flex; justify-content: space-between; gap: 6px; font-size: 9px; border-bottom: 1px solid #1c1917; padding-bottom: 3px; }
-        .gz-tytul { font-family: 'Oswald', sans-serif; font-weight: 700; font-size: clamp(20px, 7vw, 30px); white-space: nowrap; text-align: center; letter-spacing: 1px; line-height: 1.1; margin: 6px 0 0; color: #8c1c1c; }
+        .gz-tytul { border-bottom: 3px double #1c1917; padding-bottom: 2px; font-family: 'Oswald', sans-serif; font-weight: 700; font-size: clamp(18px, 6.2vw, 28px); white-space: nowrap; overflow: hidden; text-align: center; letter-spacing: 1px; line-height: 1.1; margin: 6px 0 0; color: #8c1c1c; }
         .gz-haslo { text-align: center; font-size: 10px; font-style: italic; border-bottom: 3px double #1c1917; padding-bottom: 4px; }
         .gz-linia { display: flex; justify-content: space-between; gap: 8px; font-size: 9px; padding: 3px 0; border-bottom: 1px solid #1c1917; text-transform: uppercase; }
         .gz-naglowek { font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 22px; text-transform: none; line-height: 1.15; margin: 10px 0 6px; overflow-wrap: anywhere; }
@@ -301,6 +301,14 @@
         @keyframes gz-wjazd-l { from { transform: translateX(-40px); opacity: 0.3; } to { transform: none; opacity: 1; } }
         @keyframes gz-opor { 30% { transform: translateX(-6px); } 60% { transform: translateX(6px); } }
         @media (prefers-reduced-motion: reduce) { .gz-z-prawej, .gz-z-lewej, .gz-opor { animation: none; } }
+        /* przeczytane: zagięty róg (ośle ucho) */
+        .gz-gazeta.przeczytany, .gz-skrot.gs-przeczytana { clip-path: polygon(0 0, calc(100% - 34px) 0, 100% 34px, 100% 100%, 0 100%); }
+        .gz-ucho { position: absolute; right: 0; top: 0; width: 34px; height: 34px; z-index: 2; pointer-events: none; background: linear-gradient(225deg, transparent 50%, #d9d0bc 50%, #c4b89f 100%); filter: drop-shadow(-2px 2px 2px rgba(0,0,0,0.3)); }
+        .gz-gazeta.przeczytany .gz-gora span:last-child, .gz-skrot.gs-przeczytana .gs-data { margin-right: 26px; }
+        body.night-mode .paper-sheet .gz-skrot .gz-ucho { background: linear-gradient(225deg, transparent 50%, #57524c 50%, #4a453f 100%); }
+        .gz-kropka.przecz:not(.akt) { background: linear-gradient(225deg, transparent 38%, #57534e 38%); border-color: #57534e; }
+        .gz-kropka.przecz.akt { background: linear-gradient(225deg, transparent 38%, #1c1917 38%); }
+        .gz-skrot.gs-przeczytana .gs-nag, .gz-skrot.gs-przeczytana .gs-info { opacity: 0.6; }
         .gz-pager { display: flex; justify-content: center; align-items: center; gap: 7px; margin-top: 10px; }
         .gz-str { font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 16px; padding: 0 12px; border: 1px solid #1c1917; background: #ece6d8; }
         .gz-str:disabled { opacity: 0.3; }
@@ -847,7 +855,7 @@
         <button id="dz-przyjete" onclick="closeDziennik()" class="dz-przyjete">Przyjąłem</button>
     </div></div>
 
-    <!-- GAZETA "ŻYCIE OBYWATELA" -->
+    <!-- GAZETA "PRZEGLĄD PORANNY" -->
     <div id="gazeta-modal" class="app-modal-overlay" style="align-items: flex-start; overflow-y: auto; padding-top: calc(1rem + env(safe-area-inset-top, 0px)); padding-bottom: 1rem;"><div class="app-modal-window gz-okno my-auto">
         <div class="gz-belka"><span class="gz-portfel"><img class="gz-moneta" src="moneta-1zl.png" alt="1 zł">Portfel: <b class="gz-saldo">0,00 zł</b></span><span class="gz-zasady">+20 gr za zadanie • +50 gr za cały dzień</span></div>
         <div id="gz-tresc"></div>
