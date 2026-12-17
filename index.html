@@ -293,6 +293,14 @@
         .gz-banderola .b { font-size: 10px; letter-spacing: 0.5px; margin: 3px 0 7px; }
         .gz-pusta { background: #ece6d8; border: 1px dashed #8f8778; padding: 34px 14px; text-align: center; font-size: 13px; line-height: 1.5; }
         .gz-stare { font-size: 10px; text-align: center; color: #8c1c1c; margin-bottom: 6px; text-transform: uppercase; }
+        #gz-tresc { touch-action: pan-y; }
+        .gz-z-prawej { animation: gz-wjazd-p 0.28s ease-out; }
+        .gz-z-lewej { animation: gz-wjazd-l 0.28s ease-out; }
+        .gz-opor { animation: gz-opor 0.3s ease-out; }
+        @keyframes gz-wjazd-p { from { transform: translateX(40px); opacity: 0.3; } to { transform: none; opacity: 1; } }
+        @keyframes gz-wjazd-l { from { transform: translateX(-40px); opacity: 0.3; } to { transform: none; opacity: 1; } }
+        @keyframes gz-opor { 30% { transform: translateX(-6px); } 60% { transform: translateX(6px); } }
+        @media (prefers-reduced-motion: reduce) { .gz-z-prawej, .gz-z-lewej, .gz-opor { animation: none; } }
         .gz-pager { display: flex; justify-content: center; align-items: center; gap: 7px; margin-top: 10px; }
         .gz-str { font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 16px; padding: 0 12px; border: 1px solid #1c1917; background: #ece6d8; }
         .gz-str:disabled { opacity: 0.3; }
@@ -844,6 +852,7 @@
         <div class="gz-belka"><span class="gz-portfel"><img class="gz-moneta" src="moneta-1zl.png" alt="1 zł">Portfel: <b class="gz-saldo">0,00 zł</b></span><span class="gz-zasady">+20 gr za zadanie • +50 gr za cały dzień</span></div>
         <div id="gz-tresc"></div>
         <div id="gz-pager" class="gz-pager"></div>
+        <p class="text-[9px] text-center mt-1 text-gray-700 italic">Przesuń palcem w bok, aby zmienić artykuł.</p>
         <button onclick="closeModalUI('gazeta-modal')" class="w-full mt-3 px-2 py-2 border-2 border-[#2b2b2b] font-bold uppercase hover:bg-gray-300 active:bg-gray-300 transition text-xs">Odłóż gazetę</button>
     </div></div>
 

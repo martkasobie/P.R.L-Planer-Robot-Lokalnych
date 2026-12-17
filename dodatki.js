@@ -746,14 +746,17 @@ function renderBackupInfo() {
     el.classList.toggle('text-[#8c1c1c]', days === null || days >= 7);
     const sb = document.getElementById('btn-share-backup'); if (sb) sb.classList.toggle('hidden', !canShareBackup());
 }
+function isYmd(x) { return /^\d{4}-\d{2}-\d{2}$/.test(String(x || '')); }
 function maybeBackupReminder() {
     if (!stateLoaded) return;
     const hasData = (state.tasks || []).length + (state.notes || []).length + (state.plans || []).length > 0;
     const days = state.lastExport ? Math.floor((Date.now() - Number(state.lastExport)) / 864e5) : Infinity;
     const today = todayYmd();
-    if (!hasData || days < 7 || state.lastBackupReminder === today) return;
+    // Raz w miesiącu: gdy od ostatniej kopii poza telefonem minęło 30 dni i od ostatniego przypomnienia też.
+    const odPrzyp = isYmd(state.lastBackupReminder) ? Math.floor((new Date(today + 'T12:00:00') - new Date(state.lastBackupReminder + 'T12:00:00')) / 864e5) : Infinity;
+    if (!hasData || days < 30 || odPrzyp < 30) return;
     state.lastBackupReminder = today; saveState();
-    showChoice(`OBYWATELU! ${days === Infinity ? 'Akta nie mają jeszcze żadnej kopii poza telefonem.' : `Od ostatniej kopii akt minęło ${days} dni.`}\n\nJeśli telefon zginie lub się zepsuje, akta przepadną. Zdeponuj kopię w bezpiecznym miejscu.`, 'Przypomnij jutro', () => {}, canShareBackup() ? 'Wyślij kopię' : 'Pobierz kopię', () => { canShareBackup() ? shareBackup() : exportData(); });
+    showChoice(`OBYWATELU! ${days === Infinity ? 'Akta nie mają jeszcze żadnej kopii poza telefonem.' : `Od ostatniej kopii akt minął miesiąc (${days} dni).`}\n\nJeśli telefon zginie lub się zepsuje, akta przepadną. Zdeponuj kopię w bezpiecznym miejscu, na przykład wyślij ją sobie mailem albo zapisz na Dysku.`, 'Przypomnij za miesiąc', () => {}, canShareBackup() ? 'Wyślij kopię' : 'Pobierz kopię', () => { canShareBackup() ? shareBackup() : exportData(); });
 }
 
 // ---------- START ----------
@@ -825,7 +828,7 @@ async function pobierzGazete() {
 async function openGazeta() {
     const g0 = gazetaStan();
     gazetaWydanie = wydanieNaDzis([...(g0.wydania || []), g0.ostatnie]);
-    gazetaIdx = 0; renderGazeta(); openModalUI('gazeta-modal');
+    gazetaIdx = 0; initGazetaSwipe(); renderGazeta(); openModalUI('gazeta-modal');
     const w = await pobierzGazete();
     if (w && (!gazetaWydanie || w.data !== gazetaWydanie.data || w.artykuly.length !== gazetaWydanie.artykuly.length)) { gazetaWydanie = w; gazetaIdx = 0; renderGazeta(); }
 }
@@ -880,7 +883,23 @@ function renderGazetaSkrot() {
         <div class="gs-nag">${nag}</div><div class="gs-info">${info}</div>
         <div class="gs-dol"><span class="gs-portfel"><img src="moneta-1zl.png" alt="">Portfel: <b class="gz-saldo">${zl(portfel())}</b></span><span class="gz-btn">Czytaj gazetę</span></div>`;
 }
-function gazetaStrona(k) { gazetaIdx += k; renderGazeta(); }
+function gazetaStrona(k) {
+    const w = gazetaWydanie; if (!w || !w.artykuly.length) return;
+    const nowy = Math.max(0, Math.min(w.artykuly.length - 1, gazetaIdx + k));
+    if (nowy === gazetaIdx) { const g = document.querySelector('#gz-tresc .gz-gazeta'); if (g) { g.classList.remove('gz-opor'); void g.offsetWidth; g.classList.add('gz-opor'); } return; }
+    gazetaIdx = nowy; renderGazeta();
+    const g = document.querySelector('#gz-tresc .gz-gazeta'); if (g) g.classList.add(k > 0 ? 'gz-z-prawej' : 'gz-z-lewej');
+}
+// Przesuwanie palcem po gazecie: w lewo – następny artykuł, w prawo – poprzedni
+function initGazetaSwipe() {
+    const el = document.getElementById('gz-tresc'); if (!el || el.dataset.swipe) return; el.dataset.swipe = '1';
+    let x0 = null, y0 = 0, t0 = 0;
+    el.addEventListener('touchstart', e => { if (e.touches.length !== 1) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); }, { passive: true });
+    el.addEventListener('touchend', e => {
+        if (x0 === null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5 && Date.now() - t0 < 800) gazetaStrona(dx < 0 ? 1 : -1);
+    }, { passive: true });
+}
 function kupArtykul() {
     const w = gazetaWydanie; if (!w) return; const a = w.artykuly[gazetaIdx]; if (!a || artykulDostepny(a, gazetaIdx)) return;
     if (portfel() < GR_ARTYKUL) return renderGazeta();
