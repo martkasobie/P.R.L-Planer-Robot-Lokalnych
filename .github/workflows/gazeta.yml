@@ -8,10 +8,10 @@ on:
         description: 'Wydrukuj nowe wydanie nawet, jeśli dzisiejsze już jest'
         type: boolean
         default: false
-  # Kilka prób rano: harmonogram GitHuba bywa spóźniony, a drukarnia drukuje tylko raz dziennie.
-  # 03:23 UTC = 04:23 zimą / 05:23 latem, potem co dwie godziny aż do popołudnia.
+  # Próby co dwie godziny przez całą dobę. Od południa drukarnia przygotowuje już wydanie
+  # na jutro, więc o 6:00 gazeta jest gotowa, nawet gdy harmonogram GitHuba się spóźnia.
   schedule:
-    - cron: '23 3,5,7,9,11 * * *'
+    - cron: '23 */2 * * *'
 
 permissions: {}
 
@@ -44,7 +44,7 @@ jobs:
           if [ -z "$(git status --porcelain -- gazeta/)" ]; then echo "Bez zmian."; exit 0; fi
           git config user.name "Drukarnia PRL"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add gazeta/dzis.json gazeta/historia.json
-          git commit -m "Gazeta: wydanie z $(TZ=Europe/Warsaw date +%F)"
+          git add gazeta/dzis.json gazeta/historia.json gazeta/wydania.json
+          git commit -m "Gazeta: druk $(TZ=Europe/Warsaw date '+%F %H:%M')"
           git pull --rebase --autostash || true
           git push
