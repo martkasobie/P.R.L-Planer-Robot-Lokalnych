@@ -795,6 +795,7 @@ let gazetaWydanie = null, gazetaIdx = 0;
 function gazetaStan() {
     if (!state.gazeta || typeof state.gazeta !== 'object') state.gazeta = {};
     if (!state.gazeta.kupione || typeof state.gazeta.kupione !== 'object') state.gazeta.kupione = {};
+    if (!state.gazeta.przeczytane || typeof state.gazeta.przeczytane !== 'object') state.gazeta.przeczytane = {};
     return state.gazeta;
 }
 function poprawneWydanie(w) {
@@ -832,6 +833,7 @@ async function openGazeta() {
     const w = await pobierzGazete();
     if (w && (!gazetaWydanie || w.data !== gazetaWydanie.data || w.artykuly.length !== gazetaWydanie.artykuly.length)) { gazetaWydanie = w; gazetaIdx = 0; renderGazeta(); }
 }
+function artykulPrzeczytany(a) { return !!(a && gazetaStan().przeczytane[a.id]); }
 function artykulDostepny(a, i) { return i < GAZETA_DARMOWE || !!gazetaStan().kupione[a.id]; }
 function gazetaNr(data) { const d = new Date(data + 'T12:00:00'); return Math.round((d - new Date(d.getFullYear(), 0, 1)) / 864e5) + 1; }
 function renderGazeta() {
@@ -843,7 +845,7 @@ function renderGazeta() {
         if (pager) pager.innerHTML = ''; return;
     }
     gazetaIdx = Math.max(0, Math.min(gazetaIdx, w.artykuly.length - 1));
-    const a = w.artykuly[gazetaIdx], dostep = artykulDostepny(a, gazetaIdx), kupiony = !!gazetaStan().kupione[a.id];
+    const a = w.artykuly[gazetaIdx], dostep = artykulDostepny(a, gazetaIdx), kupiony = !!gazetaStan().kupione[a.id], przecz = artykulPrzeczytany(a);
     const d = new Date(w.data + 'T12:00:00');
     const dzienTyg = d.toLocaleDateString('pl-PL', { weekday: 'long' }).toUpperCase();
     const stara = w.data !== todayYmd() ? `<div class="gz-stare">Wydanie z ${esc(fmtShort(w.data))} – dzisiejsze jeszcze w drukarni</div>` : '';
@@ -857,15 +859,16 @@ function renderGazeta() {
           <div class="gz-linia"><span>ARTYKUŁ ${gazetaIdx + 1} Z ${w.artykuly.length}${gazetaIdx < GAZETA_DARMOWE ? ' • BEZPŁATNY' : ''}</span><span>${esc(a.zrodlo || '')}${jezyk}</span></div>
           <h3 class="gz-naglowek">${esc(a.tytul)}</h3>
           <div class="gz-lead${wstep.length > 170 ? ' dlugi' : ''}">${wstep}</div>
-          <div class="gz-stopka"><span>Źródło: ${esc(a.zrodlo || '')}</span>${dostep ? `<button class="gz-btn" onclick="czytajArtykul()">Czytaj całość</button>` : ''}</div>
+          <div class="gz-stopka"><span>Źródło: ${esc(a.zrodlo || '')}</span>${dostep ? `<button class="gz-btn${przecz ? ' jasny' : ''}" onclick="czytajArtykul()">${przecz ? 'Czytaj ponownie' : 'Czytaj całość'}</button>` : ''}</div>
           ${kupiony ? `<div class="gz-stempel">ZAPŁACONO<small>1,00 ZŁ</small></div>` : ''}
+          ${przecz ? `<div class="gz-przecz">PRZECZYTANO<small>${esc(fmtShort(gazetaStan().przeczytane[a.id]))}</small></div>` : ''}
         </div>
         ${dostep ? '' : `<div class="gz-banderola"><div class="a">ARTYKUŁ DO KUPIENIA</div><div class="b">dwa pierwsze dziś za darmo • ten za 1,00 zł</div>
             <button class="gz-btn jasny" onclick="kupArtykul()" ${portfel() < GR_ARTYKUL ? 'disabled' : ''}>Kup za 1 zł</button>
             ${portfel() < GR_ARTYKUL ? `<div class="b">${forma('Za mało w portfelu, Obywatelu. Wykonaj czyn społeczny.')}</div>` : ''}</div>`}
       </div>`;
     if (pager) pager.innerHTML = `<button class="gz-str" onclick="gazetaStrona(-1)" ${gazetaIdx === 0 ? 'disabled' : ''} aria-label="Poprzedni artykuł">&lt;</button>`
-        + w.artykuly.map((x, i) => `<span class="gz-kropka${i === gazetaIdx ? ' akt' : ''}${artykulDostepny(x, i) ? '' : ' platny'}"></span>`).join('')
+        + w.artykuly.map((x, i) => `<span class="gz-kropka${i === gazetaIdx ? ' akt' : ''}${artykulDostepny(x, i) ? '' : ' platny'}${artykulPrzeczytany(x) ? ' przecz' : ''}"></span>`).join('')
         + `<button class="gz-str" onclick="gazetaStrona(1)" ${gazetaIdx === w.artykuly.length - 1 ? 'disabled' : ''} aria-label="Następny artykuł">&gt;</button>`;
 }
 function renderGazetaSkrot() {
@@ -875,11 +878,14 @@ function renderGazetaSkrot() {
     const data = `${d.getDate()} ${MIESIACE_DOPELNIACZ[d.getMonth()]} ${d.getFullYear()}`;
     let nag, info;
     if (w && w.artykuly.length) {
-        const platne = w.artykuly.filter((a, i) => !artykulDostepny(a, i)).length;
-        nag = esc(w.artykuly[0].tytul);
-        info = `Dziś ${w.artykuly.length} artykułów • ${Math.min(GAZETA_DARMOWE, w.artykuly.length)} bezpłatne${platne ? ` • ${platne} do kupienia` : ''}${w.data !== todayYmd() ? ' • wydanie z ' + esc(fmtShort(w.data)) : ''}`;
+        const platne = w.artykuly.filter((a, i) => !artykulDostepny(a, i)).length, przecz = w.artykuly.filter(artykulPrzeczytany).length;
+        nag = esc((w.artykuly.find((x, i) => artykulDostepny(x, i) && !artykulPrzeczytany(x)) || w.artykuly.find(x => !artykulPrzeczytany(x)) || w.artykuly[0]).tytul);
+        info = (przecz === w.artykuly.length ? 'Wszystko przeczytane' : przecz ? `Przeczytane ${przecz} z ${w.artykuly.length}${platne ? ` • ${platne} do kupienia` : ''}` : `Dziś ${w.artykuly.length} artykułów • ${Math.min(GAZETA_DARMOWE, w.artykuly.length)} bezpłatne${platne ? ` • ${platne} do kupienia` : ''}`)
+            + `${w.data !== todayYmd() ? ' • wydanie z ' + esc(fmtShort(w.data)) : ''}`;
     } else { nag = 'Pierwsze wydanie jeszcze w drukarni'; info = 'Gazeta przychodzi codziennie rano'; }
-    el.innerHTML = `<div class="gs-gora"><span class="gs-tytul">ŻYCIE OBYWATELA</span><span class="gs-data">${esc(data)}<br>cena 1 zł</span></div>
+    const wszystko = w && w.artykuly.length && w.artykuly.every(artykulPrzeczytany);
+    el.classList.toggle('gs-przeczytana', !!wszystko);
+    el.innerHTML = `${wszystko ? '<div class="gs-przecz">PRZECZYTANO</div>' : ''}<div class="gs-gora"><span class="gs-tytul">ŻYCIE OBYWATELA</span><span class="gs-data">${esc(data)}<br>cena 1 zł</span></div>
         <div class="gs-nag">${nag}</div><div class="gs-info">${info}</div>
         <div class="gs-dol"><span class="gs-portfel"><img src="moneta-1zl.png" alt="">Portfel: <b class="gz-saldo">${zl(portfel())}</b></span><span class="gz-btn">Czytaj gazetę</span></div>`;
 }
@@ -911,6 +917,13 @@ function kupArtykul() {
 function czytajArtykul() {
     const w = gazetaWydanie; if (!w) return; const a = w.artykuly[gazetaIdx]; if (!a || !artykulDostepny(a, gazetaIdx)) return;
     const u = safeUrl(a.link); if (u) window.open(u, '_blank', 'noopener');
+    const g = gazetaStan();
+    if (!g.przeczytane[a.id]) {
+        g.przeczytane[a.id] = todayYmd();
+        // trzymamy tylko ostatnie wpisy, żeby akta nie puchły
+        const klucze = Object.keys(g.przeczytane); if (klucze.length > 200) klucze.sort((x, y) => String(g.przeczytane[x]).localeCompare(String(g.przeczytane[y]))).slice(0, klucze.length - 200).forEach(k => delete g.przeczytane[k]);
+        saveState(); setTimeout(() => { renderGazeta(); renderGazetaSkrot(); }, 300);
+    }
 }
 // Wywoływane po ustawieniu stateLoaded w init()
 function prlAfterLoad() {
