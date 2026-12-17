@@ -788,7 +788,7 @@ function dodajGrosze(g) { state.portfel = Math.max(0, portfel() + g); renderPort
 function zl(g) { return (g / 100).toFixed(2).replace('.', ',') + ' zł'; }
 function renderPortfel() { document.querySelectorAll('.gz-saldo').forEach(el => el.textContent = zl(portfel())); }
 
-// ---------- GAZETA "ŻYCIE OBYWATELA" ----------
+// ---------- GAZETA "PRZEGLĄD PORANNY" ----------
 // Drukarnia (GitHub Actions) codziennie zapisuje gazeta/dzis.json. Dwa pierwsze artykuły są za darmo,
 // każdy następny kosztuje 1 zł z portfela. Pełny tekst czyta się na stronie źródła.
 let gazetaWydanie = null, gazetaIdx = 0;
@@ -851,17 +851,16 @@ function renderGazeta() {
     const stara = w.data !== todayYmd() ? `<div class="gz-stare">Wydanie z ${esc(fmtShort(w.data))} – dzisiejsze jeszcze w drukarni</div>` : '';
     const jezyk = a.jezyk === 'en' ? ' • po angielsku' : '';
     const wstep = a.wstep ? esc(a.wstep) : 'Pełny tekst na stronie źródła.';
-    box.innerHTML = `${stara}<div class="gz-gazeta${dostep ? '' : ' zamknieta'}">
+    box.innerHTML = `${stara}<div class="gz-gazeta${dostep ? '' : ' zamknieta'}${przecz ? ' przeczytany' : ''}">
         <div class="gz-tresc-g">
           <div class="gz-gora"><span>NR ${gazetaNr(w.data)}</span><span>${esc(dzienTyg)}, ${d.getDate()} ${MIESIACE_DOPELNIACZ[d.getMonth()].toUpperCase()} ${d.getFullYear()}</span><span>CENA 1 ZŁ</span></div>
-          <div class="gz-tytul">ŻYCIE OBYWATELA</div>
-          <div class="gz-haslo">Dziennik Zakładów Planera</div>
+          <div class="gz-tytul">PRZEGLĄD PORANNY</div>
           <div class="gz-linia"><span>ARTYKUŁ ${gazetaIdx + 1} Z ${w.artykuly.length}${gazetaIdx < GAZETA_DARMOWE ? ' • BEZPŁATNY' : ''}</span><span>${esc(a.zrodlo || '')}${jezyk}</span></div>
           <h3 class="gz-naglowek">${esc(a.tytul)}</h3>
           <div class="gz-lead${wstep.length > 170 ? ' dlugi' : ''}">${wstep}</div>
           <div class="gz-stopka"><span>Źródło: ${esc(a.zrodlo || '')}</span>${dostep ? `<button class="gz-btn${przecz ? ' jasny' : ''}" onclick="czytajArtykul()">${przecz ? 'Czytaj ponownie' : 'Czytaj całość'}</button>` : ''}</div>
           ${kupiony ? `<div class="gz-stempel">ZAPŁACONO<small>1,00 ZŁ</small></div>` : ''}
-          ${przecz ? `<div class="gz-przecz">PRZECZYTANO<small>${esc(fmtShort(gazetaStan().przeczytane[a.id]))}</small></div>` : ''}
+          ${przecz ? '<div class="gz-ucho"></div>' : ''}
         </div>
         ${dostep ? '' : `<div class="gz-banderola"><div class="a">ARTYKUŁ DO KUPIENIA</div><div class="b">dwa pierwsze dziś za darmo • ten za 1,00 zł</div>
             <button class="gz-btn jasny" onclick="kupArtykul()" ${portfel() < GR_ARTYKUL ? 'disabled' : ''}>Kup za 1 zł</button>
@@ -885,7 +884,7 @@ function renderGazetaSkrot() {
     } else { nag = 'Pierwsze wydanie jeszcze w drukarni'; info = 'Gazeta przychodzi codziennie rano'; }
     const wszystko = w && w.artykuly.length && w.artykuly.every(artykulPrzeczytany);
     el.classList.toggle('gs-przeczytana', !!wszystko);
-    el.innerHTML = `${wszystko ? '<div class="gs-przecz">PRZECZYTANO</div>' : ''}<div class="gs-gora"><span class="gs-tytul">ŻYCIE OBYWATELA</span><span class="gs-data">${esc(data)}<br>cena 1 zł</span></div>
+    el.innerHTML = `${wszystko ? '<div class="gz-ucho"></div>' : ''}<div class="gs-gora"><span class="gs-tytul">PRZEGLĄD PORANNY</span><span class="gs-data">${esc(data)}<br>cena 1 zł</span></div>
         <div class="gs-nag">${nag}</div><div class="gs-info">${info}</div>
         <div class="gs-dol"><span class="gs-portfel"><img src="moneta-1zl.png" alt="">Portfel: <b class="gz-saldo">${zl(portfel())}</b></span><span class="gz-btn">Czytaj gazetę</span></div>`;
 }
