@@ -11,12 +11,14 @@ on:
         type: choice
         options: [test, syrena]
         default: test
-  # ZAPAS: harmonogram GitHuba. Startuje wcześniej i czeka do 17:00; jeśli GitHub
-  # spóźni się o ponad 2 godziny, nie wysyła. Syrena wychodzi tylko RAZ dziennie.
-  #  13:17 UTC = 14:17 zimą / 15:17 latem,  14:47 UTC = 15:47 zimą / 16:47 latem
+  # ZAPAS: harmonogram GitHuba, który potrafi spóźniać się o wiele godzin albo gubić
+  # przebiegi. Dlatego próby co pół godziny od rana: przebieg, który trafi w ostatnie
+  # 4,5 h przed 17:00, czeka i wysyła; wcześniejsze kończą od razu, późniejsze (ponad
+  # 2 h po 17:00) nie wysyłają. Syrena wychodzi tylko RAZ dziennie.
+  #  03:13–15:43 UTC = 04:13–16:43 zimą / 05:13–17:43 latem
   schedule:
-    - cron: '17 13 * * *'
-    - cron: '47 14 * * *'
+    - cron: '13 3-15 * * *'
+    - cron: '43 3-15 * * *'
 
 # Domyślnie zero uprawnień - każde zadanie dostaje tylko to, czego potrzebuje
 permissions: {}
