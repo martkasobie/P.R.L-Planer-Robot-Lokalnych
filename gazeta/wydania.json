@@ -1,6 +1,48 @@
 {
   "wydania": [
     {
+      "data": "2026-12-19",
+      "wydrukowano": "2026-12-18T12:58:53.248Z",
+      "artykuly": [
+        {
+          "id": "9c964f664382",
+          "tytul": "Podlaskie/ Trzy uczelnie będą szukać sposobów na depopulację i wykorzystanie AI w medycynie",
+          "wstep": "O pomysłach na wspólne, zaplanowane na 6 lat badania naukowe rektorzy Uniwersytetu Medycznego (UMB), Politechniki Białostockiej (PB) oraz Uniwersytetu w Białymstoku (UwB) opowiedzieli w czwartek na konferencji prasowej w Białymstoku.NEREI (North-East Reaserch Excellence Initiative) ma być jednym z działań UMB jako…",
+          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116490%2Cpodlaskie-trzy-uczelnie-beda-szukac-sposobow-na-depopulacje-i-wykorzystanie",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-18T07:02:00.000Z"
+        },
+        {
+          "id": "6e6235471771",
+          "tytul": "Gliwice/ 300 mln zł na pierwszy etap budowy szpitala uniwersyteckiego",
+          "wstep": "Przekazane uczelni obligacje mają sfinansować pierwszy etap przedsięwzięcia, obejmujący budowę budynku z centrum opieki ambulatoryjnej, zapleczem dydaktycznym i centrum symulacji medycznych. Znajdzie się w nim również infrastruktura techniczna dla całego kompleksu.",
+          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116491%2Cgliwice-300-mln-zl-na-pierwszy-etap-budowy-szpitala-uniwersyteckiego.html",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-18T07:01:00.000Z"
+        },
+        {
+          "id": "8553d6024d56",
+          "tytul": "Wielkopolska / Ślady neolitycznej osady i osiedla z epoki brązu odkryli archeolodzy pod Śremem",
+          "wstep": "Zamiast tradycyjnych wykopalisk naukowcy zastosowali nowoczesne metody teledetekcyjne, geofizyczne oraz analityczne badania powierzchniowe.- Celem naszych prac było bezinwazyjne rozpoznanie i zadokumentowanie stanu zachowania pięciu niemal całkowicie zniwelowanych przez wieloletnią orkę obiektów, odkrytych dzięki…",
+          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116480%2Cwielkopolska-slady-neolitycznej-osady-i-osiedla-z-epoki-brazu-odkryli",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-18T07:00:00.000Z"
+        },
+        {
+          "id": "8c54fddfc129",
+          "tytul": "Senat upamiętnił 100. rocznicę urodzin Marii Janion",
+          "wstep": "Maria Janion, urodzona 24 grudnia 1926 r. w Mońkach, zmarła 23 sierpnia 2020 r. w Warszawie.„Była jedną z wybitniejszych polskich humanistek, historyczek literatury i idei oraz krytyczek literackich, wybitną badaczką literatury polskiej i europejskiej, specjalizującą się zwłaszcza w romantyzmie, którego interpretację…",
+          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116488%2Csenat-upamietnil-100-rocznice-urodzin-marii-janion.html",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-18T06:50:00.000Z"
+        }
+      ]
+    },
+    {
       "data": "2026-12-18",
       "wydrukowano": "2026-12-17T23:41:15.341Z",
       "artykuly": [
