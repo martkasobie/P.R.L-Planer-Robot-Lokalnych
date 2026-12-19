@@ -1,6 +1,48 @@
 {
   "wydania": [
     {
+      "data": "2026-12-20",
+      "wydrukowano": "2026-12-19T12:28:31.361Z",
+      "artykuly": [
+        {
+          "id": "c57f4138aab8",
+          "tytul": "Badacze antropocenu z 14 krajów apelują: ocalcie Puszczę Białowieską dla przyszłych pokoleń",
+          "wstep": "W apelu do premiera Polski, minister klimatu i środowiska oraz wojewody podlaskiego naukowcy wezwali do utworzenia rezerwatu przyrody na powierzchni niemal 34 tys. hektarów na terenie Puszczy Białowieskiej.",
+          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116512%2Cbadacze-antropocenu-z-14-krajow-apeluja-ocalcie-puszcze-bialowieska-dla",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-18T12:50:00.000Z"
+        },
+        {
+          "id": "098284e52bc4",
+          "tytul": "Badania na terenie Polski mogą wyjaśniać popularność niektórych mitów, np. o bocianach przynoszących dzieci",
+          "wstep": "We wstępie do artykułu naukowcy zwrócili uwagę, że mity mogą kształtować wiarę ludzi w błędne związki przyczynowo-skutkowe i prowadzić do nieprzystosowawczych (nieadaptacyjnych) zmian w ich zachowaniu. Niektóre z mitów mogą jednak zawierać tzw. „ziarno prawdy” - chociaż nie kryją się za tym żadne siły nadprzyrodzone.",
+          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116467%2Cbadania-na-terenie-polski-moga-wyjasniac-popularnosc-niektorych-mitow-np-o",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-18T11:45:00.000Z"
+        },
+        {
+          "id": "33b3739a270a",
+          "tytul": "Fizyka miodu do piernika",
+          "wstep": "Przed świętami fizyk ma w kuchni pod dostatkiem pomysłów na doświadczenia. Może nawet zatrzymać się przy pierwszej łyżce miodu do piernika. Wystarczy spojrzeć, co robi cienka nitka spływająca powoli do miski. Jej dolny koniec hamuje przy zetknięciu z podłożem, ale z góry wciąż dopływa miód.",
+          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116429%2Cfizyka-miodu-do-piernika.html",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-18T08:10:00.000Z"
+        },
+        {
+          "id": "16a081a71e40",
+          "tytul": "Śląskie/ GZM: program wsparcia badań naukowych w ramach projektu kosmicznego w Wujku",
+          "wstep": "Kontekstem programu jest pomysł utworzenia centrum technologii kosmicznych na terenie likwidowanej kopalni Wujek w Katowicach, z wykorzystaniem infrastruktury naziemnej i podziemnej, m.in. korytarzy czy szybów. Projekt tzw.",
+          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116503%2Cslaskie-gzm-program-wsparcia-badan-naukowych-w-ramach-projektu-kosmicznego",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-18T06:49:00.000Z"
+        }
+      ]
+    },
+    {
       "data": "2026-12-19",
       "wydrukowano": "2026-12-18T12:58:53.248Z",
       "artykuly": [
