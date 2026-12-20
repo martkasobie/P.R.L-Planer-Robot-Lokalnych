@@ -1,6 +1,30 @@
 {
   "wydania": [
     {
+      "data": "2026-12-21",
+      "wydrukowano": "2026-12-20T12:34:47.710Z",
+      "artykuly": [
+        {
+          "id": "8b87568a582a",
+          "tytul": "Badanie: Polacy chcą weryfikacji informacji, Litwini zakazu dezinformacji, Szwedzi krytycznego myślenia",
+          "wstep": "W badaniu przeprowadzonym przez Uniwersytet SWPS w ramach międzynarodowego projektu ADAC.io respondentom przedstawiono po cztery losowo wybrane materiały z zestawu ośmiu przykładów FIMI, czyli skoordynowanych działań zagranicznych podmiotów mających na celu manipulowanie informacjami i wpływanie na opinię publiczną.",
+          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116492%2Cbadanie-polacy-chca-weryfikacji-informacji-litwini-zakazu-dezinformacji",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-19T11:10:00.000Z"
+        },
+        {
+          "id": "68d805c6e6c1",
+          "tytul": "Łódzkie/ Archeolodzy odkryli jedne z najstarszych śladów człowieka w Europie Środkowej",
+          "wstep": "Odkryć, o których poinformował Uniwersytet Wrocławski (UWr), dokonano na Wyżynie Wieluńskiej w województwie łódzkim, czyli obszarze znanym dotychczas głównie ze stanowisk paleontologicznych.W latach 2023–2025 prace prowadził tam zespół pod kierownictwem prof. Andrzeja Wiśniewskiego z Instytutu Archeologii UWr.",
+          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116497%2Clodzkie-archeolodzy-odkryli-jedne-z-najstarszych-sladow-czlowieka-w-europie",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-19T06:10:00.000Z"
+        }
+      ]
+    },
+    {
       "data": "2026-12-20",
       "wydrukowano": "2026-12-19T12:28:31.361Z",
       "artykuly": [
@@ -141,66 +165,6 @@
           "zrodlo": "Nauka w Polsce",
           "jezyk": "pl",
           "opublikowano": "2026-12-17T06:20:00.000Z"
-        }
-      ]
-    },
-    {
-      "data": "2026-12-17",
-      "wydrukowano": "2026-12-17T10:12:13.773Z",
-      "artykuly": [
-        {
-          "id": "d09d3b0dd43b",
-          "tytul": "Prof. Mucha: lekarz ma ratować życie, a nie decydować o podziale pieniędzy",
-          "wstep": "",
-          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116450%2Cprof-mucha-lekarz-ma-ratowac-zycie-nie-decydowac-o-podziale-pieniedzy.html",
-          "zrodlo": "Nauka w Polsce",
-          "jezyk": "pl",
-          "opublikowano": "2026-12-16T13:30:00.000Z"
-        },
-        {
-          "id": "db29a4d07e93",
-          "tytul": "Złoty Medal Chemii dla Macieja Multana z UW za pracę nad skręconymi nanorurkami",
-          "wstep": "",
-          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116460%2Czloty-medal-chemii-dla-macieja-multana-z-uw-za-prace-nad-skreconymi",
-          "zrodlo": "Nauka w Polsce",
-          "jezyk": "pl",
-          "opublikowano": "2026-12-16T10:50:00.000Z"
-        },
-        {
-          "id": "50cde96633e8",
-          "tytul": "Wiry w gwiazdach i fizyka sportu. PTF wręczyło nagrody za 2026 rok",
-          "wstep": "",
-          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116456%2Cwiry-w-gwiazdach-i-fizyka-sportu-ptf-wreczylo-nagrody-za-2026-rok.html",
-          "zrodlo": "Nauka w Polsce",
-          "jezyk": "pl",
-          "opublikowano": "2026-12-16T10:49:00.000Z"
-        },
-        {
-          "id": "b7260f267fa8",
-          "tytul": "Szybka smartfona może zachować ślad napromienienia",
-          "wstep": "",
-          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116449%2Cszybka-smartfona-moze-zachowac-slad-napromienienia.html",
-          "zrodlo": "Nauka w Polsce",
-          "jezyk": "pl",
-          "opublikowano": "2026-12-16T08:59:00.000Z"
-        },
-        {
-          "id": "ba2cecf9b400",
-          "tytul": "Aktywność kory przedczołowej nie pozwala przewidzieć, komu łatwiej złagodzić przykre emocje",
-          "wstep": "",
-          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116422%2Caktywnosc-kory-przedczolowej-nie-pozwala-przewidziec-komu-latwiej-zlagodzic",
-          "zrodlo": "Nauka w Polsce",
-          "jezyk": "pl",
-          "opublikowano": "2026-12-16T08:50:00.000Z"
-        },
-        {
-          "id": "30a00a4586b5",
-          "tytul": "Wrocławska spółka zbuduje satelitę do misji orbitalnej wspieranej przez NATO",
-          "wstep": "",
-          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116447%2Cwroclawska-spolka-zbuduje-satelite-do-misji-orbitalnej-wspieranej-przez",
-          "zrodlo": "Nauka w Polsce",
-          "jezyk": "pl",
-          "opublikowano": "2026-12-16T08:12:00.000Z"
         }
       ]
     }
