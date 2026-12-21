@@ -318,31 +318,28 @@ function renderZdzierak() {
     bp.innerHTML = sw ? `<div class="h">Najbliższe święto</div><div class="w">${ileDo} ${ileDo === 1 ? 'dzień' : 'dni'}</div><div class="m">${esc(sw.name)}</div><div class="sl">zachód ${sl[1]}</div>` : `<div class="sl">zachód ${sl[1]}</div>`;
 }
 // Kółko flamastrem wokół dzisiejszego dnia: co dzień inne – raz niedociągnięte, raz zachodzące, raz wyblakłe
+// Kółko ołówkiem wokół dzisiejszego dnia – jak ołówek na kartce zaopatrzenia: szary grafit,
+// drżąca kreska; co dzień inny kształt (kółko z zawinięciem, podwójne, zachodzące, niedomknięte, ze ślimakiem)
+const KAL_OLOWEK = [
+    'M50 10 C80 8 94 33 88 55 C82 78 38 83 18 68 C2 55 10 20 40 13 C52 10 62 15 66 18',
+    'M58 9 C86 12 96 40 84 62 C70 84 26 82 12 60 C0 40 18 12 48 10 C74 8 90 30 82 54 C74 74 40 78 24 64',
+    'M30 16 C52 2 90 12 90 44 C90 74 54 84 28 74 C6 64 4 30 26 18 C40 10 58 8 72 16',
+    'M66 12 C90 22 94 52 78 70 C62 86 28 84 14 64 C2 46 10 22 32 12',
+    'M48 10 C78 8 94 32 88 56 C80 80 34 84 16 64 C2 46 14 16 44 12 C60 10 70 24 62 34 C56 42 46 36 52 30'
+];
 function zakreslDzis() {
     const c = document.querySelector('#calendar-grid .calendar-cell.today'); if (!c) return;
     const stare = c.querySelector('.kal-marker'); if (stare) stare.remove();
-    const d = new Date(); let z = (d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate()) * 7919 % 2147483647;
+    const d = new Date(); let z = (d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate()) * 7919 % 2147483647 || 1;
     const r = () => (z = z * 16807 % 2147483647) / 2147483647;
     for (let i = 0; i < 3; i++) r();
-    const cx = 17, cy = 15, rx = 11.5 + r() * 2.5, ry = 9.5 + r() * 2, obrot = (-16 + r() * 22) * Math.PI / 180;
-    const start = r() * Math.PI * 2, luk = Math.PI * 2 * (0.8 + r() * 0.32), dryf = (r() - 0.5) * 0.16;
-    const pkt = [];
-    for (let i = 0; i <= 32; i++) {
-        const t = i / 32, a = start + luk * t, k = 1 + dryf * t + (r() - 0.5) * 0.04;
-        const x = rx * k * Math.cos(a), y = ry * k * Math.sin(a);
-        pkt.push([cx + x * Math.cos(obrot) - y * Math.sin(obrot), cy + x * Math.sin(obrot) + y * Math.cos(obrot)]);
-    }
-    let dPath = `M${pkt[0][0].toFixed(1)} ${pkt[0][1].toFixed(1)}`;
-    for (let i = 1; i < pkt.length - 1; i++) {
-        const mx = (pkt[i][0] + pkt[i + 1][0]) / 2, my = (pkt[i][1] + pkt[i + 1][1]) / 2;
-        dPath += ` Q${pkt[i][0].toFixed(1)} ${pkt[i][1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;
-    }
-    const grub = (1.0 + r() * 0.35).toFixed(2), krycie = (0.6 + r() * 0.3).toFixed(2), koniec = (0.25 + r() * 0.5).toFixed(2);
-    const kx = Math.cos(start + luk), ky = Math.sin(start + luk);
+    const ksztalt = KAL_OLOWEK[Math.floor(r() * KAL_OLOWEK.length)];
+    const obrot = (-25 + r() * 50).toFixed(1), skala = (0.92 + r() * 0.14).toFixed(2), lustro = r() < 0.5 ? -1 : 1;
+    const grub = (3.0 + r() * 0.8).toFixed(2), krycie = (0.72 + r() * 0.16).toFixed(2);
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('class', 'kal-marker'); svg.setAttribute('viewBox', '0 0 34 30'); svg.setAttribute('aria-hidden', 'true');
-    svg.innerHTML = `<defs><filter id="kal-olowek" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="${Math.floor(r() * 50)}" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="1.2"/></filter><linearGradient id="kal-marker-g" x1="${(0.5 - kx / 2).toFixed(2)}" y1="${(0.5 - ky / 2).toFixed(2)}" x2="${(0.5 + kx / 2).toFixed(2)}" y2="${(0.5 + ky / 2).toFixed(2)}"><stop offset="0" stop-color="currentColor" stop-opacity="1"/><stop offset="1" stop-color="currentColor" stop-opacity="${koniec}"/></linearGradient></defs>`
-        + `<path d="${dPath}" fill="none" stroke="url(#kal-marker-g)" stroke-width="${grub}" stroke-linecap="round" stroke-linejoin="round" opacity="${krycie}" filter="url(#kal-olowek)"/>`;
+    svg.setAttribute('class', 'kal-marker'); svg.setAttribute('viewBox', '0 0 100 88'); svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = `<defs><filter id="kal-olowek" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="${Math.floor(r() * 50)}" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="1.8"/></filter></defs>`
+        + `<g transform="translate(50 44) rotate(${obrot}) scale(${(skala * lustro).toFixed(2)} ${skala}) translate(-50 -44)"><path d="${ksztalt}" fill="none" stroke="currentColor" stroke-width="${grub}" stroke-linecap="round" stroke-linejoin="round" opacity="${krycie}" filter="url(#kal-olowek)"/></g>`;
     c.appendChild(svg);
 }
 if (typeof renderCalendar === 'function') {
