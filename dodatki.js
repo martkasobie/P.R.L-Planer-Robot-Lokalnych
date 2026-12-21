@@ -864,8 +864,13 @@ function renderGazeta() {
           ${kupiony ? `<div class="gz-stempel">ZAPŁACONO<small>1,00 ZŁ</small></div>` : ''}
           ${przecz ? '<div class="gz-ucho"></div>' : ''}
         </div>
-        ${dostep ? '' : `<div class="gz-banderola"><div class="a">ARTYKUŁ DO KUPIENIA</div><div class="b">dwa pierwsze dziś za darmo • ten za 1,00 zł</div>
-            <button class="gz-btn jasny" onclick="kupArtykul()" ${portfel() < GR_ARTYKUL ? 'disabled' : ''}>Kup za 1 zł</button>
+        ${dostep ? '' : `<div class="gz-paragon-wrap"><i class="gz-tasma t1"></i><i class="gz-tasma t2"></i><div class="gz-paragon" id="gz-paragon">
+            <div class="pg-h">KIOSK<br>NIP 000-00-00-${String(gazetaNr(w.data)).padStart(3, '0')}</div>
+            <div class="pg-l"><span>Przegląd Poranny</span><span>art. ${gazetaIdx + 1}/${w.artykuly.length}</span></div>
+            <div class="pg-l wybl"><span>1 szt. x 1,00</span><span>1,00</span></div>
+            <div class="pg-r"><span>RAZEM PLN</span><span>1,00</span></div>
+            <div class="pg-f">DZIĘKUJEMY • ZAPRASZAMY</div></div></div>
+          <div class="gz-zaplata"><button class="gz-btn" onclick="kupArtykul()" ${portfel() < GR_ARTYKUL ? 'disabled' : ''}>Ureguluj rachunek</button>
             ${portfel() < GR_ARTYKUL ? `<div class="b">${forma('Za mało w portfelu, Obywatelu. Wykonaj czyn społeczny.')}</div>` : ''}</div>`}
       </div>`;
     if (pager) pager.innerHTML = `<button class="gz-str" onclick="gazetaStrona(-1)" ${gazetaIdx === 0 ? 'disabled' : ''} aria-label="Poprzedni artykuł">&lt;</button>`
@@ -913,7 +918,12 @@ function kupArtykul() {
     dodajGrosze(-GR_ARTYKUL);
     const g = gazetaStan();
     if (g.kupioneData !== w.data) { g.kupione = {}; g.kupioneData = w.data; }
-    g.kupione[a.id] = true; saveState(); playSound('stamp'); renderGazeta(); renderGazetaSkrot();
+    g.kupione[a.id] = true; saveState(); playSound('stamp');
+    // pieczątka „Zapłacono” na paragonie, potem paragon odpada
+    const pg = document.getElementById('gz-paragon'), btn = document.querySelector('.gz-zaplata .gz-btn');
+    if (btn) btn.disabled = true;
+    if (pg) { pg.insertAdjacentHTML('beforeend', '<div class="gz-stempel">ZAPŁACONO<small>1,00 ZŁ</small></div>'); setTimeout(() => { renderGazeta(); renderGazetaSkrot(); }, 800); }
+    else { renderGazeta(); renderGazetaSkrot(); }
 }
 function czytajArtykul() {
     const w = gazetaWydanie; if (!w) return; const a = w.artykuly[gazetaIdx]; if (!a || !artykulDostepny(a, gazetaIdx)) return;
