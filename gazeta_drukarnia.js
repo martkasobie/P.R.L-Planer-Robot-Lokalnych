@@ -121,34 +121,35 @@ function godzinaWarszawa() {
     return Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Warsaw', hour: '2-digit', hourCycle: 'h23' }).format(new Date()));
 }
 
-async function wydrukuj(data, cfg, historia, juz) {
-    const ile = Math.max(1, Math.min(12, Number(cfg.artykulowDziennie) || 6));
+function ileDziennie(cfg) { return Math.max(1, Math.min(12, Number(cfg.artykulowDziennie) || 6)); }
+
+// Kanały pobieramy raz na przebieg; pule to nieużyte artykuły z każdego źródła, najświeższe najpierw.
+async function pobierzPule(cfg, juz) {
     const tydzien = Date.now() - 10 * 864e5;
     const glowne = (cfg.zrodla || []).filter(z => !z.zapasowe), zapas = (cfg.zrodla || []).filter(z => z.zapasowe);
-    console.log(`Drukarnia: wydanie na ${data}, pobieram kanały...`);
+    console.log('Drukarnia: pobieram kanały...');
     const kolejki = [];
     for (const z of glowne) kolejki.push(await artykulyZe(z));
     if (kolejki.some(k => !k.length)) for (const z of zapas) kolejki.push(await artykulyZe(z));
-    const pule = kolejki.filter(k => k.length).map(k => {
+    return kolejki.filter(k => k.length).map(k => {
         const nieuzyte = k.filter(a => !juz.has(a.link));
         return [...nieuzyte.filter(a => !a.czas || a.czas >= tydzien), ...nieuzyte.filter(a => a.czas && a.czas < tydzien)];
     }).filter(k => k.length);
+}
+
+async function wybierz(pule, ile, historia, juz) {
     const wybrane = [];
     while (wybrane.length < ile && pule.some(p => p.length)) {
-        for (const p of pule) { if (wybrane.length >= ile) break; const a = p.shift(); if (a && !wybrane.some(w => w.link === a.link)) wybrane.push(a); }
+        for (const p of pule) { if (wybrane.length >= ile) break; const a = p.shift(); if (a && !juz.has(a.link) && !wybrane.some(w => w.link === a.link)) wybrane.push(a); }
     }
-    if (!wybrane.length) { console.log('Żadne źródło nie dało nowych artykułów.'); return null; }
     for (const a of wybrane) if (!a.wstep && !a.tylkoTytul) a.wstep = await wstepZeStrony(a.link);
     wybrane.forEach(a => juz.add(a.link));
     historia.linki = [...wybrane.map(a => a.link), ...(historia.linki || [])].slice(0, MAKS_HISTORIA);
-    return {
-        data, wydrukowano: new Date().toISOString(),
-        artykuly: wybrane.map(a => ({
-            id: crypto.createHash('sha1').update(a.link).digest('hex').slice(0, 12),
-            tytul: a.tytul, wstep: a.wstep, link: a.link, zrodlo: a.zrodlo, jezyk: a.jezyk,
-            opublikowano: a.czas ? new Date(a.czas).toISOString() : null
-        }))
-    };
+    return wybrane.map(a => ({
+        id: crypto.createHash('sha1').update(a.link).digest('hex').slice(0, 12),
+        tytul: a.tytul, wstep: a.wstep, link: a.link, zrodlo: a.zrodlo, jezyk: a.jezyk,
+        opublikowano: a.czas ? new Date(a.czas).toISOString() : null
+    }));
 }
 
 // Drukarnia drukuje z wyprzedzeniem: od południa gotowe jest już wydanie na jutro,
@@ -165,13 +166,23 @@ async function main() {
     const wymus = process.env.WYMUS === 'true';
     if (wymus) wydania = wydania.filter(w => w.data !== dzis && w.data !== jutro);
 
+    const ile = ileDziennie(cfg);
     const doDruku = [];
     if (!wydania.some(w => w.data === dzis)) doDruku.push(dzis);
     if (godzinaWarszawa() >= 12 && !wydania.some(w => w.data === jutro)) doDruku.push(jutro);
-    if (!doDruku.length) { console.log('Wydania na dziś i jutro już wydrukowane – nic do zrobienia.'); return; }
+    // Dodruk: gdy w kanale zabrakło nowych tekstów, wydanie wyszło cieńsze – uzupełniamy je, gdy pojawią się nowe.
+    // Nowe artykuły trafiają na koniec, więc numeracja i to, co już kupione, się nie zmienia.
+    const cienkie = wydania.filter(w => (w.data === dzis || w.data === jutro) && Array.isArray(w.artykuly) && w.artykuly.length < ile);
+    if (!doDruku.length && !cienkie.length) { console.log('Wydania na dziś i jutro już pełne – nic do zrobienia.'); return; }
+    const pule = await pobierzPule(cfg, juz);
+    for (const w of cienkie.sort((a, b) => a.data.localeCompare(b.data))) {
+        const nowe = await wybierz(pule, ile - w.artykuly.length, historia, juz);
+        if (nowe.length) { w.artykuly.push(...nowe); w.dodrukowano = new Date().toISOString(); console.log(`Dodrukowano ${nowe.length} do wydania ${w.data} (razem ${w.artykuly.length}).`); }
+    }
     for (const data of doDruku) {
-        const w = await wydrukuj(data, cfg, historia, juz);
-        if (w) { wydania.push(w); console.log(`Wydrukowano ${w.artykuly.length} artykułów na ${data}.`); }
+        const art = await wybierz(pule, ile, historia, juz);
+        if (art.length) { wydania.push({ data, wydrukowano: new Date().toISOString(), artykuly: art }); console.log(`Wydrukowano ${art.length} artykułów na ${data}.`); }
+        else console.log(`Żadne źródło nie dało nowych artykułów na ${data}.`);
     }
     wydania = wydania.filter(w => w && w.data && w.data >= dataPlus(dzis, -2)).sort((a, b) => b.data.localeCompare(a.data)).slice(0, 4);
     fs.writeFileSync(PLIK_WYDANIA, JSON.stringify({ wydania }, null, 2) + '\n');

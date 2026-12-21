@@ -342,7 +342,7 @@ function zakreslDzis() {
     const dlugosc = r() < 0.45 ? 100 : Math.round(74 + r() * 24);
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', 'kal-marker'); svg.setAttribute('viewBox', '0 0 100 88'); svg.setAttribute('aria-hidden', 'true');
-    svg.innerHTML = `<defs><filter id="kal-olowek" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="${Math.floor(r() * 50)}" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="1.8"/></filter><linearGradient id="kal-nacisk" x1="${r() < 0.5 ? 0 : 1}" y1="0" x2="${r() < 0.5 ? 1 : 0}" y2="1"><stop offset="0" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity="${slabnie}"/></linearGradient></defs>`
+    svg.innerHTML = `<defs><filter id="kal-olowek" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="${Math.floor(r() * 50)}" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="1.8"/></filter><linearGradient id="kal-nacisk" x1="${r() < 0.5 ? 0 : 1}" y1="0" x2="${r() < 0.5 ? 1 : 0}" y2="1"><stop offset="0" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity="${slabnie}"/></linearGradient></defs>`
         + `<g transform="translate(${50 + Number(dx)} ${44 + Number(dy)}) rotate(${obrot}) scale(${(sx * lustro).toFixed(2)} ${sy}) translate(-50 -44)"><path d="${ksztalt}" pathLength="100" stroke-dasharray="${dlugosc} 200" fill="none" stroke="url(#kal-nacisk)" stroke-width="${grub}" stroke-linecap="round" stroke-linejoin="round" opacity="${krycie}" filter="url(#kal-olowek)"/></g>`;
     c.appendChild(svg);
 }
