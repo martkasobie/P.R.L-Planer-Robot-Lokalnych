@@ -334,12 +334,14 @@ function zakreslDzis() {
     const r = () => (z = z * 16807 % 2147483647) / 2147483647;
     for (let i = 0; i < 3; i++) r();
     const ksztalt = KAL_OLOWEK[Math.floor(r() * KAL_OLOWEK.length)];
-    const obrot = (-25 + r() * 50).toFixed(1), skala = (0.92 + r() * 0.14).toFixed(2), lustro = r() < 0.5 ? -1 : 1;
+    // rozmiar też co dzień inny: od małego, ciasnego kółka po duże, rozlane; do tego raz szersze, raz wyższe
+    const obrot = (-25 + r() * 50).toFixed(1), skala = 0.74 + r() * 0.46, sx = (skala * (0.88 + r() * 0.24)).toFixed(2), sy = (skala * (0.88 + r() * 0.24)).toFixed(2), lustro = r() < 0.5 ? -1 : 1;
+    const dx = (-4 + r() * 8).toFixed(1), dy = (-3 + r() * 6).toFixed(1);
     const grub = (3.0 + r() * 0.8).toFixed(2), krycie = (0.72 + r() * 0.16).toFixed(2);
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', 'kal-marker'); svg.setAttribute('viewBox', '0 0 100 88'); svg.setAttribute('aria-hidden', 'true');
     svg.innerHTML = `<defs><filter id="kal-olowek" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="${Math.floor(r() * 50)}" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="1.8"/></filter></defs>`
-        + `<g transform="translate(50 44) rotate(${obrot}) scale(${(skala * lustro).toFixed(2)} ${skala}) translate(-50 -44)"><path d="${ksztalt}" fill="none" stroke="currentColor" stroke-width="${grub}" stroke-linecap="round" stroke-linejoin="round" opacity="${krycie}" filter="url(#kal-olowek)"/></g>`;
+        + `<g transform="translate(${50 + Number(dx)} ${44 + Number(dy)}) rotate(${obrot}) scale(${(sx * lustro).toFixed(2)} ${sy}) translate(-50 -44)"><path d="${ksztalt}" fill="none" stroke="currentColor" stroke-width="${grub}" stroke-linecap="round" stroke-linejoin="round" opacity="${krycie}" filter="url(#kal-olowek)"/></g>`;
     c.appendChild(svg);
 }
 if (typeof renderCalendar === 'function') {
