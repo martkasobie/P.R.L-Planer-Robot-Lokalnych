@@ -337,11 +337,14 @@ function zakreslDzis() {
     // rozmiar też co dzień inny: od małego, ciasnego kółka po duże, rozlane; do tego raz szersze, raz wyższe
     const obrot = (-25 + r() * 50).toFixed(1), skala = 0.74 + r() * 0.46, sx = (skala * (0.88 + r() * 0.24)).toFixed(2), sy = (skala * (0.88 + r() * 0.24)).toFixed(2), lustro = r() < 0.5 ? -1 : 1;
     const dx = (-4 + r() * 8).toFixed(1), dy = (-3 + r() * 6).toFixed(1);
-    const grub = (3.0 + r() * 0.8).toFixed(2), krycie = (0.72 + r() * 0.16).toFixed(2);
+    // nacisk ołówka: raz cienko i blado, raz grubo i mocno; czasem kreska słabnie pod koniec
+    const grub = (1.8 + r() * 3.0).toFixed(2), krycie = (0.45 + r() * 0.5).toFixed(2), slabnie = (0.45 + r() * 0.55).toFixed(2);
+    // dociągnięte do końca albo urwane wcześniej
+    const dlugosc = r() < 0.4 ? 100 : Math.round(66 + r() * 30);
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', 'kal-marker'); svg.setAttribute('viewBox', '0 0 100 88'); svg.setAttribute('aria-hidden', 'true');
-    svg.innerHTML = `<defs><filter id="kal-olowek" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="${Math.floor(r() * 50)}" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="1.8"/></filter></defs>`
-        + `<g transform="translate(${50 + Number(dx)} ${44 + Number(dy)}) rotate(${obrot}) scale(${(sx * lustro).toFixed(2)} ${sy}) translate(-50 -44)"><path d="${ksztalt}" fill="none" stroke="currentColor" stroke-width="${grub}" stroke-linecap="round" stroke-linejoin="round" opacity="${krycie}" filter="url(#kal-olowek)"/></g>`;
+    svg.innerHTML = `<defs><filter id="kal-olowek" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="${Math.floor(r() * 50)}" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="1.8"/></filter><linearGradient id="kal-nacisk" x1="${r() < 0.5 ? 0 : 1}" y1="0" x2="${r() < 0.5 ? 1 : 0}" y2="1"><stop offset="0" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity="${slabnie}"/></linearGradient></defs>`
+        + `<g transform="translate(${50 + Number(dx)} ${44 + Number(dy)}) rotate(${obrot}) scale(${(sx * lustro).toFixed(2)} ${sy}) translate(-50 -44)"><path d="${ksztalt}" pathLength="100" stroke-dasharray="${dlugosc} 200" fill="none" stroke="url(#kal-nacisk)" stroke-width="${grub}" stroke-linecap="round" stroke-linejoin="round" opacity="${krycie}" filter="url(#kal-olowek)"/></g>`;
     c.appendChild(svg);
 }
 if (typeof renderCalendar === 'function') {
