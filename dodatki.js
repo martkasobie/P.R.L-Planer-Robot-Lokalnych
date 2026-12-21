@@ -319,28 +319,27 @@ function renderZdzierak() {
 }
 // Kółko flamastrem wokół dzisiejszego dnia: co dzień inne – raz niedociągnięte, raz zachodzące, raz wyblakłe
 // Kółko ołówkiem wokół dzisiejszego dnia – jak ołówek na kartce zaopatrzenia: szary grafit,
-// drżąca kreska; co dzień inny kształt (kółko z zawinięciem, podwójne, zachodzące, niedomknięte, ze ślimakiem)
+// drżąca kreska; co dzień inne zaokrąglone kółko (z zawinięciem, z haczykiem, podwójne, zachodzące)
 const KAL_OLOWEK = [
     'M50 10 C80 8 94 33 88 55 C82 78 38 83 18 68 C2 55 10 20 40 13 C52 10 62 15 66 18',
+    'M46 12 C76 6 96 28 90 52 C84 76 42 84 20 70 C2 58 6 24 36 14 C50 10 64 14 70 20 C74 24 72 28 68 26',
     'M58 9 C86 12 96 40 84 62 C70 84 26 82 12 60 C0 40 18 12 48 10 C74 8 90 30 82 54 C74 74 40 78 24 64',
-    'M30 16 C52 2 90 12 90 44 C90 74 54 84 28 74 C6 64 4 30 26 18 C40 10 58 8 72 16',
-    'M66 12 C90 22 94 52 78 70 C62 86 28 84 14 64 C2 46 10 22 32 12',
-    'M48 10 C78 8 94 32 88 56 C80 80 34 84 16 64 C2 46 14 16 44 12 C60 10 70 24 62 34 C56 42 46 36 52 30'
-];
+    'M30 16 C52 2 90 12 90 44 C90 74 54 84 28 74 C6 64 4 30 26 18 C40 10 58 8 72 16'
+]
 function zakreslDzis() {
     const c = document.querySelector('#calendar-grid .calendar-cell.today'); if (!c) return;
     const stare = c.querySelector('.kal-marker'); if (stare) stare.remove();
-    const d = new Date(); let z = (d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate()) * 7919 % 2147483647 || 1;
-    const r = () => (z = z * 16807 % 2147483647) / 2147483647;
-    for (let i = 0; i < 3; i++) r();
+    // dobrze wymieszane losowanie z daty, żeby sąsiednie dni nie były do siebie podobne
+    const d = new Date(); let h = ((d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate()) * 2654435761) >>> 0;
+    const r = () => { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0; h ^= h >>> 16; return (h >>> 0) / 4294967296; };
     const ksztalt = KAL_OLOWEK[Math.floor(r() * KAL_OLOWEK.length)];
     // rozmiar też co dzień inny: od małego, ciasnego kółka po duże, rozlane; do tego raz szersze, raz wyższe
     const obrot = (-25 + r() * 50).toFixed(1), skala = 0.74 + r() * 0.46, sx = (skala * (0.88 + r() * 0.24)).toFixed(2), sy = (skala * (0.88 + r() * 0.24)).toFixed(2), lustro = r() < 0.5 ? -1 : 1;
     const dx = (-4 + r() * 8).toFixed(1), dy = (-3 + r() * 6).toFixed(1);
     // nacisk ołówka: raz cienko i blado, raz grubo i mocno; czasem kreska słabnie pod koniec
-    const grub = (1.8 + r() * 3.0).toFixed(2), krycie = (0.45 + r() * 0.5).toFixed(2), slabnie = (0.45 + r() * 0.55).toFixed(2);
-    // dociągnięte do końca albo urwane wcześniej
-    const dlugosc = r() < 0.4 ? 100 : Math.round(66 + r() * 30);
+    const grub = (2.6 + r() * 1.2).toFixed(2), krycie = (0.78 + r() * 0.17).toFixed(2), slabnie = (0.5 + r() * 0.25).toFixed(2);
+    // dociągnięte do końca albo urwane trochę wcześniej
+    const dlugosc = r() < 0.45 ? 100 : Math.round(74 + r() * 24);
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', 'kal-marker'); svg.setAttribute('viewBox', '0 0 100 88'); svg.setAttribute('aria-hidden', 'true');
     svg.innerHTML = `<defs><filter id="kal-olowek" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="${Math.floor(r() * 50)}" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="1.8"/></filter><linearGradient id="kal-nacisk" x1="${r() < 0.5 ? 0 : 1}" y1="0" x2="${r() < 0.5 ? 1 : 0}" y2="1"><stop offset="0" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity="${slabnie}"/></linearGradient></defs>`
