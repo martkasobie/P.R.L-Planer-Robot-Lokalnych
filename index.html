@@ -249,11 +249,11 @@
         /* GAZETA "PRZEGLĄD PORANNY" */
         .gz-okno { max-width: 460px; width: 94%; text-align: left; }
         .gz-belka { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-        .gz-portfel { display: inline-flex; align-items: center; gap: 7px; background: #ece6d8; border: 1px solid #8f8778; padding: 3px 9px 3px 4px; font-size: 12px; box-shadow: 1px 2px 0 rgba(0,0,0,0.15); }
+        .gz-portfel { display: inline-flex; align-items: center; gap: 7px; background: #e6dfcd; border: 1px solid #8f8778; padding: 3px 9px 3px 4px; font-size: 12px; box-shadow: 1px 2px 0 rgba(0,0,0,0.15); }
         .gz-portfel b { font-family: 'Oswald', sans-serif; font-size: 15px; }
         .gz-moneta { width: 30px; height: 30px; display: inline-block; flex-shrink: 0; filter: drop-shadow(1px 1px 1px rgba(0,0,0,0.35)); }
         /* GAZETA – skrót pod czynem społecznym */
-        .gz-skrot { position: relative; background: #ece6d8; border: 1px solid #8f8778; padding: 8px 10px 10px; cursor: pointer; box-shadow: 2px 3px 0 rgba(0,0,0,0.15); transform: rotate(-0.4deg); }
+        .gz-skrot { position: relative; background: #e6dfcd; border: 1px solid #8f8778; padding: 8px 10px 10px; cursor: pointer; box-shadow: 2px 3px 0 rgba(0,0,0,0.15); transform: rotate(-0.4deg); }
         .gz-skrot:active { transform: rotate(-0.4deg) translateY(1px); }
         .gz-skrot .gs-gora { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 3px double #1c1917; padding-bottom: 2px; gap: 8px; }
         .gz-skrot .gs-tytul { font-family: 'Oswald', sans-serif; font-weight: 700; color: #8c1c1c; font-size: 17px; letter-spacing: 1px; line-height: 1.1; white-space: nowrap; }
@@ -270,7 +270,7 @@
         body.night-mode .paper-sheet .gz-skrot .gs-info { color: #aaa196; }
         body.night-mode .paper-sheet .gz-skrot .gz-btn { background: #ddd5c9; color: #1c1917; }
         .gz-zasady { font-size: 9px; color: #57534e; }
-        .gz-gazeta { position: relative; background: #ece6d8; border: 1px solid #8f8778; padding: 10px 12px 12px; color: #1c1917; overflow: hidden; }
+        .gz-gazeta { position: relative; background: #e6dfcd; border: 1px solid #8f8778; padding: 10px 12px 12px; color: #1c1917; overflow: hidden; }
         .gz-gora { display: flex; justify-content: space-between; gap: 6px; font-size: 9px; border-bottom: 1px solid #1c1917; padding-bottom: 3px; }
         .gz-tytul { border-bottom: 3px double #1c1917; padding-bottom: 2px; font-family: 'Oswald', sans-serif; font-weight: 700; font-size: clamp(18px, 6.2vw, 28px); white-space: nowrap; overflow: hidden; text-align: center; letter-spacing: 1px; line-height: 1.1; margin: 6px 0 0; color: #8c1c1c; }
         .gz-haslo { text-align: center; font-size: 10px; font-style: italic; border-bottom: 3px double #1c1917; padding-bottom: 4px; }
@@ -302,7 +302,7 @@
         @keyframes gz-przybij { from { transform: rotate(-12deg) scale(1.6); opacity: 0; } to { transform: rotate(-12deg) scale(1); opacity: 0.65; } }
         .gz-zaplata { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; }
         .gz-zaplata .b { font-size: 10px; margin-top: 5px; color: #8c1c1c; text-transform: none; }
-        .gz-pusta { background: #ece6d8; border: 1px dashed #8f8778; padding: 34px 14px; text-align: center; font-size: 13px; line-height: 1.5; }
+        .gz-pusta { background: #e6dfcd; border: 1px dashed #8f8778; padding: 34px 14px; text-align: center; font-size: 13px; line-height: 1.5; }
         .gz-stare { font-size: 10px; text-align: center; color: #8c1c1c; margin-bottom: 6px; text-transform: uppercase; }
         #gz-tresc { touch-action: pan-y; }
         .gz-z-prawej { animation: gz-wjazd-p 0.28s ease-out; }
@@ -321,7 +321,7 @@
         .gz-kropka.przecz.akt { background: linear-gradient(225deg, transparent 38%, #1c1917 38%); }
         .gz-skrot.gs-przeczytana .gs-nag, .gz-skrot.gs-przeczytana .gs-info { opacity: 0.6; }
         .gz-pager { display: flex; justify-content: center; align-items: center; gap: 7px; margin-top: 10px; }
-        .gz-str { font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 16px; padding: 0 12px; border: 1px solid #1c1917; background: #ece6d8; }
+        .gz-str { font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 16px; padding: 0 12px; border: 1px solid #1c1917; background: #e6dfcd; }
         .gz-str:disabled { opacity: 0.3; }
         .gz-kropka { width: 9px; height: 9px; border-radius: 50%; border: 1px solid #1c1917; }
         .gz-kropka.akt { background: #1c1917; }
@@ -386,7 +386,7 @@
             background-size: 19px 23px, 31px 17px, auto;
             border: 1px solid rgba(138,59,38,0.55); border-radius: 2px; box-shadow: 3px 4px 0 rgba(0,0,0,0.22); }
         /* KARTKA NOSZONA W PORTFELU: zgięta na krzyż, delikatne ziarno, włókna, lekko krzywo; zrealizowane odcinki wycięte nożyczkami */
-        .kz-ticket { --kz-ink: #7a2a1f; --kz-dziura: #dcd0c0; background-color: #e6dcc4 !important; background-image: none !important; transform: rotate(-0.7deg); }
+        .kz-ticket { --kz-ink: #7a2a1f; --kz-dziura: #dcd0c0; background-color: #ede5d2 !important; background-image: none !important; transform: rotate(-0.7deg); }
         .kz-zuz { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
         .kz-zuz i { position: absolute; inset: 0; display: block; }
         .kz-zuz .ziarno { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .18 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url%28%23n%29'/%3E%3C/svg%3E"); mix-blend-mode: multiply; }
@@ -422,7 +422,7 @@
             mask-image: radial-gradient(circle at var(--st-mx, 30%) var(--st-my, 30%), rgba(0,0,0,0.4) 0 14%, #000 45%), linear-gradient(var(--st-ang, 70deg), #000 0 40%, rgba(0,0,0,var(--st-fade, 0.45)) 75%, #000 100%), repeating-linear-gradient(var(--st-ang2, 95deg), #000 0 2px, rgba(0,0,0,0.6) 2px 3px, #000 3px 6px);
             mask-composite: intersect; }
         /* pole środkowe */
-        .kz-center { grid-area: 2 / 2 / 4 / 5; min-height: 0; position: relative; overflow: hidden; margin: 3px; border: 3px solid var(--kz-ink); background: #d9cab4; padding: 4px 8px; display: flex; flex-direction: column; justify-content: center; }
+        .kz-center { grid-area: 2 / 2 / 4 / 5; min-height: 0; position: relative; overflow: hidden; margin: 3px; border: 3px solid var(--kz-ink); background: #e3d8c3; padding: 4px 8px; display: flex; flex-direction: column; justify-content: center; }
         .kz-center::before { content: "R"; position: absolute; right: 8%; top: 50%; transform: translateY(-52%); font-family: 'Oswald', sans-serif; font-weight: 700; font-size: clamp(64px, 21vw, 130px); line-height: 1; color: rgba(140,28,28,0.17); pointer-events: none; }
         .kz-c-top { position: relative; font-size: clamp(10px, 3.2vw, 16px); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; line-height: 1.1; margin-bottom: 4px; }
         .kz-c-top span { display: block; font-size: 0.65em; letter-spacing: 1.5px; }
@@ -562,6 +562,7 @@
         #calendar-swipe-zone.kal-scienny .zdz:active .karta { margin-top: 1px; }
         @media (min-width: 1024px) { #calendar-swipe-zone.kal-scienny .kal-gora { gap: 14px; } }
         /* kółko flamastrem wokół dzisiejszego dnia – co dzień trochę inne */
+        #calendar-swipe-zone.kal-scienny .calendar-cell.today { overflow: visible !important; z-index: 3; }
         #calendar-swipe-zone.kal-scienny .kal-marker { position: absolute; left: -4px; top: -4px; width: 34px; height: 30px; overflow: visible; pointer-events: none; color: #3b3a38; }
         #calendar-swipe-zone.kal-scienny .calendar-cell .user-event { background: transparent !important; border: none !important; box-shadow: none !important; color: #44403c !important; font-family: 'Special Elite', cursive; font-weight: 400 !important; }
         #calendar-swipe-zone.kal-scienny .calendar-cell:hover, #calendar-swipe-zone.kal-scienny .calendar-cell:active { background-color: rgba(140,28,28,0.06) !important; }
