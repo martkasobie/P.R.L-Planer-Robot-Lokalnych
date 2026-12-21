@@ -1,6 +1,66 @@
 {
   "wydania": [
     {
+      "data": "2026-12-22",
+      "wydrukowano": "2026-12-21T15:44:24.852Z",
+      "artykuly": [
+        {
+          "id": "2429ee18ec81",
+          "tytul": "Ekspert IDEAS: AI szkoli AI. Ryzykiem są „drogi na skróty”",
+          "wstep": "– To, co potrafią wygenerować jedne modele sztucznej inteligencji, wykorzystywane jest także do tego, żeby uczyć kolejne modele – powiedział w rozmowie z PAP dr Piotr Andruszkiewicz z Instytutu Badawczego IDEAS. Wyjaśnił, że wysokiej jakości dane z ogólnodostępnego internetu już się wyczerpują.",
+          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116502%2Cekspert-ideas-ai-szkoli-ai-ryzykiem-sa-drogi-na-skroty.html",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-21T08:30:00.000Z"
+        },
+        {
+          "id": "998e86c8b3ea",
+          "tytul": "Polscy naukowcy szukają sposobu na powstrzymanie choroby, w której mięśnie zamieniają się w kości",
+          "wstep": "FOP (fibrodysplasia ossificans progressiva), czyli postępujące kostniejące zapalenie mięśni, to jedna z najrzadszych chorób genetycznych na świecie. Szacuje się, że występuje u jednej na 1-2 mln osób, a w Polsce jest zdiagnozowana u 25 pacjentów.W jej przebiegu organizm zamiast regenerować uszkodzone mięśnie i inne…",
+          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116501%2Cpolscy-naukowcy-szukaja-sposobu-na-powstrzymanie-choroby-w-ktorej-miesnie",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-21T06:59:00.000Z"
+        },
+        {
+          "id": "aa7c1e2724ea",
+          "tytul": "Choinka z nieproszonymi gośćmi? Naukowcy apelują o zgłoszenia inwazyjnej mszycy",
+          "wstep": "",
+          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116527%2Cchoinka-z-nieproszonymi-goscmi-naukowcy-apeluja-o-zgloszenia-inwazyjnej",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-21T06:11:23.000Z"
+        },
+        {
+          "id": "bc743a257b98",
+          "tytul": "Wirusolog: dostępne szczepionki chronią przed najnowszym wariantem koronawirusa",
+          "wstep": "Według danych Centrum e-Zdrowia zapadalność w Polsce na COVID-19 - od 7 do 13 grudnia - wyniosła 64,9 na 100 tys. mieszkańców, co oznacza około 23 tys. nowych zachorowań. Najczęściej chorują dzieci do 4. roku życia oraz osoby w wieku 30-34 lat.",
+          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116528%2Cwirusolog-dostepne-szczepionki-chronia-przed-najnowszym-wariantem",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-21T06:03:00.000Z"
+        },
+        {
+          "id": "0208a82a947c",
+          "tytul": "W. Brytania/ Cienkowska - odnaleziony po latach starodruk Kopernika wróci do Polski",
+          "wstep": "- Mogę Państwu powiedzieć, że w zasadzie za moment wyjeżdża z ambasady i jedzie prosto do Krakowa. Myślę, że może nie (tuż) po świętach Bożego Narodzenia, bo jest to jednak okres urlopowy, ale możemy się spodziewać, że jak zostanie odpowiednio zabezpieczony, przejrzany przez konserwatorów, to pokażemy Państwu go na…",
+          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116521%2Cw-brytania-cienkowska-odnaleziony-po-latach-starodruk-kopernika-wroci-do",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-21T06:01:23.000Z"
+        },
+        {
+          "id": "dcea5a5ae64a",
+          "tytul": "W poniedziałek rozpocznie się astronomiczna zima",
+          "wstep": "Pory roku można różnie definiować, np. kalendarzowo czy meteorologicznie. W przypadku astronomicznych pór roku ich datami granicznymi są momenty równonocy i przesileń. W tym roku przesilenie zimowe przypada w poniedziałek 21 grudnia o godzinie 21.50 polskiego czasu.",
+          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116529%2Cw-poniedzialek-rozpocznie-sie-astronomiczna-zima.html",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-20T14:30:04.000Z"
+        }
+      ]
+    },
+    {
       "data": "2026-12-21",
       "wydrukowano": "2026-12-20T12:34:47.710Z",
       "artykuly": [
@@ -105,66 +165,6 @@
           "zrodlo": "Nauka w Polsce",
           "jezyk": "pl",
           "opublikowano": "2026-12-18T06:50:00.000Z"
-        }
-      ]
-    },
-    {
-      "data": "2026-12-18",
-      "wydrukowano": "2026-12-17T23:41:15.341Z",
-      "artykuly": [
-        {
-          "id": "3001620d030d",
-          "tytul": "Prezydent podpisał ustawę, która ma zwiększyć możliwości produkcji półprzewodników w Polsce",
-          "wstep": "Zgodnie z zapisami ustawy w latach 2026-2027 działania zmierzające do zwiększenia zdolności produkcji półprzewodników mogą być finansowane z wydatków z budżetu państwa z części 29 „Obrona narodowa”. Ma się to dziać po uzgodnieniu przez ministra obrony narodowej i ministrów właściwych ds. finansów publicznych i ds.",
-          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116476%2Cprezydent-podpisal-ustawe-ktora-ma-zwiekszyc-mozliwosci-produkcji",
-          "zrodlo": "Nauka w Polsce",
-          "jezyk": "pl",
-          "opublikowano": "2026-12-17T09:56:00.000Z"
-        },
-        {
-          "id": "be3152b7b145",
-          "tytul": "Przyrodnicy śledzą wielkie podróże małej wodniczki",
-          "wstep": "Młode wodniczki po opuszczeniu miejsca, w którym dorastały, rozpoczynają swoją pierwszą migrację. Jeśli przeżyją wędrówkę i zimowanie w Afryce, w kolejnym sezonie mogą powrócić do Europy.Dlatego wszystkie wodniczki uczestniczące w programie translokacji prowadzonym przez Ogólnopolskie Towarzystwo Ochrony Ptaków są…",
-          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116465%2Cprzyrodnicy-sledza-wielkie-podroze-malej-wodniczki.html",
-          "zrodlo": "Nauka w Polsce",
-          "jezyk": "pl",
-          "opublikowano": "2026-12-17T08:50:00.000Z"
-        },
-        {
-          "id": "2153c1a6d62f",
-          "tytul": "MNiSW: słownik z nowymi zasadami pisowni polskiej powstanie z poślizgiem",
-          "wstep": "Słownik będzie dostępny na stronie internetowej, w aplikacji mobilnej oraz w wersji drukowanej.W styczniu br. wiceministra nauki Karolina Zioło-Pużuk zapowiedziała, że pod koniec roku ukaże się słownik ortograficzny uwzględniający nowe zasady pisowni, które weszły w życie wraz z początkiem 2026 r.",
-          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116466%2Cmnisw-slownik-z-nowymi-zasadami-pisowni-polskiej-powstanie-z-poslizgiem",
-          "zrodlo": "Nauka w Polsce",
-          "jezyk": "pl",
-          "opublikowano": "2026-12-17T08:01:00.000Z"
-        },
-        {
-          "id": "95e9519f45c5",
-          "tytul": "Ekspertka: nie ma podstaw, by twierdzić, że na zimę automatycznie przybieramy na wadze",
-          "wstep": "Według opinii dr Michaeli Godyly-Jabłońskiej z Katedry Żywienia Człowieka Uniwersytetu Przyrodniczego we Wrocławiu (UPWr), cytowanej w komunikacie uczelni, choć w chłodniejszych miesiącach częściej sięgamy po bardziej sycące potrawy i mniej się ruszamy, kluczowe znaczenie ma bilans energetyczny w perspektywie całego…",
-          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116454%2Cekspertka-nie-ma-podstaw-twierdzic-ze-na-zime-automatycznie-przybieramy-na",
-          "zrodlo": "Nauka w Polsce",
-          "jezyk": "pl",
-          "opublikowano": "2026-12-17T07:01:00.000Z"
-        },
-        {
-          "id": "b3c752f817a3",
-          "tytul": "Domański: Rada ESA zatwierdziła utworzenie w Polsce ośrodka zajmującego się zadaniami kluczowymi dla bezpieczeństwa",
-          "wstep": "„Rada Europejskiej Agencji Kosmicznej przed chwilą jednogłośnie zatwierdziła utworzenie w Polsce ośrodka, który będzie się zajmować zadaniami kluczowymi dla bezpieczeństwa i odporności” - napisał wicepremier, minister finansów i gospodarki na platformie X.„Umacniamy pozycję Polski w europejskim sektorze kosmicznym” -…",
-          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116469%2Cdomanski-rada-esa-zatwierdzila-utworzenie-w-polsce-osrodka-zajmujacego-sie",
-          "zrodlo": "Nauka w Polsce",
-          "jezyk": "pl",
-          "opublikowano": "2026-12-17T06:40:00.000Z"
-        },
-        {
-          "id": "4431a019ccd5",
-          "tytul": "Na początku 2027 r. planowane cztery starty misji kosmicznych z instrumentami optycznymi Scanway",
-          "wstep": "Rozwiązania spółki będą wykorzystywane m.in. do mapowania powierzchni Księżyca, obserwacji Ziemi, monitorowania emisji metanu oraz pozyskiwania danych celem ich przetwarzania z wykorzystaniem AI bezpośrednio na orbicie.Jak podano, w I kwartale 2027 roku planowane są starty misji: Titan dla klienta z USA Aethero…",
-          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116455%2Cna-poczatku-2027-r-planowane-cztery-starty-misji-kosmicznych-z",
-          "zrodlo": "Nauka w Polsce",
-          "jezyk": "pl",
-          "opublikowano": "2026-12-17T06:20:00.000Z"
         }
       ]
     }

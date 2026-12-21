@@ -1,42 +1,24 @@
 {
-  "data": "2026-12-20",
-  "wydrukowano": "2026-12-19T12:28:31.361Z",
+  "data": "2026-12-21",
+  "wydrukowano": "2026-12-20T12:34:47.710Z",
   "artykuly": [
     {
-      "id": "c57f4138aab8",
-      "tytul": "Badacze antropocenu z 14 krajów apelują: ocalcie Puszczę Białowieską dla przyszłych pokoleń",
-      "wstep": "W apelu do premiera Polski, minister klimatu i środowiska oraz wojewody podlaskiego naukowcy wezwali do utworzenia rezerwatu przyrody na powierzchni niemal 34 tys. hektarów na terenie Puszczy Białowieskiej.",
-      "link": "https://naukawpolsce.pl/aktualnosci/news%2C116512%2Cbadacze-antropocenu-z-14-krajow-apeluja-ocalcie-puszcze-bialowieska-dla",
+      "id": "8b87568a582a",
+      "tytul": "Badanie: Polacy chcą weryfikacji informacji, Litwini zakazu dezinformacji, Szwedzi krytycznego myślenia",
+      "wstep": "W badaniu przeprowadzonym przez Uniwersytet SWPS w ramach międzynarodowego projektu ADAC.io respondentom przedstawiono po cztery losowo wybrane materiały z zestawu ośmiu przykładów FIMI, czyli skoordynowanych działań zagranicznych podmiotów mających na celu manipulowanie informacjami i wpływanie na opinię publiczną.",
+      "link": "https://naukawpolsce.pl/aktualnosci/news%2C116492%2Cbadanie-polacy-chca-weryfikacji-informacji-litwini-zakazu-dezinformacji",
       "zrodlo": "Nauka w Polsce",
       "jezyk": "pl",
-      "opublikowano": "2026-12-18T12:50:00.000Z"
+      "opublikowano": "2026-12-19T11:10:00.000Z"
     },
     {
-      "id": "098284e52bc4",
-      "tytul": "Badania na terenie Polski mogą wyjaśniać popularność niektórych mitów, np. o bocianach przynoszących dzieci",
-      "wstep": "We wstępie do artykułu naukowcy zwrócili uwagę, że mity mogą kształtować wiarę ludzi w błędne związki przyczynowo-skutkowe i prowadzić do nieprzystosowawczych (nieadaptacyjnych) zmian w ich zachowaniu. Niektóre z mitów mogą jednak zawierać tzw. „ziarno prawdy” - chociaż nie kryją się za tym żadne siły nadprzyrodzone.",
-      "link": "https://naukawpolsce.pl/aktualnosci/news%2C116467%2Cbadania-na-terenie-polski-moga-wyjasniac-popularnosc-niektorych-mitow-np-o",
+      "id": "68d805c6e6c1",
+      "tytul": "Łódzkie/ Archeolodzy odkryli jedne z najstarszych śladów człowieka w Europie Środkowej",
+      "wstep": "Odkryć, o których poinformował Uniwersytet Wrocławski (UWr), dokonano na Wyżynie Wieluńskiej w województwie łódzkim, czyli obszarze znanym dotychczas głównie ze stanowisk paleontologicznych.W latach 2023–2025 prace prowadził tam zespół pod kierownictwem prof. Andrzeja Wiśniewskiego z Instytutu Archeologii UWr.",
+      "link": "https://naukawpolsce.pl/aktualnosci/news%2C116497%2Clodzkie-archeolodzy-odkryli-jedne-z-najstarszych-sladow-czlowieka-w-europie",
       "zrodlo": "Nauka w Polsce",
       "jezyk": "pl",
-      "opublikowano": "2026-12-18T11:45:00.000Z"
-    },
-    {
-      "id": "33b3739a270a",
-      "tytul": "Fizyka miodu do piernika",
-      "wstep": "Przed świętami fizyk ma w kuchni pod dostatkiem pomysłów na doświadczenia. Może nawet zatrzymać się przy pierwszej łyżce miodu do piernika. Wystarczy spojrzeć, co robi cienka nitka spływająca powoli do miski. Jej dolny koniec hamuje przy zetknięciu z podłożem, ale z góry wciąż dopływa miód.",
-      "link": "https://naukawpolsce.pl/aktualnosci/news%2C116429%2Cfizyka-miodu-do-piernika.html",
-      "zrodlo": "Nauka w Polsce",
-      "jezyk": "pl",
-      "opublikowano": "2026-12-18T08:10:00.000Z"
-    },
-    {
-      "id": "16a081a71e40",
-      "tytul": "Śląskie/ GZM: program wsparcia badań naukowych w ramach projektu kosmicznego w Wujku",
-      "wstep": "Kontekstem programu jest pomysł utworzenia centrum technologii kosmicznych na terenie likwidowanej kopalni Wujek w Katowicach, z wykorzystaniem infrastruktury naziemnej i podziemnej, m.in. korytarzy czy szybów. Projekt tzw.",
-      "link": "https://naukawpolsce.pl/aktualnosci/news%2C116503%2Cslaskie-gzm-program-wsparcia-badan-naukowych-w-ramach-projektu-kosmicznego",
-      "zrodlo": "Nauka w Polsce",
-      "jezyk": "pl",
-      "opublikowano": "2026-12-18T06:49:00.000Z"
+      "opublikowano": "2026-12-19T06:10:00.000Z"
     }
   ]
 }
