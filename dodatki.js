@@ -318,31 +318,32 @@ function renderZdzierak() {
     bp.innerHTML = sw ? `<div class="h">Najbliższe święto</div><div class="w">${ileDo} ${ileDo === 1 ? 'dzień' : 'dni'}</div><div class="m">${esc(sw.name)}</div><div class="sl">zachód ${sl[1]}</div>` : `<div class="sl">zachód ${sl[1]}</div>`;
 }
 // Kółko flamastrem wokół dzisiejszego dnia: co dzień inne – raz niedociągnięte, raz zachodzące, raz wyblakłe
+// Kółko ołówkiem wokół dzisiejszego dnia – jak ołówek na kartce zaopatrzenia: szary grafit,
+// drżąca kreska; co dzień inne zaokrąglone kółko (z zawinięciem, z haczykiem, podwójne, zachodzące)
+const KAL_OLOWEK = [
+    'M50 10 C80 8 94 33 88 55 C82 78 38 83 18 68 C2 55 10 20 40 13 C52 10 62 15 66 18',
+    'M46 12 C76 6 96 28 90 52 C84 76 42 84 20 70 C2 58 6 24 36 14 C50 10 64 14 70 20 C74 24 72 28 68 26',
+    'M58 9 C86 12 96 40 84 62 C70 84 26 82 12 60 C0 40 18 12 48 10 C74 8 90 30 82 54 C74 74 40 78 24 64',
+    'M30 16 C52 2 90 12 90 44 C90 74 54 84 28 74 C6 64 4 30 26 18 C40 10 58 8 72 16'
+]
 function zakreslDzis() {
     const c = document.querySelector('#calendar-grid .calendar-cell.today'); if (!c) return;
     const stare = c.querySelector('.kal-marker'); if (stare) stare.remove();
-    const d = new Date(); let z = (d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate()) * 7919 % 2147483647;
-    const r = () => (z = z * 16807 % 2147483647) / 2147483647;
-    for (let i = 0; i < 3; i++) r();
-    const cx = 17, cy = 15, rx = 11.5 + r() * 2.5, ry = 9.5 + r() * 2, obrot = (-16 + r() * 22) * Math.PI / 180;
-    const start = r() * Math.PI * 2, luk = Math.PI * 2 * (0.8 + r() * 0.32), dryf = (r() - 0.5) * 0.16;
-    const pkt = [];
-    for (let i = 0; i <= 32; i++) {
-        const t = i / 32, a = start + luk * t, k = 1 + dryf * t + (r() - 0.5) * 0.04;
-        const x = rx * k * Math.cos(a), y = ry * k * Math.sin(a);
-        pkt.push([cx + x * Math.cos(obrot) - y * Math.sin(obrot), cy + x * Math.sin(obrot) + y * Math.cos(obrot)]);
-    }
-    let dPath = `M${pkt[0][0].toFixed(1)} ${pkt[0][1].toFixed(1)}`;
-    for (let i = 1; i < pkt.length - 1; i++) {
-        const mx = (pkt[i][0] + pkt[i + 1][0]) / 2, my = (pkt[i][1] + pkt[i + 1][1]) / 2;
-        dPath += ` Q${pkt[i][0].toFixed(1)} ${pkt[i][1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;
-    }
-    const grub = (0.9 + r() * 0.4).toFixed(2), krycie = (0.45 + r() * 0.45).toFixed(2), koniec = (0.25 + r() * 0.5).toFixed(2);
-    const kx = Math.cos(start + luk), ky = Math.sin(start + luk);
+    // dobrze wymieszane losowanie z daty, żeby sąsiednie dni nie były do siebie podobne
+    const d = new Date(); let h = ((d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate()) * 2654435761) >>> 0;
+    const r = () => { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0; h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+    const ksztalt = KAL_OLOWEK[Math.floor(r() * KAL_OLOWEK.length)];
+    // rozmiar też co dzień inny: od małego, ciasnego kółka po duże, rozlane; do tego raz szersze, raz wyższe
+    const obrot = (-25 + r() * 50).toFixed(1), skala = 0.74 + r() * 0.46, sx = (skala * (0.88 + r() * 0.24)).toFixed(2), sy = (skala * (0.88 + r() * 0.24)).toFixed(2), lustro = r() < 0.5 ? -1 : 1;
+    const dx = (-4 + r() * 8).toFixed(1), dy = (-3 + r() * 6).toFixed(1);
+    // nacisk ołówka: raz cienko i blado, raz grubo i mocno; czasem kreska słabnie pod koniec
+    const grub = (2.6 + r() * 1.2).toFixed(2), krycie = (0.78 + r() * 0.17).toFixed(2), slabnie = (0.5 + r() * 0.25).toFixed(2);
+    // dociągnięte do końca albo urwane trochę wcześniej
+    const dlugosc = r() < 0.45 ? 100 : Math.round(74 + r() * 24);
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('class', 'kal-marker'); svg.setAttribute('viewBox', '0 0 34 30'); svg.setAttribute('aria-hidden', 'true');
-    svg.innerHTML = `<defs><linearGradient id="kal-marker-g" x1="${(0.5 - kx / 2).toFixed(2)}" y1="${(0.5 - ky / 2).toFixed(2)}" x2="${(0.5 + kx / 2).toFixed(2)}" y2="${(0.5 + ky / 2).toFixed(2)}"><stop offset="0" stop-color="currentColor" stop-opacity="1"/><stop offset="1" stop-color="currentColor" stop-opacity="${koniec}"/></linearGradient></defs>`
-        + `<path d="${dPath}" fill="none" stroke="url(#kal-marker-g)" stroke-width="${grub}" stroke-linecap="round" opacity="${krycie}"/>`;
+    svg.setAttribute('class', 'kal-marker'); svg.setAttribute('viewBox', '0 0 100 88'); svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = `<defs><filter id="kal-olowek" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="${Math.floor(r() * 50)}" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="1.8"/></filter><linearGradient id="kal-nacisk" x1="${r() < 0.5 ? 0 : 1}" y1="0" x2="${r() < 0.5 ? 1 : 0}" y2="1"><stop offset="0" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity="${slabnie}"/></linearGradient></defs>`
+        + `<g transform="translate(${50 + Number(dx)} ${44 + Number(dy)}) rotate(${obrot}) scale(${(sx * lustro).toFixed(2)} ${sy}) translate(-50 -44)"><path d="${ksztalt}" pathLength="100" stroke-dasharray="${dlugosc} 200" fill="none" stroke="url(#kal-nacisk)" stroke-width="${grub}" stroke-linecap="round" stroke-linejoin="round" opacity="${krycie}" filter="url(#kal-olowek)"/></g>`;
     c.appendChild(svg);
 }
 if (typeof renderCalendar === 'function') {
@@ -421,7 +422,8 @@ function renderKartki() {
         // Każda pieczątka "odbita" inaczej - wartości zależą od realizacji, więc przy odświeżeniu się nie zmieniają
         const realizacje = (state.redemptions || []).filter(r => String(r.date || '').startsWith(monthKey));
         const odbicie = seed => { let h = (Number(seed) || 1) >>> 0; const rnd = () => { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0; h ^= h >>> 16; return (h >>> 0) / 4294967296; };
-            return `--st-rot:${(-34 + rnd() * 32).toFixed(1)}deg;--st-dx:${(-3 + rnd() * 6).toFixed(1)}px;--st-dy:${(-2 + rnd() * 4).toFixed(1)}px;--st-sc:${(0.9 + rnd() * 0.12).toFixed(2)};--st-op:${(0.48 + rnd() * 0.16).toFixed(2)};--st-mx:${Math.round(10 + rnd() * 80)}%;--st-my:${Math.round(10 + rnd() * 80)}%;--st-ang:${Math.round(rnd() * 360)}deg;--st-ang2:${Math.round(80 + rnd() * 30)}deg;--st-fade:${(0.35 + rnd() * 0.4).toFixed(2)}`; };
+            const ct = () => (1 + rnd() * 5).toFixed(1) + '%';
+            return `--ct1:${ct()};--ct2:${ct()};--ct3:${ct()};--ct4:${ct()};--ct5:${ct()};--ct6:${ct()};--ct7:${ct()};--ct8:${ct()};--st-rot:${(-34 + rnd() * 32).toFixed(1)}deg;--st-dx:${(-3 + rnd() * 6).toFixed(1)}px;--st-dy:${(-2 + rnd() * 4).toFixed(1)}px;--st-sc:${(0.9 + rnd() * 0.12).toFixed(2)};--st-op:${(0.48 + rnd() * 0.16).toFixed(2)};--st-mx:${Math.round(10 + rnd() * 80)}%;--st-my:${Math.round(10 + rnd() * 80)}%;--st-ang:${Math.round(rnd() * 360)}deg;--st-ang2:${Math.round(80 + rnd() * 30)}deg;--st-fade:${(0.35 + rnd() * 0.4).toFixed(2)}`; };
         slots.forEach((el, k) => {
             const kind = kinds[k];
             el.className = 'kz-cp ' + (kind === 'kz-more' ? 'kz-active' : kind);
@@ -862,8 +864,13 @@ function renderGazeta() {
           ${kupiony ? `<div class="gz-stempel">ZAPŁACONO<small>1,00 ZŁ</small></div>` : ''}
           ${przecz ? '<div class="gz-ucho"></div>' : ''}
         </div>
-        ${dostep ? '' : `<div class="gz-banderola"><div class="a">ARTYKUŁ DO KUPIENIA</div><div class="b">dwa pierwsze dziś za darmo • ten za 1,00 zł</div>
-            <button class="gz-btn jasny" onclick="kupArtykul()" ${portfel() < GR_ARTYKUL ? 'disabled' : ''}>Kup za 1 zł</button>
+        ${dostep ? '' : `<div class="gz-paragon-wrap"><i class="gz-tasma t1"></i><i class="gz-tasma t2"></i><div class="gz-paragon" id="gz-paragon">
+            <div class="pg-h">KIOSK<br>NIP 000-00-00-${String(gazetaNr(w.data)).padStart(3, '0')}</div>
+            <div class="pg-l"><span>Przegląd Poranny</span><span>art. ${gazetaIdx + 1}/${w.artykuly.length}</span></div>
+            <div class="pg-l wybl"><span>1 szt. x 1,00</span><span>1,00</span></div>
+            <div class="pg-r"><span>RAZEM PLN</span><span>1,00</span></div>
+            <div class="pg-f">DZIĘKUJEMY • ZAPRASZAMY</div></div></div>
+          <div class="gz-zaplata"><button class="gz-btn" onclick="kupArtykul()" ${portfel() < GR_ARTYKUL ? 'disabled' : ''}>Ureguluj rachunek</button>
             ${portfel() < GR_ARTYKUL ? `<div class="b">${forma('Za mało w portfelu, Obywatelu. Wykonaj czyn społeczny.')}</div>` : ''}</div>`}
       </div>`;
     if (pager) pager.innerHTML = `<button class="gz-str" onclick="gazetaStrona(-1)" ${gazetaIdx === 0 ? 'disabled' : ''} aria-label="Poprzedni artykuł">&lt;</button>`
@@ -911,7 +918,12 @@ function kupArtykul() {
     dodajGrosze(-GR_ARTYKUL);
     const g = gazetaStan();
     if (g.kupioneData !== w.data) { g.kupione = {}; g.kupioneData = w.data; }
-    g.kupione[a.id] = true; saveState(); playSound('stamp'); renderGazeta(); renderGazetaSkrot();
+    g.kupione[a.id] = true; saveState(); playSound('stamp');
+    // pieczątka „Zapłacono” na paragonie, potem paragon odpada
+    const pg = document.getElementById('gz-paragon'), btn = document.querySelector('.gz-zaplata .gz-btn');
+    if (btn) btn.disabled = true;
+    if (pg) { pg.insertAdjacentHTML('beforeend', '<div class="gz-stempel">ZAPŁACONO<small>1,00 ZŁ</small></div>'); setTimeout(() => { renderGazeta(); renderGazetaSkrot(); }, 800); }
+    else { renderGazeta(); renderGazetaSkrot(); }
 }
 function czytajArtykul() {
     const w = gazetaWydanie; if (!w) return; const a = w.artykuly[gazetaIdx]; if (!a || !artykulDostepny(a, gazetaIdx)) return;
