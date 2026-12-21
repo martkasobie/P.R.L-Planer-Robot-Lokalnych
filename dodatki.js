@@ -337,12 +337,12 @@ function zakreslDzis() {
         const mx = (pkt[i][0] + pkt[i + 1][0]) / 2, my = (pkt[i][1] + pkt[i + 1][1]) / 2;
         dPath += ` Q${pkt[i][0].toFixed(1)} ${pkt[i][1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;
     }
-    const grub = (0.9 + r() * 0.4).toFixed(2), krycie = (0.45 + r() * 0.45).toFixed(2), koniec = (0.25 + r() * 0.5).toFixed(2);
+    const grub = (1.0 + r() * 0.35).toFixed(2), krycie = (0.6 + r() * 0.3).toFixed(2), koniec = (0.25 + r() * 0.5).toFixed(2);
     const kx = Math.cos(start + luk), ky = Math.sin(start + luk);
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', 'kal-marker'); svg.setAttribute('viewBox', '0 0 34 30'); svg.setAttribute('aria-hidden', 'true');
-    svg.innerHTML = `<defs><linearGradient id="kal-marker-g" x1="${(0.5 - kx / 2).toFixed(2)}" y1="${(0.5 - ky / 2).toFixed(2)}" x2="${(0.5 + kx / 2).toFixed(2)}" y2="${(0.5 + ky / 2).toFixed(2)}"><stop offset="0" stop-color="currentColor" stop-opacity="1"/><stop offset="1" stop-color="currentColor" stop-opacity="${koniec}"/></linearGradient></defs>`
-        + `<path d="${dPath}" fill="none" stroke="url(#kal-marker-g)" stroke-width="${grub}" stroke-linecap="round" opacity="${krycie}"/>`;
+    svg.innerHTML = `<defs><filter id="kal-olowek" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="${Math.floor(r() * 50)}" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="1.2"/></filter><linearGradient id="kal-marker-g" x1="${(0.5 - kx / 2).toFixed(2)}" y1="${(0.5 - ky / 2).toFixed(2)}" x2="${(0.5 + kx / 2).toFixed(2)}" y2="${(0.5 + ky / 2).toFixed(2)}"><stop offset="0" stop-color="currentColor" stop-opacity="1"/><stop offset="1" stop-color="currentColor" stop-opacity="${koniec}"/></linearGradient></defs>`
+        + `<path d="${dPath}" fill="none" stroke="url(#kal-marker-g)" stroke-width="${grub}" stroke-linecap="round" stroke-linejoin="round" opacity="${krycie}" filter="url(#kal-olowek)"/>`;
     c.appendChild(svg);
 }
 if (typeof renderCalendar === 'function') {
@@ -421,7 +421,8 @@ function renderKartki() {
         // Każda pieczątka "odbita" inaczej - wartości zależą od realizacji, więc przy odświeżeniu się nie zmieniają
         const realizacje = (state.redemptions || []).filter(r => String(r.date || '').startsWith(monthKey));
         const odbicie = seed => { let h = (Number(seed) || 1) >>> 0; const rnd = () => { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0; h ^= h >>> 16; return (h >>> 0) / 4294967296; };
-            return `--st-rot:${(-34 + rnd() * 32).toFixed(1)}deg;--st-dx:${(-3 + rnd() * 6).toFixed(1)}px;--st-dy:${(-2 + rnd() * 4).toFixed(1)}px;--st-sc:${(0.9 + rnd() * 0.12).toFixed(2)};--st-op:${(0.48 + rnd() * 0.16).toFixed(2)};--st-mx:${Math.round(10 + rnd() * 80)}%;--st-my:${Math.round(10 + rnd() * 80)}%;--st-ang:${Math.round(rnd() * 360)}deg;--st-ang2:${Math.round(80 + rnd() * 30)}deg;--st-fade:${(0.35 + rnd() * 0.4).toFixed(2)}`; };
+            const ct = () => (1 + rnd() * 5).toFixed(1) + '%';
+            return `--ct1:${ct()};--ct2:${ct()};--ct3:${ct()};--ct4:${ct()};--ct5:${ct()};--ct6:${ct()};--ct7:${ct()};--ct8:${ct()};--st-rot:${(-34 + rnd() * 32).toFixed(1)}deg;--st-dx:${(-3 + rnd() * 6).toFixed(1)}px;--st-dy:${(-2 + rnd() * 4).toFixed(1)}px;--st-sc:${(0.9 + rnd() * 0.12).toFixed(2)};--st-op:${(0.48 + rnd() * 0.16).toFixed(2)};--st-mx:${Math.round(10 + rnd() * 80)}%;--st-my:${Math.round(10 + rnd() * 80)}%;--st-ang:${Math.round(rnd() * 360)}deg;--st-ang2:${Math.round(80 + rnd() * 30)}deg;--st-fade:${(0.35 + rnd() * 0.4).toFixed(2)}`; };
         slots.forEach((el, k) => {
             const kind = kinds[k];
             el.className = 'kz-cp ' + (kind === 'kz-more' ? 'kz-active' : kind);
