@@ -1,24 +1,60 @@
 {
-  "data": "2026-12-21",
-  "wydrukowano": "2026-12-20T12:34:47.710Z",
+  "data": "2026-12-22",
+  "wydrukowano": "2026-12-21T15:44:24.852Z",
   "artykuly": [
     {
-      "id": "8b87568a582a",
-      "tytul": "Badanie: Polacy chcą weryfikacji informacji, Litwini zakazu dezinformacji, Szwedzi krytycznego myślenia",
-      "wstep": "W badaniu przeprowadzonym przez Uniwersytet SWPS w ramach międzynarodowego projektu ADAC.io respondentom przedstawiono po cztery losowo wybrane materiały z zestawu ośmiu przykładów FIMI, czyli skoordynowanych działań zagranicznych podmiotów mających na celu manipulowanie informacjami i wpływanie na opinię publiczną.",
-      "link": "https://naukawpolsce.pl/aktualnosci/news%2C116492%2Cbadanie-polacy-chca-weryfikacji-informacji-litwini-zakazu-dezinformacji",
+      "id": "2429ee18ec81",
+      "tytul": "Ekspert IDEAS: AI szkoli AI. Ryzykiem są „drogi na skróty”",
+      "wstep": "– To, co potrafią wygenerować jedne modele sztucznej inteligencji, wykorzystywane jest także do tego, żeby uczyć kolejne modele – powiedział w rozmowie z PAP dr Piotr Andruszkiewicz z Instytutu Badawczego IDEAS. Wyjaśnił, że wysokiej jakości dane z ogólnodostępnego internetu już się wyczerpują.",
+      "link": "https://naukawpolsce.pl/aktualnosci/news%2C116502%2Cekspert-ideas-ai-szkoli-ai-ryzykiem-sa-drogi-na-skroty.html",
       "zrodlo": "Nauka w Polsce",
       "jezyk": "pl",
-      "opublikowano": "2026-12-19T11:10:00.000Z"
+      "opublikowano": "2026-12-21T08:30:00.000Z"
     },
     {
-      "id": "68d805c6e6c1",
-      "tytul": "Łódzkie/ Archeolodzy odkryli jedne z najstarszych śladów człowieka w Europie Środkowej",
-      "wstep": "Odkryć, o których poinformował Uniwersytet Wrocławski (UWr), dokonano na Wyżynie Wieluńskiej w województwie łódzkim, czyli obszarze znanym dotychczas głównie ze stanowisk paleontologicznych.W latach 2023–2025 prace prowadził tam zespół pod kierownictwem prof. Andrzeja Wiśniewskiego z Instytutu Archeologii UWr.",
-      "link": "https://naukawpolsce.pl/aktualnosci/news%2C116497%2Clodzkie-archeolodzy-odkryli-jedne-z-najstarszych-sladow-czlowieka-w-europie",
+      "id": "998e86c8b3ea",
+      "tytul": "Polscy naukowcy szukają sposobu na powstrzymanie choroby, w której mięśnie zamieniają się w kości",
+      "wstep": "FOP (fibrodysplasia ossificans progressiva), czyli postępujące kostniejące zapalenie mięśni, to jedna z najrzadszych chorób genetycznych na świecie. Szacuje się, że występuje u jednej na 1-2 mln osób, a w Polsce jest zdiagnozowana u 25 pacjentów.W jej przebiegu organizm zamiast regenerować uszkodzone mięśnie i inne…",
+      "link": "https://naukawpolsce.pl/aktualnosci/news%2C116501%2Cpolscy-naukowcy-szukaja-sposobu-na-powstrzymanie-choroby-w-ktorej-miesnie",
       "zrodlo": "Nauka w Polsce",
       "jezyk": "pl",
-      "opublikowano": "2026-12-19T06:10:00.000Z"
+      "opublikowano": "2026-12-21T06:59:00.000Z"
+    },
+    {
+      "id": "aa7c1e2724ea",
+      "tytul": "Choinka z nieproszonymi gośćmi? Naukowcy apelują o zgłoszenia inwazyjnej mszycy",
+      "wstep": "",
+      "link": "https://naukawpolsce.pl/aktualnosci/news%2C116527%2Cchoinka-z-nieproszonymi-goscmi-naukowcy-apeluja-o-zgloszenia-inwazyjnej",
+      "zrodlo": "Nauka w Polsce",
+      "jezyk": "pl",
+      "opublikowano": "2026-12-21T06:11:23.000Z"
+    },
+    {
+      "id": "bc743a257b98",
+      "tytul": "Wirusolog: dostępne szczepionki chronią przed najnowszym wariantem koronawirusa",
+      "wstep": "Według danych Centrum e-Zdrowia zapadalność w Polsce na COVID-19 - od 7 do 13 grudnia - wyniosła 64,9 na 100 tys. mieszkańców, co oznacza około 23 tys. nowych zachorowań. Najczęściej chorują dzieci do 4. roku życia oraz osoby w wieku 30-34 lat.",
+      "link": "https://naukawpolsce.pl/aktualnosci/news%2C116528%2Cwirusolog-dostepne-szczepionki-chronia-przed-najnowszym-wariantem",
+      "zrodlo": "Nauka w Polsce",
+      "jezyk": "pl",
+      "opublikowano": "2026-12-21T06:03:00.000Z"
+    },
+    {
+      "id": "0208a82a947c",
+      "tytul": "W. Brytania/ Cienkowska - odnaleziony po latach starodruk Kopernika wróci do Polski",
+      "wstep": "- Mogę Państwu powiedzieć, że w zasadzie za moment wyjeżdża z ambasady i jedzie prosto do Krakowa. Myślę, że może nie (tuż) po świętach Bożego Narodzenia, bo jest to jednak okres urlopowy, ale możemy się spodziewać, że jak zostanie odpowiednio zabezpieczony, przejrzany przez konserwatorów, to pokażemy Państwu go na…",
+      "link": "https://naukawpolsce.pl/aktualnosci/news%2C116521%2Cw-brytania-cienkowska-odnaleziony-po-latach-starodruk-kopernika-wroci-do",
+      "zrodlo": "Nauka w Polsce",
+      "jezyk": "pl",
+      "opublikowano": "2026-12-21T06:01:23.000Z"
+    },
+    {
+      "id": "dcea5a5ae64a",
+      "tytul": "W poniedziałek rozpocznie się astronomiczna zima",
+      "wstep": "Pory roku można różnie definiować, np. kalendarzowo czy meteorologicznie. W przypadku astronomicznych pór roku ich datami granicznymi są momenty równonocy i przesileń. W tym roku przesilenie zimowe przypada w poniedziałek 21 grudnia o godzinie 21.50 polskiego czasu.",
+      "link": "https://naukawpolsce.pl/aktualnosci/news%2C116529%2Cw-poniedzialek-rozpocznie-sie-astronomiczna-zima.html",
+      "zrodlo": "Nauka w Polsce",
+      "jezyk": "pl",
+      "opublikowano": "2026-12-20T14:30:04.000Z"
     }
   ]
 }

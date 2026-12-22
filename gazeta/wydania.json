@@ -1,6 +1,66 @@
 {
   "wydania": [
     {
+      "data": "2026-12-23",
+      "wydrukowano": "2026-12-22T15:57:22.279Z",
+      "artykuly": [
+        {
+          "id": "34161d1d70ec",
+          "tytul": "Raport: Polska wciąż na pierwszym miejscu w Europie pod względem umieralności na raka pęcherza",
+          "wstep": "Jak przypominają we wstępie do zaktualizowanej niedawno publikacji Modern Healthcare Institute pt. „Rak pęcherza moczowego - jak poprawić wyniki leczenia i efektywność systemu”, w ciągu ostatniego ćwierćwiecza liczba zachorowań na raka pęcherza moczowego wzrosła o ponad połowę – do 7 239 przypadków rocznie, a liczba…",
+          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116504%2Craport-polska-wciaz-na-pierwszym-miejscu-w-europie-pod-wzgledem",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-22T08:01:00.000Z"
+        },
+        {
+          "id": "42a6a40094be",
+          "tytul": "Jak fale wodne mogą mijać przeszkodę bez odbić? Polski sposób na „pelerynę-niewidkę”",
+          "wstep": "– Uzyskujemy efekt, w którym fala, kiedy już przejdzie za przeszkodę, pozostaje niemal niezaburzona, jak gdyby tej przeszkody w ogóle nie było.– powiedział PAP dr Tomasz Bobiński z Politechniki Warszawskiej, kierownik projektu realizowanego w ramach grantu Sonata Narodowego Centrum Nauki.",
+          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116463%2Cjak-fale-wodne-moga-mijac-przeszkode-bez-odbic-polski-sposob-na-peleryne",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-22T07:10:00.000Z"
+        },
+        {
+          "id": "3c084b2f44ba",
+          "tytul": "Dolnośląskie/ Ekspert UPWr o tym, jak dbać o choinkę, by stała dłużej i co zrobić z nią po świętach",
+          "wstep": "Jak zaznaczył prof. Bąbelewski z Katedry Ogrodnictwa UPWr, zarówno choinki cięte, jak i doniczkowe należy trzymać z dala od źródeł ciepła, obniżyć temperaturę w pomieszczeniu oraz zadbać o wilgotność powietrza.",
+          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116537%2Cdolnoslaskie-ekspert-upwr-o-tym-jak-dbac-o-choinke-stala-dluzej-i-co-zrobic",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-22T07:01:00.000Z"
+        },
+        {
+          "id": "cf68ae2619f5",
+          "tytul": "Kraków: trzykrotny wzrost mocy obliczeniowej superkomputera Helios",
+          "wstep": "Na poniedziałkowej konferencji w Akademickim Centrum Komputerowym Cyfronet AGH w Krakowie podano, że Helios osiągnął prawie trzykrotny wzrost mocy obliczeniowej i jest obecnie najwydajniejszym superkomputerem w Europie Środkowo-Wschodniej oraz 54. pod tym względem na świecie.",
+          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116554%2Ckrakow-trzykrotny-wzrost-mocy-obliczeniowej-superkomputera-helios.html",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-22T06:30:00.000Z"
+        },
+        {
+          "id": "5723d5e65d1c",
+          "tytul": "Polskie firmy chcą rozwijać terminale satelitarne dla europejskiego systemu IRIS2",
+          "wstep": "Jak czytamy w przesłanej PAP informacji prasowej, chodzi o europejską inicjatywę IRIS2, która ma zapewnić europejskim użytkownikom bezpieczną łączność, także w sytuacjach kryzysowych jak np. przerwy w dostawach energii czy celowe uszkodzenie infrastruktury telekomunikacyjnej.",
+          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116536%2Cpolskie-firmy-chca-rozwijac-terminale-satelitarne-dla-europejskiego-systemu",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-22T06:10:00.000Z"
+        },
+        {
+          "id": "536acdc5efdb",
+          "tytul": "Wrocław/ Lekarze i inżynierowie budują nową perspektywę w leczeniu raka piersi",
+          "wstep": "Więcej operacji oszczędzających pierś, mniej amputacji piersi i powtórnych zabiegów, większe bezpieczeństwo oraz lepsza jakość życia pacjentek - to główne cele innowacyjnego projektu „SMART-Breast Fusion: System for Breast Cancer Localization and Surgical Decision Support”, realizowanego przez konsorcjum…",
+          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116549%2Cwroclaw-lekarze-i-inzynierowie-buduja-nowa-perspektywe-w-leczeniu-raka",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-21T19:01:00.000Z"
+        }
+      ]
+    },
+    {
       "data": "2026-12-22",
       "wydrukowano": "2026-12-21T15:44:24.852Z",
       "artykuly": [
@@ -123,48 +183,6 @@
           "zrodlo": "Nauka w Polsce",
           "jezyk": "pl",
           "opublikowano": "2026-12-18T06:49:00.000Z"
-        }
-      ]
-    },
-    {
-      "data": "2026-12-19",
-      "wydrukowano": "2026-12-18T12:58:53.248Z",
-      "artykuly": [
-        {
-          "id": "9c964f664382",
-          "tytul": "Podlaskie/ Trzy uczelnie będą szukać sposobów na depopulację i wykorzystanie AI w medycynie",
-          "wstep": "O pomysłach na wspólne, zaplanowane na 6 lat badania naukowe rektorzy Uniwersytetu Medycznego (UMB), Politechniki Białostockiej (PB) oraz Uniwersytetu w Białymstoku (UwB) opowiedzieli w czwartek na konferencji prasowej w Białymstoku.NEREI (North-East Reaserch Excellence Initiative) ma być jednym z działań UMB jako…",
-          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116490%2Cpodlaskie-trzy-uczelnie-beda-szukac-sposobow-na-depopulacje-i-wykorzystanie",
-          "zrodlo": "Nauka w Polsce",
-          "jezyk": "pl",
-          "opublikowano": "2026-12-18T07:02:00.000Z"
-        },
-        {
-          "id": "6e6235471771",
-          "tytul": "Gliwice/ 300 mln zł na pierwszy etap budowy szpitala uniwersyteckiego",
-          "wstep": "Przekazane uczelni obligacje mają sfinansować pierwszy etap przedsięwzięcia, obejmujący budowę budynku z centrum opieki ambulatoryjnej, zapleczem dydaktycznym i centrum symulacji medycznych. Znajdzie się w nim również infrastruktura techniczna dla całego kompleksu.",
-          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116491%2Cgliwice-300-mln-zl-na-pierwszy-etap-budowy-szpitala-uniwersyteckiego.html",
-          "zrodlo": "Nauka w Polsce",
-          "jezyk": "pl",
-          "opublikowano": "2026-12-18T07:01:00.000Z"
-        },
-        {
-          "id": "8553d6024d56",
-          "tytul": "Wielkopolska / Ślady neolitycznej osady i osiedla z epoki brązu odkryli archeolodzy pod Śremem",
-          "wstep": "Zamiast tradycyjnych wykopalisk naukowcy zastosowali nowoczesne metody teledetekcyjne, geofizyczne oraz analityczne badania powierzchniowe.- Celem naszych prac było bezinwazyjne rozpoznanie i zadokumentowanie stanu zachowania pięciu niemal całkowicie zniwelowanych przez wieloletnią orkę obiektów, odkrytych dzięki…",
-          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116480%2Cwielkopolska-slady-neolitycznej-osady-i-osiedla-z-epoki-brazu-odkryli",
-          "zrodlo": "Nauka w Polsce",
-          "jezyk": "pl",
-          "opublikowano": "2026-12-18T07:00:00.000Z"
-        },
-        {
-          "id": "8c54fddfc129",
-          "tytul": "Senat upamiętnił 100. rocznicę urodzin Marii Janion",
-          "wstep": "Maria Janion, urodzona 24 grudnia 1926 r. w Mońkach, zmarła 23 sierpnia 2020 r. w Warszawie.„Była jedną z wybitniejszych polskich humanistek, historyczek literatury i idei oraz krytyczek literackich, wybitną badaczką literatury polskiej i europejskiej, specjalizującą się zwłaszcza w romantyzmie, którego interpretację…",
-          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116488%2Csenat-upamietnil-100-rocznice-urodzin-marii-janion.html",
-          "zrodlo": "Nauka w Polsce",
-          "jezyk": "pl",
-          "opublikowano": "2026-12-18T06:50:00.000Z"
         }
       ]
     }
