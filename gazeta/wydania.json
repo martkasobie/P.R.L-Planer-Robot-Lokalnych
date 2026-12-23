@@ -1,6 +1,48 @@
 {
   "wydania": [
     {
+      "data": "2026-12-24",
+      "wydrukowano": "2026-12-23T11:37:38.360Z",
+      "artykuly": [
+        {
+          "id": "968db8c872d7",
+          "tytul": "Warszawa/ Pierwsza w Polsce operacja z wykorzystaniem robota da Vinci Single Port",
+          "wstep": "Zabieg z zakresu ginekologii przeprowadził w miniony piątek, 18 grudnia, płk dr n. med. Jacek Doniec, kierownik Centrum Chirurgii Robotycznej WIM-PIB, pierwszy w Polsce certyfikowany operator systemu da Vinci SP.",
+          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116563%2Cwarszawa-pierwsza-w-polsce-operacja-z-wykorzystaniem-robota-da-vinci-single",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-22T11:20:00.000Z"
+        },
+        {
+          "id": "458e10e7fec2",
+          "tytul": "Instytut Łączności: szansą Polski w kosmosie spójny łańcuch wartości, a nie jeden czempion",
+          "wstep": "Raport „Sektor kosmiczny 2026. Globalne trendy i technologiczny awans Polski”, dostępny na stronie instytutu, przygotowali eksperci Instytutu Łączności – Państwowego Instytutu Badawczego (IŁ-PIB): Joanna Kołodziejczyk, Tomasz Melaniuk oraz Paulina Obara.Jako główny wniosek wskazali, że „największą szansą Polski nie…",
+          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116550%2Cinstytut-lacznosci-szansa-polski-w-kosmosie-spojny-lancuch-wartosci-nie",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-22T11:20:00.000Z"
+        },
+        {
+          "id": "f2a6381c9552",
+          "tytul": "Katowice/ Pierwsze w kraju zabiegi wszczepienia elektrody nowej generacji chroniącej przed arytmią",
+          "wstep": "Dwa takie zabiegi wykonano w poniedziałek w Klinice Elektrokardiologii i Niewydolności Serca Śląskiego Uniwersytetu Medycznego, działającej w Górnośląskim Centrum Medycznym w Katowicach-Ochojcu.",
+          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116552%2Ckatowice-pierwsze-w-kraju-zabiegi-wszczepienia-elektrody-nowej-generacji",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-22T11:01:00.000Z"
+        },
+        {
+          "id": "e4c879485b7a",
+          "tytul": "Święta na własnych zasadach. Jak nie dać się złapać w pułapkę porównań i presji",
+          "wstep": "PAP: Nasz mózg daje się złapać na wyretuszowane życie tętniące w internecie. Nieustannie zestawiamy z nim nasze, które upływa bez większych upiększeń i w którym sok z buraków zawsze poplami białą koszulę. Dlaczego?",
+          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116553%2Cswieta-na-wlasnych-zasadach-jak-nie-dac-sie-zlapac-w-pulapke-porownan-i",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-22T10:20:00.000Z"
+        }
+      ]
+    },
+    {
       "data": "2026-12-23",
       "wydrukowano": "2026-12-22T15:57:22.279Z",
       "artykuly": [
@@ -141,48 +183,6 @@
           "zrodlo": "Nauka w Polsce",
           "jezyk": "pl",
           "opublikowano": "2026-12-19T06:10:00.000Z"
-        }
-      ]
-    },
-    {
-      "data": "2026-12-20",
-      "wydrukowano": "2026-12-19T12:28:31.361Z",
-      "artykuly": [
-        {
-          "id": "c57f4138aab8",
-          "tytul": "Badacze antropocenu z 14 krajów apelują: ocalcie Puszczę Białowieską dla przyszłych pokoleń",
-          "wstep": "W apelu do premiera Polski, minister klimatu i środowiska oraz wojewody podlaskiego naukowcy wezwali do utworzenia rezerwatu przyrody na powierzchni niemal 34 tys. hektarów na terenie Puszczy Białowieskiej.",
-          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116512%2Cbadacze-antropocenu-z-14-krajow-apeluja-ocalcie-puszcze-bialowieska-dla",
-          "zrodlo": "Nauka w Polsce",
-          "jezyk": "pl",
-          "opublikowano": "2026-12-18T12:50:00.000Z"
-        },
-        {
-          "id": "098284e52bc4",
-          "tytul": "Badania na terenie Polski mogą wyjaśniać popularność niektórych mitów, np. o bocianach przynoszących dzieci",
-          "wstep": "We wstępie do artykułu naukowcy zwrócili uwagę, że mity mogą kształtować wiarę ludzi w błędne związki przyczynowo-skutkowe i prowadzić do nieprzystosowawczych (nieadaptacyjnych) zmian w ich zachowaniu. Niektóre z mitów mogą jednak zawierać tzw. „ziarno prawdy” - chociaż nie kryją się za tym żadne siły nadprzyrodzone.",
-          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116467%2Cbadania-na-terenie-polski-moga-wyjasniac-popularnosc-niektorych-mitow-np-o",
-          "zrodlo": "Nauka w Polsce",
-          "jezyk": "pl",
-          "opublikowano": "2026-12-18T11:45:00.000Z"
-        },
-        {
-          "id": "33b3739a270a",
-          "tytul": "Fizyka miodu do piernika",
-          "wstep": "Przed świętami fizyk ma w kuchni pod dostatkiem pomysłów na doświadczenia. Może nawet zatrzymać się przy pierwszej łyżce miodu do piernika. Wystarczy spojrzeć, co robi cienka nitka spływająca powoli do miski. Jej dolny koniec hamuje przy zetknięciu z podłożem, ale z góry wciąż dopływa miód.",
-          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116429%2Cfizyka-miodu-do-piernika.html",
-          "zrodlo": "Nauka w Polsce",
-          "jezyk": "pl",
-          "opublikowano": "2026-12-18T08:10:00.000Z"
-        },
-        {
-          "id": "16a081a71e40",
-          "tytul": "Śląskie/ GZM: program wsparcia badań naukowych w ramach projektu kosmicznego w Wujku",
-          "wstep": "Kontekstem programu jest pomysł utworzenia centrum technologii kosmicznych na terenie likwidowanej kopalni Wujek w Katowicach, z wykorzystaniem infrastruktury naziemnej i podziemnej, m.in. korytarzy czy szybów. Projekt tzw.",
-          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116503%2Cslaskie-gzm-program-wsparcia-badan-naukowych-w-ramach-projektu-kosmicznego",
-          "zrodlo": "Nauka w Polsce",
-          "jezyk": "pl",
-          "opublikowano": "2026-12-18T06:49:00.000Z"
         }
       ]
     }
