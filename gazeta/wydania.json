@@ -1,6 +1,48 @@
 {
   "wydania": [
     {
+      "data": "2026-12-26",
+      "wydrukowano": "2026-12-25T15:49:16.019Z",
+      "artykuly": [
+        {
+          "id": "b2479f674009",
+          "tytul": "Ekspert: polskie święta Bożego Narodzenia pachną i smakują przyprawami korzennymi",
+          "wstep": "Farmaceuta, absolwent i doktorant Uniwersytetu Medycznego we Wrocławiu Aleksander Smakosz zajmuje się naukowo m.in. przyprawami, zapachami, żywnością. Prowadzi badania, ale też pisze bloga i przygotowuje wydawnictwa popularnonaukowe. W 2023 r.",
+          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116515%2Cekspert-polskie-swieta-bozego-narodzenia-pachna-i-smakuja-przyprawami",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-25T07:10:00.000Z"
+        },
+        {
+          "id": "fee5d595d55d",
+          "tytul": "Co wypada przy szefie? Naukowcy zbadali, jak kontrolujemy swoje zachowania w obecności innych",
+          "wstep": "Normy społeczne, czyli utarte zasady, według których ludzie zachowują się na co dzień, są gwarancją uporządkowanego i skoordynowanego życia społecznego. Wyznaczają oczekiwania i regulują wzajemne relacje.",
+          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116583%2Cco-wypada-przy-szefie-naukowcy-zbadali-jak-kontrolujemy-swoje-zachowania-w",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-24T08:01:00.000Z"
+        },
+        {
+          "id": "bf135be20423",
+          "tytul": "Dietetyczki: umiar i powrót do nawyków chronią przed skutkami świątecznego przejedzenia",
+          "wstep": "Dietetyk kliniczny dr Paulina Konrad zwróciła też uwagę, by w Wigilię nie siadać do stołu z pustym żołądkiem.Jak podkreśliły ekspertki ds. żywienia z łódzkiej uczelni, największą pułapką podczas świąt rzadko bywa sama wigilijna kolacja.",
+          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116581%2Cdietetyczki-umiar-i-powrot-do-nawykow-chronia-przed-skutkami-swiatecznego",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-24T07:10:00.000Z"
+        },
+        {
+          "id": "d4d44c25e397",
+          "tytul": "Można głosować na Archeologiczne Sensacje",
+          "wstep": "Plebiscyt organizowany jest przez redakcję czasopisma „Archeologia Żywa”.",
+          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116599%2Cmozna-glosowac-na-archeologiczne-sensacje.html",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-23T13:10:00.000Z"
+        }
+      ]
+    },
+    {
       "data": "2026-12-25",
       "wydrukowano": "2026-12-24T17:20:24.608Z",
       "artykuly": [
@@ -178,66 +220,6 @@
           "zrodlo": "Nauka w Polsce",
           "jezyk": "pl",
           "opublikowano": "2026-12-21T19:01:00.000Z"
-        }
-      ]
-    },
-    {
-      "data": "2026-12-22",
-      "wydrukowano": "2026-12-21T15:44:24.852Z",
-      "artykuly": [
-        {
-          "id": "2429ee18ec81",
-          "tytul": "Ekspert IDEAS: AI szkoli AI. Ryzykiem są „drogi na skróty”",
-          "wstep": "– To, co potrafią wygenerować jedne modele sztucznej inteligencji, wykorzystywane jest także do tego, żeby uczyć kolejne modele – powiedział w rozmowie z PAP dr Piotr Andruszkiewicz z Instytutu Badawczego IDEAS. Wyjaśnił, że wysokiej jakości dane z ogólnodostępnego internetu już się wyczerpują.",
-          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116502%2Cekspert-ideas-ai-szkoli-ai-ryzykiem-sa-drogi-na-skroty.html",
-          "zrodlo": "Nauka w Polsce",
-          "jezyk": "pl",
-          "opublikowano": "2026-12-21T08:30:00.000Z"
-        },
-        {
-          "id": "998e86c8b3ea",
-          "tytul": "Polscy naukowcy szukają sposobu na powstrzymanie choroby, w której mięśnie zamieniają się w kości",
-          "wstep": "FOP (fibrodysplasia ossificans progressiva), czyli postępujące kostniejące zapalenie mięśni, to jedna z najrzadszych chorób genetycznych na świecie. Szacuje się, że występuje u jednej na 1-2 mln osób, a w Polsce jest zdiagnozowana u 25 pacjentów.W jej przebiegu organizm zamiast regenerować uszkodzone mięśnie i inne…",
-          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116501%2Cpolscy-naukowcy-szukaja-sposobu-na-powstrzymanie-choroby-w-ktorej-miesnie",
-          "zrodlo": "Nauka w Polsce",
-          "jezyk": "pl",
-          "opublikowano": "2026-12-21T06:59:00.000Z"
-        },
-        {
-          "id": "aa7c1e2724ea",
-          "tytul": "Choinka z nieproszonymi gośćmi? Naukowcy apelują o zgłoszenia inwazyjnej mszycy",
-          "wstep": "",
-          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116527%2Cchoinka-z-nieproszonymi-goscmi-naukowcy-apeluja-o-zgloszenia-inwazyjnej",
-          "zrodlo": "Nauka w Polsce",
-          "jezyk": "pl",
-          "opublikowano": "2026-12-21T06:11:23.000Z"
-        },
-        {
-          "id": "bc743a257b98",
-          "tytul": "Wirusolog: dostępne szczepionki chronią przed najnowszym wariantem koronawirusa",
-          "wstep": "Według danych Centrum e-Zdrowia zapadalność w Polsce na COVID-19 - od 7 do 13 grudnia - wyniosła 64,9 na 100 tys. mieszkańców, co oznacza około 23 tys. nowych zachorowań. Najczęściej chorują dzieci do 4. roku życia oraz osoby w wieku 30-34 lat.",
-          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116528%2Cwirusolog-dostepne-szczepionki-chronia-przed-najnowszym-wariantem",
-          "zrodlo": "Nauka w Polsce",
-          "jezyk": "pl",
-          "opublikowano": "2026-12-21T06:03:00.000Z"
-        },
-        {
-          "id": "0208a82a947c",
-          "tytul": "W. Brytania/ Cienkowska - odnaleziony po latach starodruk Kopernika wróci do Polski",
-          "wstep": "- Mogę Państwu powiedzieć, że w zasadzie za moment wyjeżdża z ambasady i jedzie prosto do Krakowa. Myślę, że może nie (tuż) po świętach Bożego Narodzenia, bo jest to jednak okres urlopowy, ale możemy się spodziewać, że jak zostanie odpowiednio zabezpieczony, przejrzany przez konserwatorów, to pokażemy Państwu go na…",
-          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116521%2Cw-brytania-cienkowska-odnaleziony-po-latach-starodruk-kopernika-wroci-do",
-          "zrodlo": "Nauka w Polsce",
-          "jezyk": "pl",
-          "opublikowano": "2026-12-21T06:01:23.000Z"
-        },
-        {
-          "id": "dcea5a5ae64a",
-          "tytul": "W poniedziałek rozpocznie się astronomiczna zima",
-          "wstep": "Pory roku można różnie definiować, np. kalendarzowo czy meteorologicznie. W przypadku astronomicznych pór roku ich datami granicznymi są momenty równonocy i przesileń. W tym roku przesilenie zimowe przypada w poniedziałek 21 grudnia o godzinie 21.50 polskiego czasu.",
-          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116529%2Cw-poniedzialek-rozpocznie-sie-astronomiczna-zima.html",
-          "zrodlo": "Nauka w Polsce",
-          "jezyk": "pl",
-          "opublikowano": "2026-12-20T14:30:04.000Z"
         }
       ]
     }
