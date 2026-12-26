@@ -949,3 +949,75 @@ function prlAfterEnter() {
     applyNightMode();
     if (stateLoaded && state.lastDT !== todayYmd()) openDziennik(true); else maybeBackupReminder();
 }
+
+// ===== WIDOKI: pasek boczny (komputer) / szuflada (telefon) i nagłówek aplikacji =====
+const WB_IKONY = {
+    dzis: '<path d="M4 10l8-6 8 6v10H4z"/><path d="M10 20v-6h4v6"/>',
+    kalendarz: '<rect x="4" y="5" width="16" height="15" rx="1"/><path d="M4 9h16M8 3v4M16 3v4"/>',
+    kartka: '<rect x="4" y="6" width="16" height="12" rx="1"/><path d="M10 6v12" stroke-dasharray="2 2"/>',
+    gazeta: '<rect x="4" y="5" width="16" height="14" rx="1"/><path d="M7 9h10M7 12h10M7 15h6"/>',
+    dziennik: '<rect x="3" y="7" width="18" height="11" rx="1"/><circle cx="8.5" cy="12.5" r="2"/><circle cx="15.5" cy="12.5" r="2"/>',
+    tablica: '<rect x="4" y="4" width="16" height="16" rx="1"/><circle cx="9" cy="9" r="1.2"/><path d="M8 14h8M8 17h5"/>',
+    akta: '<path d="M4 6h6l2 2h8v11H4z"/>',
+    cele: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>',
+    samokrytyka: '<path d="M6 4h12v16H6z"/><path d="M9 9l2 2 4-4"/>',
+    pieczatki: '<path d="M9 4h6v6l3 3H6l3-3z"/><path d="M5 17h14v3H5z"/>',
+    kopie: '<path d="M7 4h10v16H7z"/><path d="M10 8h4M10 12h4"/><path d="M4 7v13h10"/>',
+    szukaj: '<circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/>',
+    noc: '<path d="M15 4a8 8 0 1 0 5 12A7 7 0 0 1 15 4z"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>'
+};
+const wbIk = (n, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${WB_IKONY[n]}</svg>`;
+// widoki na stronie (data-w) i okienka otwierane z menu
+const WB_MENU = [
+    ['Na co dzień', [['dzis', 'Dziś'], ['kalendarz', 'Kalendarz'], ['kartka', 'Kartka zaopatrzenia']]],
+    ['Do czytania', [['gazeta', 'Przegląd Poranny', () => openGazeta()], ['dziennik', 'Radiowęzeł', () => openDziennik(false)]]],
+    ['Biuro', [['tablica', 'Tablica ogłoszeń'], ['akta', 'Akta i notatki'], ['cele', 'Plan długoterminowy'], ['samokrytyka', 'Samokrytyka'], ['pieczatki', 'Pieczątki']]],
+    ['Ustawienia', [['kopie', 'Kopie zapasowe']]]
+];
+const WB_NAZWY = Object.fromEntries(WB_MENU.flatMap(g => g[1]).map(([k, n]) => [k, n]));
+let wbWidok = 'dzis';
+function wbData() {
+    try { return new Date().toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) { return ''; }
+}
+function wbUstaw(w, zapisz = true) {
+    if (!WB_NAZWY[w] || w === 'gazeta' || w === 'dziennik') w = 'dzis';
+    wbWidok = w;
+    document.body.dataset.widok = w;
+    document.querySelectorAll('[data-w]').forEach(el => el.classList.toggle('wb-pokaz', el.dataset.w.split(' ').includes(w)));
+    document.querySelectorAll('#uklad > div').forEach(k => k.classList.toggle('wb-pusta', !k.querySelector('.wb-pokaz')));
+    document.querySelectorAll('.wb-it[data-k]').forEach(b => b.classList.toggle('akt', b.dataset.k === w));
+    const t = document.getElementById('wb-tyt'); if (t) t.innerHTML = `<b>${WB_NAZWY[w]}</b><span>${wbData()}</span>`;
+    if (zapisz) { try { localStorage.setItem('prl_widok', w); } catch (e) {} }
+    window.scrollTo({ top: 0 });
+    // kalendarz i wykres liczą rozmiary dopiero, gdy są widoczne
+    if (w === 'kalendarz' || w === 'dzis') { try { if (typeof renderCalendar === 'function') renderCalendar(); } catch (e) {} }
+    if (w === 'cele') { try { if (typeof renderPlans === 'function') renderPlans(); } catch (e) {} }
+}
+function wbSzuflada(otworz) { document.body.classList.toggle('wb-otwarte', otworz); }
+function wbStart() {
+    if (document.querySelector('.wb-side')) return;
+    const side = document.createElement('nav');
+    side.className = 'wb-side'; side.setAttribute('aria-label', 'Działy aplikacji');
+    side.innerHTML = `<div class="wb-logo">P.R.L.<small>Planer Robót Lokalnych</small></div>` + WB_MENU.map(([gr, it]) =>
+        `<div class="wb-gr">${gr}</div>` + it.map(([k, n, f]) => `<button class="wb-it" ${f ? `data-o="${k}"` : `data-k="${k}"`}>${wbIk(k)}<span>${n}</span>${f ? '<span class="wb-x">okno</span>' : ''}</button>`).join('')).join('');
+    const cien = document.createElement('div'); cien.className = 'wb-cien'; cien.onclick = () => wbSzuflada(false);
+    const top = document.createElement('div'); top.className = 'wb-top';
+    top.innerHTML = `<button class="wb-ib wb-menu" aria-label="Menu" onclick="wbSzuflada(true)">${wbIk('menu', 20)}</button>
+        <div class="wb-tyt" id="wb-tyt"></div>
+        <button class="wb-ib" aria-label="Szukaj" onclick="openSearch()">${wbIk('szukaj')}</button>
+        <button class="wb-ib" aria-label="Tryb nocny" onclick="cycleNightMode()">${wbIk('noc')}</button>`;
+    document.body.prepend(cien); document.body.prepend(side);
+    const main = document.getElementById('main-app-container'); main.parentNode.insertBefore(top, main);
+    side.addEventListener('click', e => {
+        const b = e.target.closest('.wb-it'); if (!b) return;
+        wbSzuflada(false);
+        if (b.dataset.k) wbUstaw(b.dataset.k);
+        else { const f = WB_MENU.flatMap(g => g[1]).find(x => x[0] === b.dataset.o); if (f && f[2]) f[2](); }
+    });
+    document.body.classList.add('widoki');
+    let w = 'dzis'; try { w = localStorage.getItem('prl_widok') || 'dzis'; } catch (e) {}
+    wbUstaw(w, false);
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wbStart); else wbStart();

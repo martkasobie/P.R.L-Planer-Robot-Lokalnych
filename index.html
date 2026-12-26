@@ -327,6 +327,42 @@
         .gz-kropka.akt { background: #1c1917; }
         .gz-kropka.platny { border-color: #8c1c1c; }
         .gz-kropka.platny.akt { background: #8c1c1c; }
+        /* ===== WIDOKI: pasek boczny i nagłówek aplikacji ===== */
+        .wb-top, .wb-side, .wb-cien { display: none; }
+        body.widoki .wb-top { display: flex; position: sticky; top: 0; z-index: 60; align-items: center; gap: 8px; background: #8c1c1c; color: #f1ebdd; padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.35); }
+        .wb-top .wb-tyt { flex: 1; min-width: 0; line-height: 1.15; }
+        .wb-top .wb-tyt b { display: block; font-family: 'Oswald', sans-serif; font-size: 17px; letter-spacing: 2px; text-transform: uppercase; }
+        .wb-top .wb-tyt span { font-family: 'Courier Prime', 'Courier New', monospace; font-size: 10px; opacity: 0.85; }
+        .wb-ib { width: 38px; height: 38px; border-radius: 9px; background: rgba(0,0,0,0.2); border: none; color: inherit; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none; transition: background .15s, transform .1s; }
+        .wb-ib:hover { background: rgba(0,0,0,0.32); } .wb-ib:active { background: rgba(0,0,0,0.45); transform: scale(0.95); }
+        body.widoki .wb-side { display: flex; position: fixed; top: 0; bottom: 0; left: 0; width: 232px; z-index: 80; background: #2f2b28; color: #e7e1d6; padding: calc(14px + env(safe-area-inset-top, 0px)) 10px 14px; flex-direction: column; gap: 2px; overflow-y: auto; transform: translateX(-102%); transition: transform .22s ease; box-shadow: 4px 0 14px rgba(0,0,0,0.4); }
+        body.wb-otwarte .wb-side { transform: none; }
+        body.widoki .wb-cien { display: block; position: fixed; inset: 0; z-index: 75; background: rgba(28,25,23,0.5); opacity: 0; pointer-events: none; transition: opacity .2s; }
+        body.wb-otwarte .wb-cien { opacity: 1; pointer-events: auto; }
+        .wb-logo { font-family: 'Oswald', sans-serif; font-size: 22px; font-weight: 700; letter-spacing: 3px; padding: 0 10px; color: #f1ebdd; }
+        .wb-logo small { display: block; font-family: 'Courier Prime', 'Courier New', monospace; font-size: 10px; font-weight: 400; letter-spacing: 0; color: #a8a29e; margin-bottom: 4px; }
+        .wb-gr { font-family: 'Courier Prime', 'Courier New', monospace; font-size: 10px; letter-spacing: 1px; color: #a8a29e; margin: 12px 10px 3px; text-transform: uppercase; }
+        .wb-it { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; font-family: 'Oswald', sans-serif; font-size: 14px; letter-spacing: .5px; color: #d6cfc2; background: none; border: none; width: 100%; text-align: left; cursor: pointer; transition: background .15s, color .15s; }
+        .wb-it svg { flex: none; opacity: .9; }
+        .wb-it:hover { background: rgba(255,255,255,0.07); color: #f1ebdd; }
+        .wb-it:active { background: rgba(255,255,255,0.12); }
+        .wb-it.akt { background: #8c1c1c; color: #f1ebdd; }
+        .wb-it .wb-x { margin-left: auto; font-family: 'Courier Prime', 'Courier New', monospace; font-size: 10px; color: #a8a29e; }
+        .wb-it.akt .wb-x { color: #f1ebdd; }
+        body.widoki [data-w]:not(.wb-pokaz) { display: none !important; }
+        body.widoki:not([data-widok="dzis"]) #uklad { display: block; }
+        body.widoki:not([data-widok="dzis"]) #uklad > div { max-width: 720px; margin: 0 auto; }
+        body.widoki #uklad > div.wb-pusta { display: none; }
+        body.widoki [data-w].wb-pokaz { margin-top: 0 !important; }
+        body.widoki .paper-sheet { min-height: calc(100vh - 92px); }
+        .wb-top .wb-tyt b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        body.widoki #main-app-container { justify-content: flex-start !important; padding-top: 12px; padding-bottom: 24px; }
+        @media (min-width: 1024px) {
+            body.widoki .wb-side { transform: none; box-shadow: none; }
+            body.widoki .wb-cien, body.widoki .wb-menu { display: none !important; }
+            body.widoki .wb-top, body.widoki #main-app-container { margin-left: 232px; width: auto; }
+            body.widoki #main-app-container { padding-right: 16px; padding-left: 16px; }
+        }
         /* DZIENNIK – kaseta z radiowęzła */
         #dt-modal .app-modal-window { background: #e8e1d2; border-color: #8f8778; color: #1c1917; max-width: 440px; width: 94%; padding: 14px; text-align: left; }
         .dz-kas { background: #3f3a36; border-radius: 8px; padding: 10px 12px 12px; margin-bottom: 12px; position: relative; box-shadow: inset 0 1px 0 rgba(255,255,255,0.15); }
@@ -675,9 +711,9 @@
     <main id="main-app-container" class="flex flex-col items-center justify-start md:justify-center px-2 md:px-4 min-h-screen w-full">
         <div class="paper-sheet w-full max-w-5xl p-3 sm:p-6 md:p-12 relative">
             <div class="paper-dirt"></div>
-            <div id="quote-banner" class="quote-banner" onclick="cycleQuote()" title="Kliknij, aby zmienić hasło"></div>
+            <div data-w="dzis" id="quote-banner" class="quote-banner" onclick="cycleQuote()" title="Kliknij, aby zmienić hasło"></div>
 
-            <header class="flex flex-col md:flex-row gap-8 mb-6 border-b-2 border-dashed border-[#57534e] pb-4 relative z-10">
+            <header data-w="dzis" class="flex flex-col md:flex-row gap-8 mb-6 border-b-2 border-dashed border-[#57534e] pb-4 relative z-10">
                 <div class="relative shrink-0 mx-auto md:mx-0 mt-4">
                     <div class="wire-clip-container"><div class="wire-clip-part clip-outer"></div><div class="wire-clip-part clip-inner"></div></div>
                     <div class="w-32 h-40 bg-[#cfc6b8] border border-gray-600 shadow-md relative rotate-[-2deg] flex items-center justify-center overflow-hidden cursor-pointer group" onclick="document.getElementById('photo-upload').click()">
@@ -711,15 +747,15 @@
                 </div>
             </header>
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div id="uklad" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
                 <div class="lg:col-span-7 space-y-6 relative z-10">
                     
-                    <div class="corkboard">
+                    <div data-w="tablica" class="corkboard">
                         <h3 class="text-sm font-bold uppercase mb-2 text-[#1c1917] text-center border-b-2 border-[#1c1917] pb-1 font-['Oswald'] drop-shadow-sm">Tablica Ogłoszeń (Przypięte Akta)</h3>
                         <div class="pinned-note-container p-4 text-center"></div>
                     </div>
 
-                    <div id="czyn-swipe-zone" class="touch-pan-y">
+                    <div data-w="dzis" id="czyn-swipe-zone" class="touch-pan-y">
                         <div class="flex items-end gap-2 mb-2 justify-between">
                             <h3 class="text-xl font-bold uppercase border-b-4 border-[#1c1917] inline-block pr-4">Czyn Społeczny</h3>
                         </div>
@@ -749,9 +785,9 @@
                         </div>
                     </div>
 
-                    <div id="gazeta-skrot" class="gz-skrot" onclick="openGazeta()" role="button" aria-label="Otwórz gazetę"></div>
+                    <div data-w="dzis" id="gazeta-skrot" class="gz-skrot" onclick="openGazeta()" role="button" aria-label="Otwórz gazetę"></div>
                     
-                    <div class="mt-6">
+                    <div class="mt-6" data-w="kartka">
                     <div id="kartki-section" class="kz-section">
                         <div class="kz-ticket" role="img" aria-label="Kartka zaopatrzenia na zachcianki">
                             <div class="kz-cp" data-slot="1"></div><div class="kz-cp" data-slot="2"></div><div class="kz-cp" data-slot="3"></div><div class="kz-cp" data-slot="4"></div><div class="kz-cp" data-slot="5"></div><div class="kz-cp" data-slot="6"></div><div class="kz-cp" data-slot="7"></div><div class="kz-cp" data-slot="8"></div><div class="kz-cp" data-slot="9"></div><div class="kz-cp" data-slot="10"></div><div class="kz-cp" data-slot="11"></div><div class="kz-cp" data-slot="12"></div>
@@ -778,12 +814,12 @@
                     </div>
                     </div>
 
-                    <div class="mt-4 border-t-2 border-dashed border-[#57534e] pt-6 pb-2">
+                    <div data-w="akta" class="mt-4 border-t-2 border-dashed border-[#57534e] pt-6 pb-2">
                         <h3 class="text-sm font-bold uppercase text-[#8c1c1c] mb-3 pl-2 border-l-4 border-[#8c1c1c]">Zarządzanie Aktami</h3>
                         <button onclick="setTimeout(() => this.blur(), 100); openModalUI('archive-fullscreen')" class="w-full transition shadow-[6px_6px_0px_rgba(0,0,0,0.4)] active:translate-y-1 active:shadow-[3px_3px_0px_rgba(0,0,0,0.6)] md:hover:translate-y-1 md:hover:shadow-[3px_3px_0px_rgba(0,0,0,0.6)] overflow-hidden border-4 border-[#1a1a1a] bg-[#292524] p-0 cursor-pointer mb-4"><img src="tablicanotatek.png" alt="Notatnik Archiwalny" class="w-full h-auto block"></button>
                     </div>
 
-                    <div class="mt-6 border-t-4 double border-gray-500 pt-4 bg-[#fefce840] p-4 shadow-inner relative">
+                    <div data-w="cele" class="mt-6 border-t-4 double border-gray-500 pt-4 bg-[#fefce840] p-4 shadow-inner relative">
                         <div class="flex justify-between items-center mb-2"><h3 class="text-lg font-bold uppercase text-[#8c1c1c] flex items-center gap-2">Plan Długoterminowy</h3><span class="text-[9px] uppercase font-bold border border-[#8c1c1c] px-1 text-[#8c1c1c]">Wykres Postępu</span></div>
                         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-4 bg-gray-300 p-2 border border-gray-500 gap-2 sm:gap-0">
                             <div class="flex flex-col w-full sm:w-2/3"><span class="text-[9px] font-bold uppercase text-gray-800">WARTOŚĆ WSADU (Dodaj/Odejmij):</span><div class="flex items-center"><input type="number" id="global-increment-input" class="w-full h-8 bg-white border border-gray-500 p-1 font-bold text-center font-mono outline-none" value="10"></div></div>
@@ -795,7 +831,7 @@
                 </div>
 
                 <div class="lg:col-span-5 space-y-6 relative z-10">
-                    <div id="calendar-swipe-zone" class="kal-scienny bg-white/30 p-2 border border-gray-500 shadow-sm relative touch-pan-y">
+                    <div data-w="kalendarz dzis" id="calendar-swipe-zone" class="kal-scienny bg-white/30 p-2 border border-gray-500 shadow-sm relative touch-pan-y">
                         <div class="absolute -top-2 left-1/2 transform -translate-x-1/2 w-3 h-3 rounded-full bg-[#444] border-2 border-[#222] shadow-[2px_3px_5px_rgba(0,0,0,0.5)] z-20"></div>
                         <div class="kal-pasek flex justify-between items-center mb-2 border-b border-gray-500 pb-1 mt-2">
                             <button onclick="changeMonth(-1)" class="font-bold hover:text-[#8c1c1c] active:text-[#8c1c1c] px-2 text-lg hover:bg-gray-300 active:bg-gray-300 transition">&lt;</button>
@@ -812,19 +848,19 @@
                         <p class="text-[8px] text-center mt-2 text-gray-600 uppercase leading-tight">Wskazówka: Możesz przewijać miesiące palcem ↔<br>lub kliknąć w miesiąc u góry.</p>
                     </div>
                     
-                    <div class="border-2 border-gray-500 p-3 bg-white/20 relative shadow-sm">
+                    <div data-w="samokrytyka" class="border-2 border-gray-500 p-3 bg-white/20 relative shadow-sm">
                     <div><h3 class="text-sm font-bold uppercase mb-1">PROTOKÓŁ SAMOKRYTYKI</h3><div class="border border-gray-500 p-3 bg-white/30"><label class="sc-label">PRZEDMIOT UCHYBIENIA:</label><select id="sc-subject" class="sc-input"><option value="lenistwo">LENISTWO</option><option value="media">DYWERSJA UWAGI PRZEZ MEDIA KOLOROWE</option><option value="rzeczywistosc">STANOWCZA ODMOWA WSPÓŁPRACY Z RZECZYWISTOŚCIĄ</option><option value="wola">CHWILOWY NIEDOWŁAD WOLI</option></select><label class="sc-label">OPIS CZYNU:</label><input type="text" id="sc-desc" class="sc-input selectable-text" placeholder="Co poszło nie tak?"><label class="sc-label">UZASADNIENIE IDEOWE:</label><input type="text" id="sc-reason" class="sc-input selectable-text" placeholder="Dlaczego?"><label class="sc-label">DEKLARACJA POPRAWY:</label><input type="text" id="sc-fix" class="sc-input selectable-text" placeholder="Obietnica na jutro"><button onclick="submitSelfCriticism()" class="w-full bg-[#8c1c1c] text-white border-2 border-[#3d0808] font-bold py-1 text-xs hover:bg-[#631212] active:bg-[#631212] transition mt-2 font-['Oswald'] tracking-wider uppercase">Złóż raport</button></div></div>
                     <div class="mt-4"><h3 class="text-sm font-bold uppercase mb-1">ARCHIWUM PRZEWINIEŃ:</h3><ul id="sc-history-list" class="space-y-2 max-h-40 overflow-y-auto pr-1 custom-scrollbar border-t border-gray-500 pt-2"></ul></div>
                     </div>
 
-                    <div class="border-2 border-gray-500 p-4 bg-[#cfc6b8] relative">
+                    <div data-w="pieczatki" class="border-2 border-gray-500 p-4 bg-[#cfc6b8] relative">
                         <div class="flex flex-col gap-2 mb-2 border-b border-gray-500 pb-2"><span class="text-[10px] font-bold uppercase">Tryb stemplowania:</span><div class="flex gap-2"><label class="flex items-center cursor-pointer"><input type="radio" name="stampMode" value="manual" onchange="setStampMode('manual')" class="mr-1 accent-[#8c1c1c]"><span class="text-[10px] font-mono">Inicjatywa Własna</span></label><label class="flex items-center cursor-pointer"><input type="radio" name="stampMode" value="random" onchange="setStampMode('random')" class="mr-1 accent-[#8c1c1c]"><span class="text-[10px] font-mono">Przydział Centralny</span></label></div></div>
                         <div class="flex justify-between items-center bg-[#292524] text-[#e7e5e4] px-2 py-1 mb-3"><h3 class="text-xs font-bold uppercase">Pieczątki:</h3></div>
                         <div class="grid grid-cols-2 gap-2 max-h-80 overflow-y-auto pr-1 custom-scrollbar transition-opacity duration-300" id="stamps-gallery"></div>
                         <p class="text-[9px] mt-2 text-center leading-tight border-t border-gray-500 pt-2"><span class="font-bold">ZASADY:</span> wszystkie wzory są dostępne bezpłatnie.</p>
                     </div>
 
-                    <div class="border-2 border-gray-500 p-4 bg-white/30 relative shadow-sm">
+                    <div data-w="kopie" class="border-2 border-gray-500 p-4 bg-white/30 relative shadow-sm">
                         <h3 class="text-sm font-bold uppercase text-[#44403c] mb-2 pl-2 border-l-4 border-[#44403c]">Bezpieczeństwo Danych</h3>
                         <div class="flex flex-row gap-2"><button onclick="exportData()" class="flex-1 bg-[#292524] text-[#dcd0c0] font-bold text-[10px] uppercase border border-[#1a1a1a] py-2 shadow-sm hover:bg-black active:bg-black transition">POBIERZ KOPIĘ</button><button onclick="document.getElementById('import-upload').click()" class="flex-1 bg-[#dcd0c0] text-[#1a1a1a] font-bold text-[10px] uppercase border border-[#1a1a1a] py-2 shadow-sm hover:bg-gray-300 active:bg-gray-300 transition">WGRAJ KOPIĘ</button><input type="file" id="import-upload" class="hidden" accept=".json" onchange="importData(this)"></div>
                         <div class="flex flex-row gap-2 mt-2"><button id="btn-share-backup" onclick="shareBackup()" class="hidden flex-1 bg-[#44403c] text-white font-bold text-[10px] uppercase border border-[#1a1a1a] py-2 shadow-sm hover:bg-[#2f2c29] active:bg-[#2f2c29] transition">WYŚLIJ KOPIĘ (Dysk, e-mail)</button><button onclick="openBackups()" class="flex-1 bg-white/60 text-[#1a1a1a] font-bold text-[10px] uppercase border border-[#1a1a1a] py-2 shadow-sm hover:bg-white active:bg-white transition">KOPIE AUTOMATYCZNE</button></div>
