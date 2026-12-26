@@ -953,6 +953,8 @@ function prlAfterEnter() {
 // ===== WIDOKI: pasek boczny (komputer) / szuflada (telefon) i nagłówek aplikacji =====
 const WB_IKONY = {
     dzis: '<path d="M4 10l8-6 8 6v10H4z"/><path d="M10 20v-6h4v6"/>',
+    dyscyplina: '<rect x="6" y="3" width="12" height="18" rx="1"/><path d="M9 7h6M9 11h6M9 15h3"/>',
+    kuchnia: '<path d="M5 11h14v6a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/><path d="M3 11h18M9 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/>',
     kalendarz: '<rect x="4" y="5" width="16" height="15" rx="1"/><path d="M4 9h16M8 3v4M16 3v4"/>',
     kartka: '<rect x="4" y="6" width="16" height="12" rx="1"/><path d="M10 6v12" stroke-dasharray="2 2"/>',
     gazeta: '<rect x="4" y="5" width="16" height="14" rx="1"/><path d="M7 9h10M7 12h10M7 15h6"/>',
@@ -971,9 +973,9 @@ const WB_IKONY = {
 const wbIk = (n, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${WB_IKONY[n]}</svg>`;
 // widoki na stronie (data-w) i okienka otwierane z menu
 const WB_MENU = [
-    ['Na co dzień', [['dzis', 'Dziś'], ['kalendarz', 'Kalendarz'], ['kartka', 'Kartka zaopatrzenia']]],
+    ['Na co dzień', [['dzis', 'Dziś'], ['dyscyplina', 'Dyscyplina'], ['kuchnia', 'Kuchnia'], ['kalendarz', 'Kalendarz'], ['kartka', 'Kartka zaopatrzenia']]],
     ['Do czytania', [['gazeta', 'Przegląd Poranny', () => openGazeta()], ['dziennik', 'Radiowęzeł', () => openDziennik(false)]]],
-    ['Biuro', [['tablica', 'Tablica ogłoszeń'], ['akta', 'Akta i notatki'], ['cele', 'Plan długoterminowy'], ['samokrytyka', 'Samokrytyka'], ['pieczatki', 'Pieczątki']]],
+    ['Biuro', [['akta', 'Akta i notatki'], ['cele', 'Plan długoterminowy'], ['samokrytyka', 'Samokrytyka'], ['pieczatki', 'Pieczątki']]],
     ['Ustawienia', [['kopie', 'Kopie zapasowe']]]
 ];
 const WB_NAZWY = Object.fromEntries(WB_MENU.flatMap(g => g[1]).map(([k, n]) => [k, n]));
@@ -993,6 +995,7 @@ function wbUstaw(w, zapisz = true) {
     window.scrollTo({ top: 0 });
     // kalendarz i wykres liczą rozmiary dopiero, gdy są widoczne
     if (w === 'kalendarz' || w === 'dzis') { try { if (typeof renderCalendar === 'function') renderCalendar(); } catch (e) {} }
+    if (w === 'dyscyplina' || w === 'kuchnia') { try { if (typeof modulyRender === 'function') modulyRender(); } catch (e) {} }
     if (w === 'cele') { try { if (typeof renderPlans === 'function') renderPlans(); } catch (e) {} }
 }
 function wbSzuflada(otworz) { document.body.classList.toggle('wb-otwarte', otworz); }
