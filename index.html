@@ -458,6 +458,8 @@
         .m-dni label input { display: none; } .m-dni label span { display: inline-flex; width: 34px; height: 28px; align-items: center; justify-content: center; border: 1.5px solid #1c1917; font: 500 11px 'Oswald', sans-serif; cursor: pointer; }
         .m-dni label input:checked + span { background: #1c1917; color: #f4efe2; }
         .m-2 { display: flex; gap: 10px; align-items: flex-end; } .m-2 > * { flex: 1; } .m-2 > .d-btn { flex: none; }
+        .m-link { display: inline-block; margin-top: 6px; font-family: 'Courier Prime', monospace; font-size: 12px; font-weight: 700; color: #8c1c1c; text-decoration: underline; word-break: break-all; }
+        .k-zlink { display: block; margin: -2px 0 6px 2px; font-size: 11px; }
         .m-chk { display: flex; align-items: center; gap: 6px; font-family: 'Courier Prime', monospace; font-size: 13px; margin-top: 8px; cursor: pointer; }
         .m-chk input { accent-color: #8c1c1c; width: 16px; height: 16px; }
         .m-lista { max-height: 40vh; overflow-y: auto; }
@@ -1053,6 +1055,7 @@
             if (urlParams.get('akcja') === 'nowanotatka' || urlParams.get('title') || urlParams.get('text') || urlParams.get('url')) {
                 const splash = document.getElementById('splash-screen'); if (splash) splash.style.display = 'none';
                 init().then(() => {
+                    const doNotatki = () => {
                     openModalUI('archive-fullscreen'); createNewNoteMobile(); 
                     let finalHtml = ''; let textContent = urlParams.get('text') || ''; let urlContent = urlParams.get('url') || '';
                     if (urlParams.get('title')) { const tInput = document.getElementById('note-title-input'); if (tInput) tInput.value = urlParams.get('title').substring(0, 40); finalHtml += `<span style="font-weight:bold; font-size:1.1em;">${esc(urlParams.get('title'))}</span><br><br>`; }
@@ -1060,7 +1063,13 @@
                     if (textContent) { finalHtml += `${textContent}<br><br>`; }
                     const okUrl = safeUrl(urlContent); if (okUrl && !textContent.includes(esc(okUrl)) && !textContent.includes(esc(urlContent))) { finalHtml += `<a href="${esc(okUrl)}" target="_blank" rel="noopener" contenteditable="false" style="color:#44403c; text-decoration:underline; font-weight:bold;">${esc(okUrl)}</a><br>`; }
                     const editor = document.getElementById('note-editor'); if (editor) { editor.innerHTML = finalHtml; scheduleSave(); }
+                    };
+                    const udost = urlParams.get('title') || urlParams.get('text') || urlParams.get('url');
                     window.history.replaceState({}, document.title, window.location.pathname);
+                    // udostępniony link: do akt jako notatka albo do kuchni jako przepis
+                    if (udost && urlParams.get('akcja') !== 'nowanotatka' && typeof kPrzepisZUdostepnienia === 'function') {
+                        showChoice('Gdzie przyjąć udostępniony materiał?', 'Notatka w aktach', doNotatki, 'Przepis w kuchni', () => kPrzepisZUdostepnienia(urlParams.get('title') || '', urlParams.get('text') || '', urlParams.get('url') || ''));
+                    } else doNotatki();
                 });
             } else { initSplashScreen(); init(); }
             const swipeZone = document.getElementById('calendar-swipe-zone');

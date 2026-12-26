@@ -238,7 +238,7 @@ function kRender() {
     const zak = kZakupy(), dokup = zak.filter(z => !z.kup);
     h += `<button class="k-zak" onclick="kListaOtworz()">Lista zakupów <small>(z przepisów)</small><br>${zak.length ? zak.slice(0, 6).map(z => z.kup ? `<s>${mEsc(z.t)}</s>` : mEsc(z.t)).join(' • ') : '<small>dopisz przepisy do obiadów, a składniki trafią tutaj</small>'}${zak.length > 6 ? ` <small>+${zak.length - 6}</small>` : ''}</button>`;
     h += `<div class="k-dol"><button class="d-btn" onclick="kPrzepisOkno()">+ Przepis</button><button class="d-btn" onclick="kListaOtworz()">Lista zakupów${dokup.length ? ' (' + dokup.length + ')' : ''}</button><button class="d-btn r" onclick="kNiedziela()">Niedziela: gotuję</button></div>`;
-    if (k.przepisy.length) h += `<details class="d-plan"><summary>Zeszyt z przepisami <span>${k.przepisy.length}</span></summary>${k.przepisy.map(p => `<button class="d-pl" onclick="kPrzepisOkno('${p.id}')"><b>${mEsc(p.nazwa)}</b><span>${p.skladniki.length} składników${p.link ? ' • z linku' : ''}</span></button>`).join('')}</details>`;
+    if (k.przepisy.length) h += `<details class="d-plan"><summary>Zeszyt z przepisami <span>${k.przepisy.length}</span></summary>${k.przepisy.map(p => `<button class="d-pl" onclick="kPrzepisOkno('${p.id}')"><b>${mEsc(p.nazwa)}</b><span>${p.skladniki.length} składników</span></button>${kLinkHtml(p.link, 'k-zlink')}`).join('')}</details>`;
     box.innerHTML = h;
 }
 function kUstawDanie(i) {
@@ -262,9 +262,9 @@ function kPrzepisOkno(id) {
     const p = kStan().przepisy.find(x => x.id === id) || { nazwa: '', skladniki: [], link: '', opis: '' };
     mOkno('m-przepis', `<h3 class="m-tyt">${id ? 'Przepis' : 'Nowy przepis'}</h3>
         <label class="m-lab">nazwa</label><input id="mp-n" class="m-in" value="${mEsc(p.nazwa)}" placeholder="pierogi ruskie">
-        <label class="m-lab">link (zapisze się przy przepisie)</label><input id="mp-l" class="m-in" value="${mEsc(p.link || '')}" placeholder="https://…">
+        <label class="m-lab">link do przepisu</label><input id="mp-l" class="m-in" value="${mEsc(p.link || '')}" placeholder="https://…">${kLinkHtml(p.link)}
         <label class="m-lab">wklej przepis albo składniki – każdy w nowej linii</label><textarea id="mp-t" class="m-in m-ta" placeholder="ziemniaki 1 kg&#10;twaróg 50 dag&#10;cebula 2 szt.">${mEsc(p.opis || p.skladniki.join('\n'))}</textarea>
-        <p class="m-op">Aplikacja sama nie otworzy cudzej strony z linku, więc składniki trzeba wkleić. Wybiorę z tekstu linie, które wyglądają na składniki.</p>
+        <p class="m-op">Na stronie przepisu zaznacz składniki i udostępnij je do P.R.L. albo skopiuj i wklej tutaj. Z tekstu wybiorę linie, które wyglądają na składniki.</p>
         <div class="m-pr">${id ? `<button class="d-btn j" onclick="kUsunPrzepis('${id}')">Usuń</button>` : `<button class="d-btn j" onclick="mZamknij('m-przepis')">Anuluj</button>`}<button class="d-btn r" onclick="kZapiszPrzepis('${id || ''}')">Zapisz</button></div>`);
 }
 // z wklejonego tekstu bierzemy linie wyglądające na składniki (krótkie, z ilością albo w sekcji „składniki”)
@@ -278,6 +278,19 @@ function kSkladniki(tekst) {
         if (l.length <= 60 && (wSekcji || ilosc)) wynik.push(l.replace(/[.;,]$/, ''));
     }
     return wynik.length ? wynik : linie.filter(l => l.length <= 60);
+}
+function kLinkHtml(link, kl = '') { const u = typeof safeUrl === 'function' ? safeUrl(link || '') : (/^https?:\/\//i.test(link || '') ? link : ''); return u ? `<a class="m-link ${kl}" href="${mEsc(u)}" target="_blank" rel="noopener">otwórz stronę przepisu: ${mEsc(u.replace(/^https?:\/\/(www\.)?/i, '').slice(0, 40))}</a>` : ''; }
+// przepis udostępniony z przeglądarki (tytuł strony, zaznaczony tekst, link)
+function kPrzepisZUdostepnienia(tytul, tekst, url) {
+    const linki = String(tekst).match(/https?:\/\/[^\s]+/g) || [];
+    const link = url || linki[0] || '';
+    const czysty = String(tekst).replace(/https?:\/\/[^\s]+/g, '').trim();
+    let nazwa = String(tytul).replace(/\s*[|\-–—]\s*[^|\-–—]*$/, '').trim();
+    if (!nazwa && link) { try { nazwa = new URL(link).hostname.replace(/^www\./, ''); } catch (e) {} }
+    const k = kStan(), p = { id: mId(), nazwa: (nazwa || 'Nowy przepis').slice(0, 60), link, opis: czysty, skladniki: czysty ? kSkladniki(czysty) : [] };
+    k.przepisy.push(p); saveState();
+    if (typeof wbUstaw === 'function') wbUstaw('kuchnia'); else kRender();
+    kRender(); kPrzepisOkno(p.id);
 }
 function kZapiszPrzepis(id) {
     const n = document.getElementById('mp-n').value.trim(), l = document.getElementById('mp-l').value.trim(), t = document.getElementById('mp-t').value;
