@@ -20,16 +20,15 @@ const mZamknij = id => closeModalUI(id);
 function mRosnij(el) { if (!el) return; el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; }
 
 // ---------- DYSCYPLINA ----------
+// przykłady wpisywane przez wcześniejsze wersje
+const D_PRZYKLADY = ['jezyk|Przy porannej kawie|Nauka|01234|15|5|07:30', 'ruch|Po pracy|Spacer lub ćwiczenia|024|30|10|17:30', 'hobby|Po kolacji|Hobby|13|30|10|19:00', 'porzadki|Po śniadaniu|Porządki|5|45|15|10:00',
+    'jezyk|Przy kawie|Nauka|0123456|15|5|07:30', '3d|Po kolacji|Hobby|02|45|10|18:30', 'aplikacja|Po kolacji|Własny projekt|13|45|10|18:30', 'lista|Po obiedzie|Lista zakupów|5|10|5|14:00', 'gotowanie|W niedzielę|Gotowanie na tydzień|6|120|30|11:00'];
 function dStan() {
     if (!state.dysc) {
         state.dysc = {
-            nawyki: [
-                { id: 'jezyk', gdy: 'Przy porannej kawie', robie: 'Nauka', dni: [0, 1, 2, 3, 4], czas: 15, min: 5, godz: '07:30', przyp: true },
-                { id: 'ruch', gdy: 'Po pracy', robie: 'Spacer lub ćwiczenia', dni: [0, 2, 4], czas: 30, min: 10, godz: '17:30', przyp: true },
-                { id: 'hobby', gdy: 'Po kolacji', robie: 'Hobby', dni: [1, 3], czas: 30, min: 10, godz: '19:00', przyp: true },
-                { id: 'porzadki', gdy: 'Po śniadaniu', robie: 'Porządki', dni: [5], czas: 45, min: 15, godz: '10:00', przyp: true }
-            ],
-            log: {}, zly: null, cele: {}, timer: null, od: todayYmd(), ogolne: true
+            // jeden nawyk na pokaz, resztę każdy dopisuje sam
+            nawyki: [{ id: 'ruch', gdy: 'Po pracy', robie: 'Spacer lub ćwiczenia', dni: [0, 2, 4], czas: 30, min: 10, godz: '17:30', przyp: true }],
+            log: {}, zly: null, cele: {}, timer: null, od: todayYmd(), ogolne: true, jeden: true
         };
     }
     const s = state.dysc; s.od = s.od || todayYmd(); s.log = s.log || {}; s.cele = s.cele || {}; s.nawyki = s.nawyki || [];
@@ -38,6 +37,13 @@ function dStan() {
         const nowe = { jezyk: ['Język', 'Nauka'], '3d': ['3D', 'Hobby'], aplikacja: ['Aplikacja', 'Własny projekt'], gotowanie: ['Zakupy, gotowanie, pakowanie', 'Gotowanie na tydzień'] };
         s.nawyki.forEach(n => { const z = nowe[n.id]; if (z && n.robie === z[0]) n.robie = z[1]; });
         s.ogolne = true;
+    }
+    // z dawnych przykładów zostaje jeden; nawyki zmienione, wykonywane albo własne nie są ruszane
+    if (!s.jeden) {
+        const przyklad = n => D_PRZYKLADY.includes([n.id, n.gdy, n.robie, n.dni.join(''), n.czas, n.min, n.godz].join('|')) && !Object.values(s.log).some(l => l[n.id]) && !(s.timer && s.timer.id === n.id);
+        const pr = s.nawyki.filter(przyklad), zostaje = pr.find(n => n.id === 'gotowanie') || pr[0];
+        s.nawyki = s.nawyki.filter(n => n === zostaje || !pr.includes(n));
+        s.jeden = true;
     }
     return s;
 }
@@ -66,7 +72,11 @@ function dCofnij(id) {
     if (s.log[d] && s.log[d][id]) { delete s.log[d][id]; if (typeof dodajGrosze === 'function') dodajGrosze(-20); saveState(); }
     dRender();
 }
-function dStart(id) { const s = dStan(); s.timer = { id, start: Date.now() }; saveState(); dRender(); }
+function dStart(id) {
+    const s = dStan(), inny = s.timer && s.timer.id !== id ? s.nawyki.find(x => x.id === s.timer.id) : null;
+    if (inny) return showAlert(`Minutnik już liczy: ${inny.robie}. Najpierw naciśnij przy nim Stop.`);
+    s.timer = { id, start: Date.now() }; saveState(); dRender();
+}
 function dStop() {
     const s = dStan(), t = s.timer; if (!t) return;
     const n = s.nawyki.find(x => x.id === t.id); s.timer = null;
@@ -83,8 +93,8 @@ function dTydzien() {
     const wiersze = s.nawyki.map(n => {
         let plan = 0, wyk = 0, min = 0, norma = 0;
         for (let i = 0; i <= dzis; i++) {
-            if (!n.dni.includes(i)) continue;
             const d = new Date(pocz); d.setDate(d.getDate() + i); const k = ymd(d), w = dWpis(k, n.id);
+            if (!n.dni.includes(i)) { if (w) { wyk++; min += w.min; } continue; } // zrobione poza planem też się liczy
             if (k < (n.od || s.od) && !w) continue; // dni sprzed założenia nawyku się nie liczą
             const zly = s.zly === k || (w && w.zly);
             plan++; norma += zly ? n.min : n.czas;
@@ -102,7 +112,7 @@ function dTydzien() {
         normy.push(zaplan.reduce((a, n) => a + n.czas, 0)); mins.push(zaplan.reduce((a, n) => a + n.min, 0));
     }
     const sr = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
-    return { wiersze, plan, wyk, min, proc: plan ? Math.round(wyk / plan * 100) : 0, dni, norma: sr(normy), minimum: sr(mins), dzis };
+    return { wiersze, plan, wyk, min, proc: plan ? Math.min(100, Math.round(wyk / plan * 100)) : 0, dni, norma: sr(normy), minimum: sr(mins), dzis };
 }
 function dWykres(t) {
     const W = 290, H = 112, x = i => 26 + i * 40, maxV = Math.max(60, t.norma * 1.25, ...t.dni.filter(v => v != null));
@@ -125,27 +135,8 @@ function dRender() {
     const caly = document.getElementById('dysc-box'); if (!caly) return;
     if (!caly.firstElementChild) caly.innerHTML = '<div id="dysc-gora"></div><div id="dysc-cel"></div><div id="dysc-druk"></div><div id="dysc-plan"></div>';
     const box = document.getElementById('dysc-gora');
-    const s = dStan(), lista = dDzisiejsze(), d = todayYmd(), zly = dZly();
-    const teraz = new Date(), hhmm = String(teraz.getHours()).padStart(2, '0') + ':' + String(teraz.getMinutes()).padStart(2, '0');
-    const zrobione = lista.filter(n => dWpis(d, n.id)), czeka = lista.filter(n => !dWpis(d, n.id));
-    // na górze: zadanie z włączonym minutnikiem, potem najbliższe w czasie
-    let glowne = s.timer ? czeka.find(n => n.id === s.timer.id) : null;
-    if (!glowne) glowne = czeka.find(n => (n.godz || '') >= hhmm) || czeka[0] || null;
-    const reszta = czeka.filter(n => n !== glowne);
-    const opis = n => `${dNorma(n)}'${zly ? '' : ` • min ${n.min}'`}`;
+    const zly = dZly(), teraz = new Date(), hhmm = String(teraz.getHours()).padStart(2, '0') + ':' + String(teraz.getMinutes()).padStart(2, '0');
     let h = `<div class="d-zly${zly ? ' on' : ''}"><button class="d-przel" onclick="dZlyPrzelacz()" role="switch" aria-checked="${zly}" aria-label="Zły dzień"><i></i></button><b>Zły dzień</b><span>${zly ? '– dziś wystarczy minimum, liczy się jako 100% normy' : '– minimum = 100% normy'}</span></div>`;
-    if (glowne) {
-        const t = s.timer && s.timer.id === glowne.id;
-        h += `<div class="d-zad d-big"><span class="g">${mEsc(glowne.godz || '')}</span><span class="o"><b>${mEsc(glowne.gdy)} – ${mEsc(glowne.robie)}</b><br>${opis(glowne)}</span>
-            <span class="d-akcje">${t ? '' : `<button class="d-btn j" onclick="dStart('${glowne.id}')">Minutnik</button>`}<button class="d-btn r" onclick="dWykonano('${glowne.id}')">Wykonano</button></span></div>`;
-        if (t) {
-            const sek = (Date.now() - s.timer.start) / 1000, cel = dNorma(glowne) * 60;
-            h += `<div class="d-licz" id="d-licz">${dBebenki(sek)}<div class="o">${mEsc(glowne.robie)} • z ${dNorma(glowne)}'<br><span id="d-zost">${sek >= cel ? 'norma wykonana' : 'zostało ' + Math.floor((cel - sek) / 60) + ':' + String(Math.floor((cel - sek) % 60)).padStart(2, '0')}</span></div><button class="d-btn r" onclick="dStop()">Stop</button></div>`;
-        }
-    } else if (lista.length) h += `<div class="d-pusto">Na dziś wszystko wykonane. Odcinek zasłużony.</div>`;
-    else h += `<div class="d-pusto">Dziś nie ma zaplanowanych nawyków.</div>`;
-    reszta.forEach(n => { h += `<div class="d-zad"><span class="g">${mEsc(n.godz || '')}</span><span class="o"><b>${mEsc(n.gdy)} – ${mEsc(n.robie)}</b> • ${opis(n)}</span><button class="d-btn" onclick="dWykonano('${n.id}')">Wykonano</button></div>`; });
-    zrobione.forEach(n => { const w = dWpis(d, n.id); h += `<div class="d-zad done"><span class="g">${w.godz}</span><span class="o"><b>${mEsc(n.gdy)} – ${mEsc(n.robie)}</b> • ${w.min}'</span><button class="d-cof" onclick="dCofnij('${n.id}')">cofnij</button></div>`; });
     box.innerHTML = h;
     dCelRender();
     const t = dTydzien();
@@ -154,11 +145,9 @@ function dRender() {
         ${t.wiersze.map(w => `<tr><td>${mEsc(w.n.robie)}</td><td>${w.plan}</td><td>${w.wyk}</td><td>${w.min}</td><td class="pc">${w.proc === null ? '<span>–</span>' : `<i style="width:${w.proc}%"></i><span>${w.proc}%</span>`}</td></tr>`).join('')}
         <tr class="suma"><td>Razem</td><td>${t.plan}</td><td>${t.wyk}</td><td>${t.min}</td><td class="pc"><i style="width:${t.proc}%"></i><span>${t.proc}%</span></td></tr></table>
         <div class="zal"><div class="h"><span>ZAŁ. 1 • MINUTY DZIENNIE</span><span>kółko = dziś</span></div><div class="mm">${dWykres(t)}</div></div>
-        <div class="dol"><span>minimum = wykonanie • pieczątka po zamknięciu tygodnia</span><span class="d-st${t.dzis === 6 && t.proc >= 100 ? ' on' : ''}">PRZYJĘTO</span></div></div>`;
-    h += `<div class="d-stopka"><span>Do dziś: ${t.wyk} z ${t.plan}</span></div>`;
+        <div class="dol"><span>minimum = wykonanie</span><span>do dziś: ${t.wyk} z ${t.plan}</span></div></div>`;
     document.getElementById('dysc-druk').innerHTML = h;
-    // otwartego formularza nie przerysowujemy, żeby nie zgubić wpisywanego tekstu
-    if (dForm === null || !document.getElementById('d-form')) dPlanRender();
+    dPlanRender();
 }
 // cel tygodnia: pisze się od razu w ramce, zapisuje się sam
 function dCelRender() {
@@ -170,16 +159,34 @@ function dCelRender() {
 function dCelZapisz(el) { const v = el.value.trim(), c = dStan().cele; if (v) c[el.dataset.k] = v; else delete c[el.dataset.k]; mRosnij(el); scheduleSave(); }
 // plan nawyków: lista zawsze widoczna pod sprawozdaniem, wniosek wypełnia się na miejscu
 const dDniTxt = n => n.dni.length === 7 ? 'codziennie' : n.dni.map(i => DNI_KR[i].toLowerCase()).join(', ');
+// karta nawyku: godzina, opis, minutnik i wykonanie; dzisiejsze są na początku listy
+function dKarta(n, nowy) {
+    const s = dStan(), w = dWpis(todayYmd(), n.id), t = s.timer && s.timer.id === n.id, norma = dNorma(n);
+    const opis = `${n.dni.includes(mDzienTyg(new Date())) ? '<em>dziś</em> • ' : ''}${dDniTxt(n)}<br>${norma}'${dZly() ? '' : ` • min ${n.min}'`}${n.przyp && n.godz ? ' • budzik' : ''}`;
+    let h = `<div class="d-zad d-big${w ? ' done' : ''}${nowy ? ' nowy' : ''}"><span class="g">${mEsc(n.godz || '–')}</span><span class="o"><b>${mEsc(n.gdy)} – ${mEsc(n.robie)}</b><br>${w ? `wykonane dziś o ${w.godz} • ${w.min}'` : opis}<br><button class="d-cof" onclick="dEdytuj('${n.id}')" aria-label="Zmień nawyk ${mEsc(n.robie)}">zmień</button></span>
+        <span class="d-akcje">${w ? `<button class="d-btn j" onclick="dCofnij('${n.id}')">Cofnij</button>` : `${t ? '' : `<button class="d-btn j" onclick="dStart('${n.id}')">Minutnik</button>`}<button class="d-btn r" onclick="dWykonano('${n.id}')">Wykonano</button>`}</span></div>`;
+    if (t && !w) {
+        const sek = (Date.now() - s.timer.start) / 1000, cel = norma * 60;
+        h += `<div class="d-licz" id="d-licz">${dBebenki(sek)}<div class="o">${mEsc(n.robie)} • z ${norma}'<br><span id="d-zost">${sek >= cel ? 'norma wykonana' : 'zostało ' + Math.floor((cel - sek) / 60) + ':' + String(Math.floor((cel - sek) % 60)).padStart(2, '0')}</span></div><button class="d-btn r" onclick="dStop()">Stop</button></div>`;
+    }
+    return h;
+}
 function dPlanRender(nowyId) {
-    const el = document.getElementById('dysc-plan'); if (!el) return; const s = dStan();
+    const el = document.getElementById('dysc-plan'); if (!el) return; const s = dStan(), dz = dDzisiejsze();
+    const lista = [...dz, ...s.nawyki.filter(n => !dz.includes(n))];
+    const stary = document.getElementById('d-form'), fokus = stary && stary.contains(document.activeElement) ? document.activeElement : null;
     el.innerHTML = `<div class="d-plan"><div class="tyt">Plan nawyków <span>${s.nawyki.length}</span></div>
-        ${s.nawyki.map(n => dForm === n.id ? dFormHtml(n) : `<button class="d-pl${n.id === nowyId ? ' nowy' : ''}" onclick="dEdytuj('${n.id}')"><b>${mEsc(n.gdy)} – ${mEsc(n.robie)}</b><span>${dDniTxt(n)} • ${n.czas}' / min ${n.min}' • ${n.przyp && n.godz ? 'budzik ' + n.godz : 'bez budzika'}</span></button>`).join('')}
+        ${lista.map(n => dForm === n.id ? dFormHtml(n) : dKarta(n, n.id === nowyId)).join('')}
+        ${lista.length ? '' : '<div class="d-pusto">Plan jest pusty. Dodaj pierwszy nawyk.</div>'}
         ${dForm === '' ? dFormHtml(null) : `<button class="d-btn" onclick="dEdytuj('')">+ Nowy nawyk</button>`}</div>`;
+    // otwarty formularz wraca na miejsce razem z wpisanym tekstem
+    const nowy = document.getElementById('d-form');
+    if (stary && nowy && stary.dataset.id === nowy.dataset.id) { nowy.replaceWith(stary); if (fokus) fokus.focus({ preventScroll: true }); }
 }
 function dEdytuj(id) { dForm = id; dPlanRender(); const f = document.getElementById('d-form'); if (f) { f.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (!id) document.getElementById('mn-gdy').focus({ preventScroll: true }); } }
 function dFormHtml(x) {
     const n = x || { gdy: '', robie: '', dni: [0, 1, 2, 3, 4], czas: 30, min: 10, godz: '', przyp: true };
-    return `<form id="d-form" class="d-form" oninput="document.getElementById('mn-blad').textContent=''" onsubmit="event.preventDefault(); dZapiszNawyk('${x ? x.id : ''}')"><div class="tyt">Wniosek o nawyk <small>wypełnić czytelnie</small></div>
+    return `<form id="d-form" data-id="${x ? x.id : ''}" class="d-form" oninput="document.getElementById('mn-blad').textContent=''" onsubmit="event.preventDefault(); dZapiszNawyk('${x ? x.id : ''}')"><div class="tyt">Wniosek o nawyk <small>wypełnić czytelnie</small></div>
         <label class="m-lab" for="mn-gdy">Gdy (sytuacja)</label><input id="mn-gdy" class="m-in" autocomplete="off" maxlength="60" value="${mEsc(n.gdy)}" placeholder="np. po obiedzie">
         <label class="m-lab" for="mn-rob">To robię (czynność)</label><input id="mn-rob" class="m-in" autocomplete="off" maxlength="60" value="${mEsc(n.robie)}" placeholder="np. czytam książkę">
         <div class="m-lab">W dni</div><div class="m-dni">${DNI_KR.map((d, i) => `<label><input type="checkbox" value="${i}" ${n.dni.includes(i) ? 'checked' : ''}><span>${d}</span></label>`).join('')}</div>
@@ -199,7 +206,8 @@ function dZapiszNawyk(id) {
     if (st) Object.assign(st, dane); else s.nawyki.push({ id: nowy, ...dane, od: todayYmd() });
     dForm = null; saveState(); try { playSound('stamp'); } catch (e) {}
     dRender(); dPlanRender(nowy);
-    showToast(st ? 'Zmiany w nawyku zapisane.' : dni.includes(mDzienTyg(new Date())) ? 'Nawyk przyjęty. Jest już na dzisiejszej liście.' : `Nawyk przyjęty do planu: ${dDniTxt({ dni })}.`);
+    const kar = document.querySelector('#dysc-plan .nowy'); if (kar) kar.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    showToast(st ? 'Zmiany w nawyku zapisane.' : dni.includes(mDzienTyg(new Date())) ? 'Nawyk przyjęty do planu, także na dziś.' : `Nawyk przyjęty do planu: ${dDniTxt({ dni })}.`);
 }
 function dUsun(id) {
     showConfirm('Usunąć ten nawyk z planu?', () => { const s = dStan(); s.nawyki = s.nawyki.filter(x => x.id !== id); if (s.timer && s.timer.id === id) s.timer = null; dForm = null; saveState(); dRender(); dPlanRender(); });
