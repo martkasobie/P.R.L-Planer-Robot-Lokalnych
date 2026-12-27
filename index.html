@@ -247,7 +247,7 @@
 
         /* ---- DZIENNIK TELEWIZYJNY ---- */
         /* GAZETA "PRZEGLĄD PORANNY" */
-        .gz-widok, #dz-widok { max-width: 460px; margin: 0 auto; }
+        .gz-widok { max-width: 460px; margin: 0 auto; }
         .gz-belka { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
         .gz-portfel { display: inline-flex; align-items: center; gap: 7px; background: #e6dfcd; border: 1px solid #8f8778; padding: 3px 9px 3px 4px; font-size: 12px; box-shadow: 1px 2px 0 rgba(0,0,0,0.15); }
         .gz-portfel b { font-family: 'Oswald', sans-serif; font-size: 15px; }
@@ -385,9 +385,9 @@
         .d-zad .o, .d-pl, .d-druk td { overflow-wrap: anywhere; }
         .d-zad .o { flex: 1; min-width: 0; font-family: 'Courier Prime', monospace; font-size: 11px; }
         .d-zad .o b { font-family: 'Oswald', sans-serif; font-weight: 500; font-size: 14px; letter-spacing: .4px; text-transform: uppercase; }
-        .d-zad.d-big { background: #f4efe2; border: 2px solid #8c1c1c; padding: 9px 8px; }
+        .d-zad.d-big { background: #f4efe2; border: 2px solid #8c1c1c; padding: 9px 8px; margin-top: 8px; } .d-zad em { font-style: normal; font-weight: 700; color: #8c1c1c; } .d-zad.d-big .d-cof { padding: 5px 12px 3px 0; }
         .d-zad .d-akcje { display: flex; flex-direction: column; gap: 4px; }
-        .d-zad.done { opacity: .55; }
+        .d-zad.d-big.done { border-color: #a89f88; } .d-zad.done .g, .d-zad.done .o b { opacity: .6; } .d-zad.done .o b { text-decoration: line-through; }
         .d-cof { background: none; border: none; font-family: 'Courier Prime', monospace; font-size: 11px; text-decoration: underline; cursor: pointer; color: inherit; }
         .d-pusto { font-family: 'Courier Prime', monospace; font-size: 12px; padding: 10px; border: 1px dashed #8a7f6e; text-align: center; }
         .d-licz { display: flex; align-items: center; gap: 10px; background: #3f3a36; color: #f1ebdd; padding: 8px 10px; margin: 8px 0; border-radius: 3px; }
@@ -415,23 +415,19 @@
         .d-wykres .d-linia { fill: none; stroke: #8c1c1c; stroke-width: 2.2; }
         .d-wykres .d-pkt { fill: #8c1c1c; stroke: #8c1c1c; stroke-width: 2; } .d-wykres .d-pkt.dz { fill: #fbf8ef; }
         .d-druk .dol { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-family: 'Courier Prime', monospace; font-size: 10px; gap: 8px; }
-        .d-st { display: inline-block; border: 2.5px solid rgba(28,25,23,.8); color: rgba(28,25,23,.85); font-family: 'Oswald', sans-serif; font-weight: 700; letter-spacing: 1.5px; padding: 0 8px; transform: rotate(-8deg); font-size: 13px; opacity: .3; flex: none; }
-        .d-st.on { opacity: .9; }
-        .d-cel { display: block; margin-top: 12px; border: 2px solid #1c1917; padding: 6px 10px 8px; background: #ece4d0; cursor: text; }
+        .d-cel { display: block; margin-top: 12px; border: 1px solid #a89f88; padding: 9px 10px; background: #f4efe2; box-shadow: 1px 2px 3px rgba(0,0,0,.2); cursor: text; }
         .d-cel span { display: block; font-family: 'Oswald', sans-serif; font-weight: 500; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #8c1c1c; }
         .d-cel textarea { display: block; width: 100%; resize: none; overflow: hidden; background: transparent; border: none; outline: none; font-family: 'Courier Prime', monospace; font-size: 16px; line-height: 1.35; padding: 2px 0 0; color: inherit; overflow-wrap: anywhere; }
-        .d-cel:focus-within { border-color: #8c1c1c; }
         .d-plan { margin-top: 10px; background: #f4efe2; border: 1px solid #a89f88; padding: 6px 8px; }
         .d-plan summary, .d-plan .tyt { font-family: 'Oswald', sans-serif; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; font-size: 14px; } .d-plan summary { cursor: pointer; }
         .d-form { border: 2px solid #8c1c1c; padding: 8px 10px 10px; margin: 8px 0; background: rgba(255,255,255,.35); } .d-form .tyt { color: #8c1c1c; } .d-form .tyt small { font: 400 10px 'Courier Prime', monospace; letter-spacing: 0; text-transform: none; }
         .d-blad { color: #8c1c1c; font-family: 'Courier Prime', monospace; font-weight: 700; font-size: 12px; margin-top: 8px; } .d-blad:empty { display: none; }
-        .d-pl.nowy { animation: d-nowy 2.4s ease-out; } @keyframes d-nowy { 0%, 45% { background: rgba(140,28,28,.18); } 100% { background: transparent; } }
+        .d-zad.nowy { animation: d-nowy 2.4s ease-out; } @keyframes d-nowy { 0%, 45% { background: rgba(140,28,28,.18); } }
         .d-plan summary span, .d-plan .tyt > span { font-family: 'Courier Prime', monospace; font-size: 11px; }
         .d-pl { display: block; width: 100%; text-align: left; background: none; border: none; border-bottom: 1px dashed #a89f88; padding: 6px 2px; cursor: pointer; color: inherit; }
         .d-pl b { display: block; font-family: 'Courier Prime', monospace; font-size: 13px; } .d-pl span { font-family: 'Courier Prime', monospace; font-size: 10px; opacity: .8; }
         @media (hover: hover) { .d-pl:hover { background: rgba(140,28,28,.06); } }
         .d-plan > .d-btn { margin-top: 8px; }
-        .d-stopka { margin-top: 10px; font-family: 'Courier Prime', monospace; font-size: 12px; }
         /* ===== KUCHNIA ===== */
         .k-tab { background: repeating-linear-gradient(#2f2b28 0 5px, #24211f 5px 6px); border: 8px solid #6b5a44; padding: 10px 12px; box-shadow: 1px 2px 4px rgba(0,0,0,.3); }
         .k-tab .t { text-align: center; color: #f1ebdd; font-family: 'Oswald', sans-serif; font-weight: 700; letter-spacing: 4px; font-size: 16px; margin-bottom: 6px; }
@@ -490,8 +486,7 @@
         body.night-mode .paper-sheet .d-druk th { background: #2f2b28; } body.night-mode .paper-sheet .d-druk td, body.night-mode .paper-sheet .d-druk th { border-color: #8a7f6e; }
         body.night-mode .paper-sheet .d-druk .mm { background-color: #2f2b28; }
         body.night-mode .paper-sheet .d-wykres text { fill: #ddd5c9; } body.night-mode .paper-sheet .d-wykres :is(.d-norma, .d-min) { stroke: #ddd5c9; } body.night-mode .paper-sheet .d-wykres .d-war { fill: #e0837b; }
-        body.night-mode .paper-sheet .d-st { border-color: #ddd5c9; color: #ddd5c9; }
-        body.night-mode .paper-sheet :is(.d-cel span, .d-form .tyt, .d-blad, .k-akc button, .k-zak li button) { color: #e0837b; } body.night-mode .paper-sheet .d-form { background: rgba(255,255,255,.04); border-color: #b3554c; } body.night-mode .paper-sheet #d-cel-t { background: transparent !important; } body.night-mode .paper-sheet .k-nowy { background: #3b3632; } body.night-mode .paper-sheet .k-zak li { border-color: rgba(221,213,201,.18); } body.night-mode .paper-sheet .m-dni span { border-color: #ddd5c9; } body.night-mode .paper-sheet .m-dni input:checked + span { background: #ddd5c9; color: #1c1917; }
+        body.night-mode .paper-sheet :is(.d-cel span, .d-zad em, .d-form .tyt, .d-blad, .k-akc button, .k-zak li button) { color: #e0837b; } body.night-mode .paper-sheet .d-form { background: rgba(255,255,255,.04); border-color: #b3554c; } body.night-mode .paper-sheet #d-cel-t { background: transparent !important; } body.night-mode .paper-sheet .k-nowy { background: #3b3632; } body.night-mode .paper-sheet .k-zak li { border-color: rgba(221,213,201,.18); } body.night-mode .paper-sheet .m-dni span { border-color: #ddd5c9; } body.night-mode .paper-sheet .m-dni input:checked + span { background: #ddd5c9; color: #1c1917; }
         body.night-mode .paper-sheet .k-ob { background-color: #4a423b; }
         body.night-mode .paper-sheet .m-sekcja > h3 { border-color: #ddd5c9; }
         body.night-mode .paper-sheet :is(.gz-gazeta, .gz-portfel, .gz-str, .gz-pusta) { background: #3b3632; color: #ddd5c9; border-color: #57534e; }
@@ -869,7 +864,7 @@
                                 <button onclick="window.requestFCMToken()" class="bg-[#8c1c1c] text-white text-[10px] font-bold px-2 py-1 uppercase shadow-md hover:bg-[#631212] active:bg-[#631212] transition">WŁĄCZ POWIADOMIENIA</button>
                             </div>
                             <div class="flex flex-row flex-wrap justify-end gap-2 mt-2">
-                                <button onclick="openDziennik(false)" class="prl-small-btn">Dziennik</button>
+                                <button onclick="openDziennik()" class="prl-small-btn">Dziennik</button>
                                 <button id="night-toggle" onclick="cycleNightMode()" class="prl-small-btn">☀︎ Noc: auto</button>
                             </div>
                         </div>
@@ -891,7 +886,6 @@
                         <div id="gz-pager" class="gz-pager"></div>
                         <p class="text-[9px] text-center mt-1 text-gray-700 italic">Przesuń palcem w bok, aby zmienić artykuł.</p>
                     </div>
-                    <div data-w="dziennik" id="dz-widok"></div>
                     <div data-w="dyscyplina" class="m-sekcja"><h3>Dyscyplina</h3><div id="dysc-box"></div></div>
                     <div data-w="kuchnia" class="m-sekcja"><h3>Kuchnia</h3><div id="kuch-box"></div></div>
                     <div data-w="dzis" class="corkboard">

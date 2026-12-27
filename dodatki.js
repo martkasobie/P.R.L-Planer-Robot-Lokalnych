@@ -650,7 +650,8 @@ function dtComment(n) {
     if (n <= 5) return "Norma wykonana. Gratulacje od Komitetu!";
     return "Przodownik pracy! Wyróżnienie w gazetce ściennej.";
 }
-function openDziennik(auto) {
+// okno: samo przy pierwszym uruchomieniu w danym dniu, potem z przycisku na stronie Dziś
+function openDziennik() {
     const now = new Date(), today = todayYmd();
     const y = new Date(now); y.setDate(y.getDate() - 1);
     const yStats = (state.stats || {})[ymd(y)], yDone = yStats ? Number(yStats.done) || 0 : null;
@@ -678,10 +679,8 @@ function openDziennik(auto) {
     const przy = document.getElementById('dz-przyjete'); if (przy) przy.textContent = forma('Przyjąłem');
     const c = document.getElementById('dt-content'); if (c) c.innerHTML = forma(html);
     document.querySelectorAll('.dz-kas .szp').forEach(e => { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; });
-    // rano, przy pierwszym uruchomieniu – okno; z menu – zwykła strona
-    const wn = document.getElementById('dz-wnetrze'), okno = document.getElementById('dz-okno'), strona = document.getElementById('dz-widok');
-    if (auto) { if (wn.parentNode !== okno) okno.insertBefore(wn, przy); openModalUI('dt-modal'); state.lastDT = today; saveState(); }
-    else { if (wn.parentNode !== strona) strona.appendChild(wn); wbPokaz('dziennik'); navUstal(); }
+    openModalUI('dt-modal');
+    if (state.lastDT !== today) { state.lastDT = today; saveState(); }
 }
 function closeDziennik() { closeModalThen('dt-modal', () => maybeBackupReminder()); }
 
@@ -967,7 +966,7 @@ function prlAfterLoad() {
 // Wywoływane po kliknięciu PRZYSTĄP DO PRACY (po zniknięciu ekranu startowego)
 function prlAfterEnter() {
     applyNightMode();
-    if (stateLoaded && state.lastDT !== todayYmd()) openDziennik(true); else maybeBackupReminder();
+    if (stateLoaded && state.lastDT !== todayYmd()) openDziennik(); else maybeBackupReminder();
 }
 
 // ===== WIDOKI: pasek boczny (komputer) / szuflada (telefon) i nagłówek aplikacji =====
@@ -978,7 +977,6 @@ const WB_IKONY = {
     kalendarz: '<rect x="4" y="5" width="16" height="15" rx="1"/><path d="M4 9h16M8 3v4M16 3v4"/>',
     kartka: '<rect x="4" y="6" width="16" height="12" rx="1"/><path d="M10 6v12" stroke-dasharray="2 2"/>',
     gazeta: '<rect x="4" y="5" width="16" height="14" rx="1"/><path d="M7 9h10M7 12h10M7 15h6"/>',
-    dziennik: '<rect x="3" y="7" width="18" height="11" rx="1"/><circle cx="8.5" cy="12.5" r="2"/><circle cx="15.5" cy="12.5" r="2"/>',
     tablica: '<rect x="4" y="4" width="16" height="16" rx="1"/><circle cx="9" cy="9" r="1.2"/><path d="M8 14h8M8 17h5"/>',
     akta: '<path d="M4 6h6l2 2h8v11H4z"/>',
     cele: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>',
@@ -994,7 +992,7 @@ const wbIk = (n, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24"
 // widoki na stronie (data-w); trzecia pozycja to własny sposób otwarcia
 const WB_MENU = [
     ['Na co dzień', [['dzis', 'Dziś'], ['dyscyplina', 'Dyscyplina'], ['kuchnia', 'Kuchnia'], ['kalendarz', 'Kalendarz'], ['kartka', 'Kartka zaopatrzenia']]],
-    ['Do czytania', [['gazeta', 'Przegląd Poranny', () => openGazeta()], ['dziennik', 'Radiowęzeł', () => openDziennik(false)]]],
+    ['Do czytania', [['gazeta', 'Przegląd Poranny', () => openGazeta()]]],
     ['Biuro', [['akta', 'Notatnik archiwalny', () => { wbPokaz('dzis'); openModalUI('archive-fullscreen'); }], ['cele', 'Plan długoterminowy'], ['samokrytyka', 'Samokrytyka'], ['pieczatki', 'Pieczątki']]],
     ['Ustawienia', [['kopie', 'Kopie zapasowe']]]
 ];
