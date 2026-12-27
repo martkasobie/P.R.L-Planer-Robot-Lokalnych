@@ -10,28 +10,35 @@ const mEsc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&a
 const mId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 function mOkno(id, html) {
     let el = document.getElementById(id);
-    if (!el) { el = document.createElement('div'); el.id = id; el.className = 'app-modal-overlay'; document.body.appendChild(el); }
+    if (!el) { el = document.createElement('div'); el.id = id; el.className = 'app-modal-overlay'; const al = document.getElementById('alert-modal'); al.parentNode.insertBefore(el, al); }
     el.innerHTML = `<div class="app-modal-window m-okno">${html}</div>`;
     openModalUI(id);
     return el;
 }
 const mZamknij = id => closeModalUI(id);
+// pole tekstowe rośnie razem z treścią
+function mRosnij(el) { if (!el) return; el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; }
 
 // ---------- DYSCYPLINA ----------
 function dStan() {
     if (!state.dysc) {
         state.dysc = {
             nawyki: [
-                { id: 'jezyk', gdy: 'Przy kawie', robie: 'Język', dni: [0, 1, 2, 3, 4, 5, 6], czas: 15, min: 5, godz: '07:30', przyp: true },
-                { id: '3d', gdy: 'Po kolacji', robie: '3D', dni: [0, 2], czas: 45, min: 10, godz: '18:30', przyp: true, hobby: true },
-                { id: 'aplikacja', gdy: 'Po kolacji', robie: 'Aplikacja', dni: [1, 3], czas: 45, min: 10, godz: '18:30', przyp: true, hobby: true },
-                { id: 'lista', gdy: 'Po obiedzie', robie: 'Lista zakupów', dni: [5], czas: 10, min: 5, godz: '14:00', przyp: true },
-                { id: 'gotowanie', gdy: 'W niedzielę', robie: 'Zakupy, gotowanie, pakowanie', dni: [6], czas: 120, min: 30, godz: '11:00', przyp: true }
+                { id: 'jezyk', gdy: 'Przy porannej kawie', robie: 'Nauka', dni: [0, 1, 2, 3, 4], czas: 15, min: 5, godz: '07:30', przyp: true },
+                { id: 'ruch', gdy: 'Po pracy', robie: 'Spacer lub ćwiczenia', dni: [0, 2, 4], czas: 30, min: 10, godz: '17:30', przyp: true },
+                { id: 'hobby', gdy: 'Po kolacji', robie: 'Hobby', dni: [1, 3], czas: 30, min: 10, godz: '19:00', przyp: true },
+                { id: 'porzadki', gdy: 'Po śniadaniu', robie: 'Porządki', dni: [5], czas: 45, min: 15, godz: '10:00', przyp: true }
             ],
-            log: {}, zly: null, cele: {}, timer: null, od: todayYmd()
+            log: {}, zly: null, cele: {}, timer: null, od: todayYmd(), ogolne: true
         };
     }
     const s = state.dysc; s.od = s.od || todayYmd(); s.log = s.log || {}; s.cele = s.cele || {}; s.nawyki = s.nawyki || [];
+    // wcześniejsze nazwy startowe zamieniamy na ogólne; własnych nazw i wpisów nie ruszamy
+    if (!s.ogolne) {
+        const nowe = { jezyk: ['Język', 'Nauka'], '3d': ['3D', 'Hobby'], aplikacja: ['Aplikacja', 'Własny projekt'], gotowanie: ['Zakupy, gotowanie, pakowanie', 'Gotowanie na tydzień'] };
+        s.nawyki.forEach(n => { const z = nowe[n.id]; if (z && n.robie === z[0]) n.robie = z[1]; });
+        s.ogolne = true;
+    }
     return s;
 }
 const dZly = () => dStan().zly === todayYmd();
@@ -78,13 +85,13 @@ function dTydzien() {
         for (let i = 0; i <= dzis; i++) {
             if (!n.dni.includes(i)) continue;
             const d = new Date(pocz); d.setDate(d.getDate() + i); const k = ymd(d), w = dWpis(k, n.id);
-            if (k < s.od && !w) continue; // dni sprzed założenia planu się nie liczą
+            if (k < (n.od || s.od) && !w) continue; // dni sprzed założenia nawyku się nie liczą
             const zly = s.zly === k || (w && w.zly);
             plan++; norma += zly ? n.min : n.czas;
             if (w) { wyk++; min += w.min; }
         }
-        return { n, plan, wyk, min, proc: norma ? Math.min(100, Math.round(min / norma * 100)) : 0 };
-    }).filter(w => w.plan > 0);
+        return { n, plan, wyk, min, proc: norma ? Math.min(100, Math.round(min / norma * 100)) : null };
+    });
     const plan = wiersze.reduce((a, w) => a + w.plan, 0), wyk = wiersze.reduce((a, w) => a + w.wyk, 0), min = wiersze.reduce((a, w) => a + w.min, 0);
     // minuty dziennie (wszystkie zadania)
     const dni = [], normy = [], mins = [];
@@ -113,8 +120,11 @@ function dBebenki(sek) {
     const m = Math.floor(sek / 60), s = Math.floor(sek % 60), mm = String(Math.min(m, 999)).padStart(2, '0'), ss = String(s).padStart(2, '0');
     return `<div class="d-beb">${[...mm].map(c => `<b>${c}</b>`).join('')}<span>:</span>${[...ss].map(c => `<b class="r">${c}</b>`).join('')}</div>`;
 }
+let dForm = null; // null – formularz zamknięty, '' – nowy nawyk, id – edycja
 function dRender() {
-    const box = document.getElementById('dysc-box'); if (!box) return;
+    const caly = document.getElementById('dysc-box'); if (!caly) return;
+    if (!caly.firstElementChild) caly.innerHTML = '<div id="dysc-gora"></div><div id="dysc-cel"></div><div id="dysc-druk"></div><div id="dysc-plan"></div>';
+    const box = document.getElementById('dysc-gora');
     const s = dStan(), lista = dDzisiejsze(), d = todayYmd(), zly = dZly();
     const teraz = new Date(), hhmm = String(teraz.getHours()).padStart(2, '0') + ':' + String(teraz.getMinutes()).padStart(2, '0');
     const zrobione = lista.filter(n => dWpis(d, n.id)), czeka = lista.filter(n => !dWpis(d, n.id));
@@ -122,12 +132,11 @@ function dRender() {
     let glowne = s.timer ? czeka.find(n => n.id === s.timer.id) : null;
     if (!glowne) glowne = czeka.find(n => (n.godz || '') >= hhmm) || czeka[0] || null;
     const reszta = czeka.filter(n => n !== glowne);
-    const celTyg = s.cele[mKluczTyg()] || '';
     const opis = n => `${dNorma(n)}'${zly ? '' : ` • min ${n.min}'`}`;
     let h = `<div class="d-zly${zly ? ' on' : ''}"><button class="d-przel" onclick="dZlyPrzelacz()" role="switch" aria-checked="${zly}" aria-label="Zły dzień"><i></i></button><b>Zły dzień</b><span>${zly ? '– dziś wystarczy minimum, liczy się jako 100% normy' : '– minimum = 100% normy'}</span></div>`;
     if (glowne) {
         const t = s.timer && s.timer.id === glowne.id;
-        h += `<div class="d-zad d-big"><span class="g">${mEsc(glowne.godz || '')}</span><span class="o"><b>${mEsc(glowne.gdy)} – ${mEsc(glowne.robie)}</b><br>${opis(glowne)}${glowne.hobby ? ` • cel: <i>${mEsc(celTyg || 'ustaw cel tygodnia')}</i>` : ''}</span>
+        h += `<div class="d-zad d-big"><span class="g">${mEsc(glowne.godz || '')}</span><span class="o"><b>${mEsc(glowne.gdy)} – ${mEsc(glowne.robie)}</b><br>${opis(glowne)}</span>
             <span class="d-akcje">${t ? '' : `<button class="d-btn j" onclick="dStart('${glowne.id}')">Minutnik</button>`}<button class="d-btn r" onclick="dWykonano('${glowne.id}')">Wykonano</button></span></div>`;
         if (t) {
             const sek = (Date.now() - s.timer.start) / 1000, cel = dNorma(glowne) * 60;
@@ -137,47 +146,63 @@ function dRender() {
     else h += `<div class="d-pusto">Dziś nie ma zaplanowanych nawyków.</div>`;
     reszta.forEach(n => { h += `<div class="d-zad"><span class="g">${mEsc(n.godz || '')}</span><span class="o"><b>${mEsc(n.gdy)} – ${mEsc(n.robie)}</b> • ${opis(n)}</span><button class="d-btn" onclick="dWykonano('${n.id}')">Wykonano</button></div>`; });
     zrobione.forEach(n => { const w = dWpis(d, n.id); h += `<div class="d-zad done"><span class="g">${w.godz}</span><span class="o"><b>${mEsc(n.gdy)} – ${mEsc(n.robie)}</b> • ${w.min}'</span><button class="d-cof" onclick="dCofnij('${n.id}')">cofnij</button></div>`; });
+    box.innerHTML = h;
+    dCelRender();
     const t = dTydzien();
-    h += `<div class="d-druk"><div class="t">Sprawozdanie tygodniowe<small>z wykonania planu • tydz. ${mNrTyg()} • stan na ${teraz.toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' })}, ${hhmm}</small></div>
+    h = `<div class="d-druk"><div class="t">Sprawozdanie tygodniowe<small>z wykonania planu • tydz. ${mNrTyg()} • stan na ${teraz.toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' })}, ${hhmm}</small></div>
         <table><tr><th>ZADANIE</th><th>PLAN</th><th>WYK.</th><th>MIN.</th><th class="w">% NORMY</th></tr>
-        ${t.wiersze.map(w => `<tr><td>${mEsc(w.n.robie)}</td><td>${w.plan}</td><td>${w.wyk}</td><td>${w.min}</td><td class="pc"><i style="width:${w.proc}%"></i><span>${w.proc}%</span></td></tr>`).join('')}
+        ${t.wiersze.map(w => `<tr><td>${mEsc(w.n.robie)}</td><td>${w.plan}</td><td>${w.wyk}</td><td>${w.min}</td><td class="pc">${w.proc === null ? '<span>–</span>' : `<i style="width:${w.proc}%"></i><span>${w.proc}%</span>`}</td></tr>`).join('')}
         <tr class="suma"><td>Razem</td><td>${t.plan}</td><td>${t.wyk}</td><td>${t.min}</td><td class="pc"><i style="width:${t.proc}%"></i><span>${t.proc}%</span></td></tr></table>
         <div class="zal"><div class="h"><span>ZAŁ. 1 • MINUTY DZIENNIE</span><span>kółko = dziś</span></div><div class="mm">${dWykres(t)}</div></div>
         <div class="dol"><span>minimum = wykonanie • pieczątka po zamknięciu tygodnia</span><span class="d-st${t.dzis === 6 && t.proc >= 100 ? ' on' : ''}">PRZYJĘTO</span></div></div>`;
-    h += `<div class="d-cel"><span>CEL TYGODNIA (HOBBY)</span><button onclick="dCelEdytuj()">${celTyg ? `<i>${mEsc(celTyg)}</i>` : 'ustaw cel tygodnia'}</button></div>`;
-    h += `<details class="d-plan"><summary>Plan nawyków <span>${s.nawyki.length}</span></summary>${s.nawyki.map(n => `<button class="d-pl" onclick="dEdytuj('${n.id}')"><b>Gdy ${mEsc(n.gdy.toLowerCase())}, to ${mEsc(n.robie.toLowerCase())}</b><span>${n.dni.length === 7 ? 'codziennie' : n.dni.map(i => DNI_KR[i].toLowerCase()).join(', ')} • ${n.czas}' / min ${n.min}' • ${n.przyp && n.godz ? 'budzik ' + n.godz : 'bez budzika'}</span></button>`).join('')}<button class="d-btn" onclick="dEdytuj()">+ Nowa pozycja planu</button></details>`;
     h += `<div class="d-stopka"><span>Do dziś: ${t.wyk} z ${t.plan}</span></div>`;
-    box.innerHTML = h;
+    document.getElementById('dysc-druk').innerHTML = h;
+    // otwartego formularza nie przerysowujemy, żeby nie zgubić wpisywanego tekstu
+    if (dForm === null || !document.getElementById('d-form')) dPlanRender();
 }
-function dCelEdytuj() {
-    const s = dStan(), k = mKluczTyg();
-    mOkno('m-cel', `<h3 class="m-tyt">Cel tygodnia</h3><p class="m-op">Jeden mały cel dla hobby, np. „kończę oświetlenie sceny”.</p>
-        <input id="m-cel-t" class="m-in" maxlength="80" value="${mEsc(s.cele[k] || '')}" placeholder="kończę oświetlenie sceny">
-        <div class="m-pr"><button class="d-btn j" onclick="mZamknij('m-cel')">Anuluj</button><button class="d-btn r" onclick="dStan().cele['${k}']=document.getElementById('m-cel-t').value.trim(); saveState(); mZamknij('m-cel'); dRender();">Zapisz</button></div>`);
+// cel tygodnia: pisze się od razu w ramce, zapisuje się sam
+function dCelRender() {
+    const el = document.getElementById('dysc-cel'), k = mKluczTyg(), pole = document.getElementById('d-cel-t');
+    if (pole && pole.dataset.k === k) { if (document.activeElement !== pole) { pole.value = dStan().cele[k] || ''; } mRosnij(pole); return; }
+    el.innerHTML = `<label class="d-cel"><span>Cel tygodnia</span><textarea id="d-cel-t" data-k="${k}" rows="1" maxlength="300" placeholder="Wpisz, co chcesz osiągnąć w tym tygodniu..." oninput="dCelZapisz(this)">${mEsc(dStan().cele[k] || '')}</textarea></label>`;
+    mRosnij(document.getElementById('d-cel-t'));
 }
-function dEdytuj(id) {
-    const s = dStan(), n = s.nawyki.find(x => x.id === id) || { gdy: '', robie: '', dni: [0, 1, 2, 3, 4], czas: 30, min: 10, godz: '', przyp: true };
-    mOkno('m-nawyk', `<h3 class="m-tyt">Wniosek o nawyk</h3><p class="m-op">druk nr D-1 • wypełnić czytelnie</p>
-        <label class="m-lab">Gdy (sytuacja)</label><input id="mn-gdy" class="m-in" value="${mEsc(n.gdy)}" placeholder="po kolacji">
-        <label class="m-lab">To robię (czynność)</label><input id="mn-rob" class="m-in" value="${mEsc(n.robie)}" placeholder="siadam do 3D">
-        <label class="m-lab">W dni</label><div class="m-dni">${DNI_KR.map((d, i) => `<label><input type="checkbox" value="${i}" ${n.dni.includes(i) ? 'checked' : ''}><span>${d}</span></label>`).join('')}</div>
-        <div class="m-2"><div><label class="m-lab">Czas zwykły (min)</label><input id="mn-czas" type="number" min="1" class="m-in" value="${n.czas}"></div><div><label class="m-lab">Minimum (min)</label><input id="mn-min" type="number" min="1" class="m-in" value="${n.min}"></div></div>
-        <div class="m-2"><div><label class="m-lab">Godzina</label><input id="mn-godz" type="time" class="m-in" value="${mEsc(n.godz || '')}"></div><div><label class="m-lab">Przypomnienie</label><label class="m-chk"><input id="mn-przyp" type="checkbox" ${n.przyp ? 'checked' : ''}> włączone</label></div></div>
-        <label class="m-chk"><input id="mn-hobby" type="checkbox" ${n.hobby ? 'checked' : ''}> hobby – pokazuj cel tygodnia</label>
-        <div class="m-pr">${id ? `<button class="d-btn j" onclick="dUsun('${id}')">Usuń</button>` : `<button class="d-btn j" onclick="mZamknij('m-nawyk')">Anuluj</button>`}<button class="d-btn r" onclick="dZapiszNawyk('${id || ''}')">Zatwierdź</button></div>`);
+function dCelZapisz(el) { const v = el.value.trim(), c = dStan().cele; if (v) c[el.dataset.k] = v; else delete c[el.dataset.k]; mRosnij(el); scheduleSave(); }
+// plan nawyków: lista zawsze widoczna pod sprawozdaniem, wniosek wypełnia się na miejscu
+const dDniTxt = n => n.dni.length === 7 ? 'codziennie' : n.dni.map(i => DNI_KR[i].toLowerCase()).join(', ');
+function dPlanRender(nowyId) {
+    const el = document.getElementById('dysc-plan'); if (!el) return; const s = dStan();
+    el.innerHTML = `<div class="d-plan"><div class="tyt">Plan nawyków <span>${s.nawyki.length}</span></div>
+        ${s.nawyki.map(n => dForm === n.id ? dFormHtml(n) : `<button class="d-pl${n.id === nowyId ? ' nowy' : ''}" onclick="dEdytuj('${n.id}')"><b>${mEsc(n.gdy)} – ${mEsc(n.robie)}</b><span>${dDniTxt(n)} • ${n.czas}' / min ${n.min}' • ${n.przyp && n.godz ? 'budzik ' + n.godz : 'bez budzika'}</span></button>`).join('')}
+        ${dForm === '' ? dFormHtml(null) : `<button class="d-btn" onclick="dEdytuj('')">+ Nowy nawyk</button>`}</div>`;
+}
+function dEdytuj(id) { dForm = id; dPlanRender(); const f = document.getElementById('d-form'); if (f) { f.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (!id) document.getElementById('mn-gdy').focus({ preventScroll: true }); } }
+function dFormHtml(x) {
+    const n = x || { gdy: '', robie: '', dni: [0, 1, 2, 3, 4], czas: 30, min: 10, godz: '', przyp: true };
+    return `<form id="d-form" class="d-form" oninput="document.getElementById('mn-blad').textContent=''" onsubmit="event.preventDefault(); dZapiszNawyk('${x ? x.id : ''}')"><div class="tyt">Wniosek o nawyk <small>wypełnić czytelnie</small></div>
+        <label class="m-lab" for="mn-gdy">Gdy (sytuacja)</label><input id="mn-gdy" class="m-in" autocomplete="off" maxlength="60" value="${mEsc(n.gdy)}" placeholder="np. po obiedzie">
+        <label class="m-lab" for="mn-rob">To robię (czynność)</label><input id="mn-rob" class="m-in" autocomplete="off" maxlength="60" value="${mEsc(n.robie)}" placeholder="np. czytam książkę">
+        <div class="m-lab">W dni</div><div class="m-dni">${DNI_KR.map((d, i) => `<label><input type="checkbox" value="${i}" ${n.dni.includes(i) ? 'checked' : ''}><span>${d}</span></label>`).join('')}</div>
+        <div class="m-2"><div><label class="m-lab" for="mn-czas">Czas zwykły (min)</label><input id="mn-czas" type="number" inputmode="numeric" min="1" class="m-in" value="${n.czas}"></div><div><label class="m-lab" for="mn-min">Minimum (min)</label><input id="mn-min" type="number" inputmode="numeric" min="1" class="m-in" value="${n.min}"></div></div>
+        <div class="m-2"><div><label class="m-lab" for="mn-godz">Godzina</label><input id="mn-godz" type="time" class="m-in" value="${mEsc(n.godz || '')}"></div><div><div class="m-lab">Przypomnienie</div><label class="m-chk"><input id="mn-przyp" type="checkbox" ${n.przyp ? 'checked' : ''}> włączone</label></div></div>
+        <p id="mn-blad" class="d-blad" role="alert"></p>
+        <div class="m-pr"><span><button type="button" class="d-btn j" onclick="dForm=null; dPlanRender()">Anuluj</button>${x ? ` <button type="button" class="d-btn j" onclick="dUsun('${x.id}')">Usuń</button>` : ''}</span><button type="submit" class="d-btn r">Zatwierdź</button></div></form>`;
 }
 function dZapiszNawyk(id) {
     const v = k => document.getElementById(k).value.trim();
-    const dni = [...document.querySelectorAll('#m-nawyk .m-dni input:checked')].map(x => +x.value);
-    if (!v('mn-rob') || !dni.length) return showAlert('Wniosek niekompletny: wpisz czynność i zaznacz co najmniej jeden dzień.');
+    const dni = [...document.querySelectorAll('#d-form .m-dni input:checked')].map(x => +x.value);
+    const blad = !v('mn-rob') ? 'Wpisz, co chcesz robić.' : !dni.length ? 'Zaznacz co najmniej jeden dzień.' : '';
+    if (blad) { document.getElementById('mn-blad').textContent = blad; return; }
     const czas = Math.max(1, +v('mn-czas') || 1), min = Math.max(1, Math.min(czas, +v('mn-min') || 1));
-    const s = dStan(), dane = { gdy: v('mn-gdy') || 'Gdy mogę', robie: v('mn-rob'), dni, czas, min, godz: v('mn-godz'), przyp: document.getElementById('mn-przyp').checked, hobby: document.getElementById('mn-hobby').checked };
-    const st = s.nawyki.find(x => x.id === id);
-    if (st) Object.assign(st, dane); else s.nawyki.push({ id: mId(), ...dane });
-    saveState(); mZamknij('m-nawyk'); dRender();
+    const s = dStan(), dane = { gdy: v('mn-gdy') || 'W wolnej chwili', robie: v('mn-rob'), dni, czas, min, godz: v('mn-godz'), przyp: document.getElementById('mn-przyp').checked };
+    const st = s.nawyki.find(x => x.id === id), nowy = st ? st.id : mId();
+    if (st) Object.assign(st, dane); else s.nawyki.push({ id: nowy, ...dane, od: todayYmd() });
+    dForm = null; saveState(); try { playSound('stamp'); } catch (e) {}
+    dRender(); dPlanRender(nowy);
+    showToast(st ? 'Zmiany w nawyku zapisane.' : dni.includes(mDzienTyg(new Date())) ? 'Nawyk przyjęty. Jest już na dzisiejszej liście.' : `Nawyk przyjęty do planu: ${dDniTxt({ dni })}.`);
 }
 function dUsun(id) {
-    closeModalThen('m-nawyk', () => showConfirm('Usunąć ten nawyk z planu? Wpisy z poprzednich dni zostaną w sprawozdaniach.', () => { const s = dStan(); s.nawyki = s.nawyki.filter(x => x.id !== id); if (s.timer && s.timer.id === id) s.timer = null; saveState(); dRender(); }));
+    showConfirm('Usunąć ten nawyk z planu?', () => { const s = dStan(); s.nawyki = s.nawyki.filter(x => x.id !== id); if (s.timer && s.timer.id === id) s.timer = null; dForm = null; saveState(); dRender(); dPlanRender(); });
 }
 // minutnik: odświeżanie bębenków co sekundę
 setInterval(() => {
@@ -205,19 +230,30 @@ setInterval(() => {
 const K_KOLORY = ['#7a4a2a', '#e8dcb8', '#a9a45a', '#b45a2a', '#8c6a3a', '#c9a86a', '#6b5a44'];
 function kStan() {
     if (!state.kuch) state.kuch = { przepisy: [], plan: {}, sloiki: [], zakupy: [], niedziela: {} };
-    const k = state.kuch; k.przepisy = k.przepisy || []; k.plan = k.plan || {}; k.sloiki = k.sloiki || []; k.zakupy = k.zakupy || []; k.niedziela = k.niedziela || {};
+    const k = state.kuch; k.przepisy = k.przepisy || []; k.plan = k.plan || {}; k.sloiki = k.sloiki || []; k.zakupy = k.zakupy || []; k.niedziela = k.niedziela || {}; k.pominiete = k.pominiete || {};
     return k;
 }
 const K_SLOWA = [[/gulasz|bigos|wołow|goląb|gołąb|kotlet|mięs|sos/i, '#7a4a2a'], [/pierog|kopytk|knedl|naleśn|kluski|makaron|ryż|kasza|placki/i, '#e8dcb8'], [/ogórk|szczaw|groch|fasolk|zielon|szpinak/i, '#a9a45a'], [/pomidor|barszcz|chili|papryk|leczo/i, '#b45a2a'], [/żurek|grzyb|krupnik|rosół|kurczak/i, '#c9a86a']];
 function kKolor(nazwa) { for (const [r, k] of K_SLOWA) if (r.test(nazwa)) return k; let h = 0; for (const c of String(nazwa).toLowerCase()) h = (h * 31 + c.charCodeAt(0)) >>> 0; return K_KOLORY[h % K_KOLORY.length]; }
-// w sobotę i niedzielę planujemy już przyszły tydzień (zakupy w sobotę, gotowanie w niedzielę)
+// tablica pokazuje bieżący albo przyszły tydzień, zawsze od poniedziałku do niedzieli
+let kNast = false;
 const kWeekend = () => mDzienTyg(new Date()) >= 5;
-function kKluczPlanu() { const d = mPoczatekTyg(); if (kWeekend()) d.setDate(d.getDate() + 7); return ymd(d); }
-function kPlanTyg() { const k = kStan(), t = kKluczPlanu(); k.plan[t] = k.plan[t] || {}; return k.plan[t]; }
+function kKlucz(nast) { const d = mPoczatekTyg(); if (nast) d.setDate(d.getDate() + 7); return ymd(d); }
+function kPlan(nast) { const k = kStan(), t = kKlucz(nast); k.plan[t] = k.plan[t] || {}; return k.plan[t]; }
+// tydzień, na który gotuje się teraz: w weekend przyszły (jeśli jest zaplanowany), inaczej bieżący
+function kPlanGotowania() { const n = kPlan(true); return kWeekend() && Object.keys(n).length ? n : kPlan(false); }
 function kPrzepis(nazwa) { return kStan().przepisy.find(p => p.nazwa.toLowerCase() === String(nazwa || '').toLowerCase()); }
+// składniki z przepisów: od dziś do końca przyszłego tygodnia, bez pozycji usuniętych ręcznie
 function kListaAuto() {
-    const plan = kPlanTyg(), sk = [];
-    Object.values(plan).forEach(n => { const p = kPrzepis(n); if (p) p.skladniki.forEach(s => { if (!sk.some(x => x.toLowerCase() === s.toLowerCase())) sk.push(s); }); });
+    const k = kStan(), dz = mDzienTyg(new Date()), sk = [];
+    [false, true].forEach(nast => {
+        const plan = kPlan(nast), pom = k.pominiete[kKlucz(nast)] || [];
+        Object.keys(plan).forEach(i => {
+            if (!nast && +i < dz) return;
+            const p = kPrzepis(plan[i]); if (!p) return;
+            p.skladniki.forEach(x => { const l = x.toLowerCase(); if (!pom.includes(l) && !sk.some(y => y.toLowerCase() === l)) sk.push(x); });
+        });
+    });
     return sk;
 }
 function kZakupy() {
@@ -226,38 +262,89 @@ function kZakupy() {
     k.zakupy = k.zakupy.filter(z => !z.auto || auto.some(s => s.toLowerCase() === z.t.toLowerCase()));
     return k.zakupy;
 }
+let kUsuwanie = false, kNowy = false;
 function kRender() {
     const box = document.getElementById('kuch-box'); if (!box) return;
-    const k = kStan(), plan = kPlanTyg(), dz = kWeekend() ? -1 : mDzienTyg(new Date());
-    const dni = [0, 1, 2, 3, 4].concat(plan[5] || plan[6] ? [5, 6].filter(i => plan[i]) : []);
-    let h = `<div class="k-tab"><div class="t">JADŁOSPIS${kWeekend() ? '<small>na przyszły tydzień</small>' : ''}</div>${dni.map(i => `<button class="w${i < dz ? ' zj' : i === dz ? ' dz' : ' nx'}" onclick="kUstawDanie(${i})"><b>${DNI_KR[i]}</b><span>${mEsc(plan[i] || '— wpisz obiad —')}</span></button>`).join('')}</div>`;
-    const zj = k.sloiki.filter(s => s.zj).length;
-    h += `<div class="k-ob"><div class="k-rz">${k.sloiki.slice(-11).map(s => `<button class="k-dj${s.zj ? ' zj' : ''}" style="--z:${s.kolor}" onclick="kSloik('${s.id}')" aria-label="${mEsc(s.danie)}${s.zj ? ', zjedzone' : ''}"><i class="s">${s.zj ? '' : '<em style="left:7px;top:16px"></em><em style="left:20px;top:26px"></em><em style="left:10px;top:32px"></em>'}</i><i class="z"></i><span class="et">${mEsc(s.danie.split(' ')[0].toLowerCase())}</span></button>`).join('')}<button class="k-dj nowy" onclick="kDodajSloik()" aria-label="Dodaj ugotowany słoik">+</button></div>
+    if (!box.firstElementChild) box.innerHTML = '<datalist id="k-dania"></datalist><div id="k-tablica"></div><div id="k-polka"></div><div id="k-lista"></div><div id="k-reszta"></div>';
+    kDaniaRender(); kTablicaRender(); kPolkaRender(); kListaRender(); kResztaRender();
+}
+function kDaniaRender() {
+    const k = kStan(), d = [...new Set([...k.przepisy.map(p => p.nazwa), ...Object.values(k.plan).flatMap(p => Object.values(p))])];
+    document.getElementById('k-dania').innerHTML = d.slice(0, 60).map(n => `<option value="${mEsc(n)}">`).join('');
+}
+// ---- jadłospis: pisze się prosto po tablicy
+function kTablicaRender() {
+    const el = document.getElementById('k-tablica'), plan = kPlan(kNast), dz = kNast ? -1 : mDzienTyg(new Date());
+    el.innerHTML = `<div class="k-tab"><div class="t">JADŁOSPIS</div>
+        <div class="tyg"><button class="${kNast ? '' : 'akt'}" onclick="kNast=false; kTablicaRender()">ten tydzień</button><button class="${kNast ? 'akt' : ''}" onclick="kNast=true; kTablicaRender()">przyszły tydzień</button></div>
+        ${DNI_KR.map((d, i) => `<label class="w${i < dz ? ' zj' : i === dz ? ' dz' : ' nx'}"><b>${d}</b><input data-i="${i}" list="k-dania" autocomplete="off" enterkeyhint="next" maxlength="60" value="${mEsc(plan[i] || '')}" placeholder="wpisz obiad" aria-label="Obiad, ${d}" oninput="kDanie(this)" onchange="kDanieKoniec()" onkeydown="kDanieEnter(event, this)"></label>`).join('')}</div>`;
+}
+function kDanie(el) { const plan = kPlan(kNast), v = el.value.trim(); if (v) plan[el.dataset.i] = v; else delete plan[el.dataset.i]; scheduleSave(); }
+function kDanieKoniec() { saveState(); kDaniaRender(); kListaRender(); kResztaRender(); }
+function kDanieEnter(e, el) { if (e.key !== 'Enter') return; e.preventDefault(); const n = document.querySelector(`#k-tablica input[data-i="${+el.dataset.i + 1}"]`); if (n) n.focus(); else el.blur(); }
+// ---- słoiki
+function kPolkaRender() {
+    const k = kStan(), zj = k.sloiki.filter(s => s.zj).length; if (!k.sloiki.length) kUsuwanie = false;
+    document.getElementById('k-polka').innerHTML = `<div class="k-ob${kUsuwanie ? ' usuwanie' : ''}"><div class="k-rz">${k.sloiki.map(s => `<button class="k-dj${s.zj ? ' zj' : ''}" style="--z:${s.kolor}" onclick="kSloik('${s.id}')" aria-label="${mEsc(s.danie)}${s.zj ? ', zjedzone' : ''}${kUsuwanie ? ' – usuń' : ''}"><i class="s">${s.zj ? '' : '<em style="left:7px;top:16px"></em><em style="left:20px;top:26px"></em><em style="left:10px;top:32px"></em>'}</i><i class="z"></i><span class="et">${mEsc(s.danie.split(' ')[0].toLowerCase())}</span>${kUsuwanie ? '<span class="x">×</span>' : ''}</button>`).join('')}<button class="k-dj nowy" onclick="kDodajSloik()" aria-label="Dodaj ugotowany słoik">+</button></div>
+        ${kNowy ? `<form class="k-nowy" onsubmit="event.preventDefault(); kNowySloik(this.d.value)"><input name="d" id="k-nowy-t" class="m-in" list="k-dania" autocomplete="off" maxlength="60" placeholder="co jest w słoiku?" aria-label="Danie w nowym słoiku" value="${mEsc(kPlan(false)[mDzienTyg(new Date())] || '')}"><button class="d-btn r" type="submit">Dodaj</button><button class="d-btn j" type="button" onclick="kNowy=false; kPolkaRender()">Zamknij</button></form>` : ''}
         <div class="k-cnt"><span><b>${k.sloiki.length}</b>UGOTOWANO</span><span><b>${zj}</b>ZJEDZONO</span><span><b>${k.sloiki.length - zj}</b>ZOSTAŁO</span></div></div>
-        <div class="k-leg"><span>stuknij słoik = zjedzone</span><span>„+” = dodaj ugotowany</span></div>`;
-    const zak = kZakupy(), dokup = zak.filter(z => !z.kup);
-    h += `<button class="k-zak" onclick="kListaOtworz()">Lista zakupów <small>(z przepisów)</small><br>${zak.length ? zak.slice(0, 6).map(z => z.kup ? `<s>${mEsc(z.t)}</s>` : mEsc(z.t)).join(' • ') : '<small>dopisz przepisy do obiadów, a składniki trafią tutaj</small>'}${zak.length > 6 ? ` <small>+${zak.length - 6}</small>` : ''}</button>`;
-    h += `<div class="k-dol"><button class="d-btn" onclick="kPrzepisOkno()">+ Przepis</button><button class="d-btn" onclick="kListaOtworz()">Lista zakupów${dokup.length ? ' (' + dokup.length + ')' : ''}</button><button class="d-btn r" onclick="kNiedziela()">Niedziela: gotuję</button></div>`;
-    if (k.przepisy.length) h += `<details class="d-plan"><summary>Zeszyt z przepisami <span>${k.przepisy.length}</span></summary>${k.przepisy.map(p => `<button class="d-pl" onclick="kPrzepisOkno('${p.id}')"><b>${mEsc(p.nazwa)}</b><span>${p.skladniki.length} składników</span></button>${kLinkHtml(p.link, 'k-zlink')}`).join('')}</details>`;
-    box.innerHTML = h;
+        <div class="k-leg"><span>${kUsuwanie ? 'stuknij słoik = usuń go' : 'stuknij słoik = zjedzone'}</span><span class="k-akc">${zj ? `<button onclick="kUsunZjedzone()">usuń zjedzone (${zj})</button>` : ''}${k.sloiki.length ? `<button onclick="kUsuwanie=!kUsuwanie; kPolkaRender()">${kUsuwanie ? 'gotowe' : 'usuń wybrane'}</button>` : ''}</span></div>`;
 }
-function kUstawDanie(i) {
-    const k = kStan(), plan = kPlanTyg();
-    const opcje = k.przepisy.map(p => `<button class="d-pl" onclick="kWybierzDanie(${i}, this.dataset.n)" data-n="${mEsc(p.nazwa)}"><b>${mEsc(p.nazwa)}</b></button>`).join('');
-    mOkno('m-danie', `<h3 class="m-tyt">Obiad – ${DNI_KR[i]}</h3>${opcje ? `<div class="m-lista">${opcje}</div>` : '<p class="m-op">Zeszyt z przepisami jest pusty. Wpisz nazwę obiadu albo dodaj przepis.</p>'}
-        <label class="m-lab">albo wpisz</label><input id="m-danie-t" class="m-in" value="${mEsc(plan[i] || '')}" placeholder="np. pierogi ruskie">
-        <div class="m-pr"><button class="d-btn j" onclick="kWybierzDanie(${i}, '')">Wyczyść</button><button class="d-btn r" onclick="kWybierzDanie(${i}, document.getElementById('m-danie-t').value)">Zapisz</button></div>`);
+function kSloik(id) {
+    const k = kStan(), s = k.sloiki.find(x => x.id === id); if (!s) return;
+    if (kUsuwanie) k.sloiki = k.sloiki.filter(x => x !== s); else { s.zj = !s.zj; s.kiedy = s.zj ? todayYmd() : null; }
+    saveState(); kPolkaRender();
 }
-function kWybierzDanie(i, n) { const plan = kPlanTyg(); n = String(n || '').trim(); if (n) plan[i] = n; else delete plan[i]; saveState(); mZamknij('m-danie'); kRender(); }
-function kSloik(id) { const s = kStan().sloiki.find(x => x.id === id); if (!s) return; s.zj = !s.zj; s.kiedy = s.zj ? todayYmd() : null; saveState(); kRender(); }
-function kDodajSloik() {
-    const plan = kPlanTyg(), dz = mDzienTyg(new Date()), dania = [...new Set(Object.values(plan))];
-    const dom = plan[dz] || dania[0] || '';
-    mOkno('m-sloik', `<h3 class="m-tyt">Ugotowany słoik</h3>${dania.length ? `<div class="m-lista">${dania.map(d => `<button class="d-pl" data-n="${mEsc(d)}" onclick="kNowySloik(this.dataset.n)"><b>${mEsc(d)}</b></button>`).join('')}</div>` : ''}
-        <label class="m-lab">danie</label><input id="m-sloik-t" class="m-in" value="${mEsc(dom)}" placeholder="np. gulasz">
-        <div class="m-pr"><button class="d-btn j" onclick="mZamknij('m-sloik')">Anuluj</button><button class="d-btn r" onclick="kNowySloik(document.getElementById('m-sloik-t').value)">Dodaj</button></div>`);
+function kUsunZjedzone() { const k = kStan(); k.sloiki = k.sloiki.filter(s => !s.zj); saveState(); kPolkaRender(); }
+function kDodajSloik() { kNowy = true; kUsuwanie = false; kPolkaRender(); const t = document.getElementById('k-nowy-t'); t.focus(); t.select(); }
+function kNowySloik(n) { n = String(n || '').trim(); if (!n) return; kStan().sloiki.push({ id: mId(), danie: n, kolor: kKolor(n), zj: false, data: todayYmd() }); saveState(); kPolkaRender(); }
+// ---- lista zakupów: wpisujesz i odhaczasz, jak w Czynie społecznym
+function kListaRender() {
+    const el = document.getElementById('k-lista'), zak = kZakupy(), kup = zak.filter(z => z.kup).length;
+    const pole = document.getElementById('k-zak-t'), tekst = pole ? pole.value : '', fokus = pole && document.activeElement === pole;
+    const poz = zak.map((z, i) => [z, i]).sort((a, b) => a[0].kup - b[0].kup);
+    el.innerHTML = `<div class="k-zak"><div class="tyt">Lista zakupów <small>${zak.length ? `${kup} z ${zak.length} kupione` : ''}</small></div>
+        <form onsubmit="event.preventDefault(); kDopisz()"><input id="k-zak-t" class="m-in" autocomplete="off" enterkeyhint="send" maxlength="80" placeholder="Co trzeba kupić?" aria-label="Co trzeba kupić"><button class="d-btn" type="submit">Dopisz</button></form>
+        <ul>${poz.map(([z, i]) => `<li class="${z.kup ? 'kup' : ''}"><label><input type="checkbox" ${z.kup ? 'checked' : ''} onchange="kKupione(${i}, this.checked)"><span>${mEsc(z.t)}${z.auto ? ' <small>z przepisu</small>' : ''}</span></label><button onclick="kZakUsun([${i}])" aria-label="Usuń ${mEsc(z.t)}">×</button></li>`).join('')}</ul>
+        ${zak.length ? '' : '<p class="pusto">Pusto. Wpisz coś powyżej albo dodaj przepis do obiadu na tablicy, a składniki dopiszą się same.</p>'}
+        ${kup ? `<button class="d-btn j" onclick="kZakUsun()">Usuń kupione</button>` : ''}</div>`;
+    const n = document.getElementById('k-zak-t'); n.value = tekst; if (fokus) n.focus({ preventScroll: true });
 }
-function kNowySloik(n) { n = String(n || '').trim(); if (!n) return; kStan().sloiki.push({ id: mId(), danie: n, kolor: kKolor(n), zj: false, data: todayYmd() }); saveState(); mZamknij('m-sloik'); kRender(); }
+function kDopisz() {
+    const p = document.getElementById('k-zak-t'), v = p.value.trim(); if (!v) return;
+    kStan().zakupy.push({ t: v, kup: false }); p.value = ''; saveState(); kListaRender();
+    document.getElementById('k-zak-t').focus({ preventScroll: true });
+}
+function kKupione(i, tak) { const z = kStan().zakupy[i]; if (!z) return; z.kup = tak; saveState(); kListaRender(); }
+// bez argumentu usuwa kupione; pozycje z przepisów zapamiętujemy, żeby nie wróciły same
+function kZakUsun(ktore) {
+    const k = kStan(), idx = ktore || k.zakupy.map((z, i) => z.kup ? i : -1).filter(i => i >= 0);
+    idx.forEach(i => { const z = k.zakupy[i]; if (z && z.auto) [false, true].forEach(n => { const t = kKlucz(n); (k.pominiete[t] = k.pominiete[t] || []).push(z.t.toLowerCase()); }); });
+    Object.keys(k.pominiete).forEach(t => { if (t < kKlucz(false)) delete k.pominiete[t]; });
+    k.zakupy = k.zakupy.filter((z, i) => !idx.includes(i)); saveState(); kListaRender();
+}
+// ---- niedzielne gotowanie i zeszyt z przepisami
+const K_KROKI = [['zakupy', 'Zakupy'], ['gotowanie', 'Gotowanie'], ['pakowanie', 'Pakowanie do słoików']];
+function kResztaRender() {
+    const el = document.getElementById('k-reszta'), k = kStan(), nd = k.niedziela[mKluczTyg()] || {}, ile = Object.keys(kPlanGotowania()).length;
+    const otw = [...el.querySelectorAll('details')].map(d => d.open);
+    el.innerHTML = `<details class="d-plan"${otw[0] ? ' open' : ''}><summary>Gotowanie na tydzień <span>${K_KROKI.filter(x => nd[x[0]]).length} z 3</span></summary>
+        ${K_KROKI.map(([id, t]) => `<label class="m-chk"><input type="checkbox" ${nd[id] ? 'checked' : ''} onchange="kKrok('${id}', this.checked)"> <span>${t}</span></label>`).join('')}
+        <p class="m-op">${ile ? `Po zaznaczeniu pakowania na półkę trafią nowe słoiki z obiadami z jadłospisu (${ile}).` : 'Wpisz obiady na tablicy, a po zaznaczeniu pakowania słoiki same trafią na półkę.'}</p></details>
+        <details class="d-plan"${otw[1] ? ' open' : ''}><summary>Zeszyt z przepisami <span>${k.przepisy.length}</span></summary>${k.przepisy.map(p => `<button class="d-pl" onclick="kPrzepisOkno('${p.id}')"><b>${mEsc(p.nazwa)}</b><span>${p.skladniki.length} składników</span></button>${kLinkHtml(p.link, 'k-zlink')}`).join('')}<button class="d-btn" onclick="kPrzepisOkno()">+ Przepis</button></details>`;
+}
+function kKrok(id, tak) {
+    const k = kStan(), t = mKluczTyg(), nd = k.niedziela[t] = k.niedziela[t] || {}; nd[id] = tak;
+    if (id === 'pakowanie' && tak && !nd.spakowane) {
+        const pl = kPlanGotowania(), dania = Object.keys(pl).sort().map(i => pl[i]);
+        if (dania.length) {
+            nd.spakowane = true;
+            dania.forEach(n => k.sloiki.push({ id: mId(), danie: n, kolor: kKolor(n), zj: false, data: todayYmd() }));
+            try { playSound('stamp'); } catch (e) {} showToast(`Na półce stanęło nowych słoików: ${dania.length}.`);
+        }
+    }
+    saveState(); kPolkaRender(); kResztaRender();
+}
 function kPrzepisOkno(id) {
     const p = kStan().przepisy.find(x => x.id === id) || { nazwa: '', skladniki: [], link: '', opis: '' };
     mOkno('m-przepis', `<h3 class="m-tyt">${id ? 'Przepis' : 'Nowy przepis'}</h3>
@@ -301,36 +388,6 @@ function kZapiszPrzepis(id) {
     saveState(); mZamknij('m-przepis'); kRender();
 }
 function kUsunPrzepis(id) { closeModalThen('m-przepis', () => showConfirm('Usunąć przepis z zeszytu?', () => { const k = kStan(); k.przepisy = k.przepisy.filter(x => x.id !== id); saveState(); kRender(); })); }
-function kListaOtworz() {
-    const zak = kZakupy();
-    mOkno('m-zakupy', `<h3 class="m-tyt">Lista zakupów</h3><div class="m-lista m-zak">${zak.length ? zak.map((z, i) => `<label class="m-chk"><input type="checkbox" ${z.kup ? 'checked' : ''} onchange="kStan().zakupy[${i}].kup=this.checked; saveState(); kRender();"> <span>${mEsc(z.t)}</span></label>`).join('') : '<p class="m-op">Pusto. Dopisz coś albo dodaj przepisy do obiadów.</p>'}</div>
-        <div class="m-2"><input id="m-zak-t" class="m-in" placeholder="dopisz, np. chleb"><button class="d-btn" onclick="kDopisz()">Dopisz</button></div>
-        <div class="m-pr"><button class="d-btn j" onclick="kStan().zakupy=kStan().zakupy.filter(z=>!z.kup); saveState(); mZamknij('m-zakupy'); kRender();">Usuń kupione</button><button class="d-btn r" onclick="mZamknij('m-zakupy'); kRender();">Gotowe</button></div>`);
-}
-function kDopisz() { const v = document.getElementById('m-zak-t').value.trim(); if (!v) return; kStan().zakupy.push({ t: v, kup: false }); saveState(); forceCloseModal('m-zakupy'); kListaOtworz(); }
-function kNiedziela() {
-    const k = kStan(), nd = k.niedziela[mKluczTyg()] || {}, plan = kPlanTyg();
-    const kroki = [['zakupy', 'Zakupy'], ['gotowanie', 'Gotowanie'], ['pakowanie', 'Pakowanie do pudełek']];
-    const ile = Object.keys(plan).length || 5;
-    mOkno('m-niedz', `<h3 class="m-tyt">Niedziela: gotuję</h3><div class="m-lista">${kroki.map(([id, t]) => `<label class="m-chk"><input type="checkbox" data-k="${id}" ${nd[id] ? 'checked' : ''}> <span>${t}</span></label>`).join('')}</div>
-        <p class="m-op">Po zaznaczeniu pakowania na półce stanie ${ile} nowych słoików z obiadami z jadłospisu.</p>
-        <div class="m-pr"><button class="d-btn j" onclick="mZamknij('m-niedz')">Zamknij</button><button class="d-btn r" onclick="kNiedzielaZapisz()">Zapisz</button></div>`);
-}
-function kNiedzielaZapisz() {
-    const k = kStan(), klucz = mKluczTyg(), byl = !!(k.niedziela[klucz] || {}).pakowanie, nd = {};
-    document.querySelectorAll('#m-niedz input[data-k]').forEach(x => nd[x.dataset.k] = x.checked);
-    k.niedziela[klucz] = nd;
-    if (nd.pakowanie && !byl) {
-        // słoiki na nowy tydzień: plan na przyszły tydzień albo bieżący, gdy przyszłego nie ma
-        const pl = kPlanTyg();
-        const dania = Object.keys(pl).sort().map(i => pl[i]);
-        k.sloiki = k.sloiki.filter(s => !s.zj);
-        (dania.length ? dania : Array(5).fill('obiad')).forEach(n => k.sloiki.push({ id: mId(), danie: n, kolor: kKolor(n), zj: false, data: todayYmd() }));
-        try { playSound('stamp'); } catch (e) {}
-    }
-    saveState(); mZamknij('m-niedz'); kRender();
-}
-
 function modulyRender() { try { dRender(); } catch (e) { console.error(e); } try { kRender(); } catch (e) { console.error(e); } }
 (function modulyStart() {
     const czekaj = () => { if (typeof stateLoaded !== 'undefined' && stateLoaded && document.getElementById('dysc-box')) modulyRender(); else setTimeout(czekaj, 300); };

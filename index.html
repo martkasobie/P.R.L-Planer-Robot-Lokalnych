@@ -247,7 +247,7 @@
 
         /* ---- DZIENNIK TELEWIZYJNY ---- */
         /* GAZETA "PRZEGLĄD PORANNY" */
-        .gz-okno { max-width: 460px; width: 94%; text-align: left; }
+        .gz-widok, #dz-widok { max-width: 460px; margin: 0 auto; }
         .gz-belka { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
         .gz-portfel { display: inline-flex; align-items: center; gap: 7px; background: #e6dfcd; border: 1px solid #8f8778; padding: 3px 9px 3px 4px; font-size: 12px; box-shadow: 1px 2px 0 rgba(0,0,0,0.15); }
         .gz-portfel b { font-family: 'Oswald', sans-serif; font-size: 15px; }
@@ -255,8 +255,8 @@
         /* GAZETA – skrót pod czynem społecznym */
         .gz-skrot { position: relative; background: #e6dfcd; border: 1px solid #8f8778; padding: 8px 10px 10px; cursor: pointer; box-shadow: 2px 3px 0 rgba(0,0,0,0.15); transform: rotate(-0.4deg); }
         .gz-skrot:active { transform: rotate(-0.4deg) translateY(1px); }
-        .gz-skrot .gs-gora { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 3px double #1c1917; padding-bottom: 2px; gap: 8px; }
-        .gz-skrot .gs-tytul { font-family: 'Oswald', sans-serif; font-weight: 700; color: #8c1c1c; font-size: 17px; letter-spacing: 1px; line-height: 1.1; white-space: nowrap; }
+        .gz-skrot .gs-gora { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 3px double #1c1917; padding-bottom: 5px; gap: 8px; }
+        .gz-skrot .gs-tytul { font-family: 'Oswald', sans-serif; font-weight: 700; color: #8c1c1c; font-size: 19px; letter-spacing: 0.3px; line-height: 1.3; white-space: nowrap; }
         .gz-skrot .gs-data { font-size: 9px; text-transform: uppercase; text-align: right; }
         .gz-skrot .gs-nag { font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 16px; line-height: 1.2; margin: 7px 0 4px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
         .gz-skrot .gs-info { font-size: 9.5px; color: #57534e; text-transform: uppercase; }
@@ -272,7 +272,8 @@
         .gz-zasady { font-size: 9px; color: #57534e; }
         .gz-gazeta { position: relative; background: #e6dfcd; border: 1px solid #8f8778; padding: 10px 12px 12px; color: #1c1917; overflow: hidden; }
         .gz-gora { display: flex; justify-content: space-between; gap: 6px; font-size: 9px; border-bottom: 1px solid #1c1917; padding-bottom: 3px; }
-        .gz-tytul { border-bottom: 3px double #1c1917; padding-bottom: 2px; font-family: 'Oswald', sans-serif; font-weight: 700; font-size: clamp(18px, 6.2vw, 28px); white-space: nowrap; overflow: hidden; text-align: center; letter-spacing: 1px; line-height: 1.1; margin: 6px 0 0; color: #8c1c1c; }
+        .gz-tytul { border-bottom: 3px double #1c1917; padding-bottom: 5px; font-family: 'Oswald', sans-serif; font-weight: 700; font-size: clamp(18px, 6.2vw, 28px); white-space: nowrap; text-align: center; letter-spacing: 0.5px; line-height: 1.3; margin: 4px 0 0; color: #8c1c1c; }
+        .gz-tytul span, .gs-tytul span { font-size: 1.22em; }
         .gz-haslo { text-align: center; font-size: 10px; font-style: italic; border-bottom: 3px double #1c1917; padding-bottom: 4px; }
         .gz-linia { display: flex; justify-content: space-between; gap: 8px; font-size: 9px; padding: 3px 0; border-bottom: 1px solid #1c1917; text-transform: uppercase; }
         .gz-naglowek { font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 22px; text-transform: none; line-height: 1.15; margin: 10px 0 6px; overflow-wrap: anywhere; }
@@ -333,8 +334,8 @@
         .wb-top .wb-tyt { flex: 1; min-width: 0; line-height: 1.15; }
         .wb-top .wb-tyt b { display: block; font-family: 'Oswald', sans-serif; font-size: 15px; letter-spacing: 1px; text-transform: uppercase; }
         .wb-top .wb-tyt span { font-family: 'Courier Prime', 'Courier New', monospace; font-size: 10px; opacity: 0.85; }
-        .wb-ib { width: 38px; height: 38px; border-radius: 9px; background: rgba(0,0,0,0.2); border: none; color: inherit; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none; transition: background .15s, transform .1s; }
-        .wb-ib:hover { background: rgba(0,0,0,0.32); } .wb-ib:active { background: rgba(0,0,0,0.45); transform: scale(0.95); }
+        .wb-ib { width: 38px; height: 38px; border-radius: 9px; background: transparent; border: none; color: inherit; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none; -webkit-tap-highlight-color: transparent; }
+        .wb-ib:active { background: rgba(0,0,0,0.35); }
         body.widoki .wb-side { display: flex; position: fixed; top: 0; bottom: 0; left: 0; width: 232px; z-index: 80; background: #2f2b28; color: #e7e1d6; padding: calc(14px + env(safe-area-inset-top, 0px)) 10px 14px; flex-direction: column; gap: 2px; overflow-y: auto; transform: translateX(-102%); transition: transform .22s ease; box-shadow: 4px 0 14px rgba(0,0,0,0.4); }
         body.wb-otwarte .wb-side { transform: none; }
         body.widoki .wb-cien { display: block; position: fixed; inset: 0; z-index: 75; background: rgba(28,25,23,0.5); opacity: 0; pointer-events: none; transition: opacity .2s; }
@@ -344,16 +345,16 @@
         .wb-gr { font-family: 'Courier Prime', 'Courier New', monospace; font-size: 10px; letter-spacing: 1px; color: #a8a29e; margin: 12px 10px 3px; text-transform: uppercase; }
         .wb-it { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; font-family: 'Oswald', sans-serif; font-size: 14px; letter-spacing: .5px; color: #d6cfc2; background: none; border: none; width: 100%; text-align: left; cursor: pointer; transition: background .15s, color .15s; }
         .wb-it svg { flex: none; opacity: .9; }
-        .wb-it:hover { background: rgba(255,255,255,0.07); color: #f1ebdd; }
+        @media (hover: hover) { .wb-it:not(.akt):hover { background: rgba(255,255,255,0.07); color: #f1ebdd; } }
         .wb-it:active { background: rgba(255,255,255,0.12); }
         .wb-it.akt { background: #8c1c1c; color: #f1ebdd; }
-        .wb-it .wb-x { margin-left: auto; font-family: 'Courier Prime', 'Courier New', monospace; font-size: 10px; color: #a8a29e; }
-        .wb-it.akt .wb-x { color: #f1ebdd; }
         body.widoki [data-w]:not(.wb-pokaz) { display: none !important; }
-        body.widoki:not([data-widok="dzis"]) #uklad { display: block; }
-        body.widoki:not([data-widok="dzis"]) #uklad > div { max-width: 720px; margin: 0 auto; }
+        body.widoki #uklad { display: block; }
+        body.widoki #uklad > div { max-width: 720px; margin: 0 auto; }
+        #akta-przycisk { border-top: none; padding: 0; }
         body.widoki #uklad > div.wb-pusta { display: none; }
         body.widoki [data-w].wb-pokaz { margin-top: 0 !important; }
+        body.widoki #uklad > div > .wb-pokaz ~ .wb-pokaz { margin-top: 28px !important; }
         body.widoki .paper-sheet { min-height: calc(100vh - 92px); }
         .wb-top .wb-tyt b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         body.widoki #main-app-container { justify-content: flex-start !important; padding-top: 12px; padding-bottom: 24px; }
@@ -362,12 +363,17 @@
             body.widoki .wb-cien, body.widoki .wb-menu { display: none !important; }
             body.widoki .wb-top, body.widoki #main-app-container { margin-left: 232px; width: auto; }
             body.widoki #main-app-container { padding-right: 16px; padding-left: 16px; }
+            body.widoki #archive-fullscreen, body.widoki #note-viewer-overlay { left: 232px; }
+            body.widoki[data-widok="dzis"] #uklad > div:not(.wb-pusta) { max-width: none; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto auto 1fr; gap: 28px 32px; align-items: start; }
+            body.widoki[data-widok="dzis"] #uklad > div > .wb-pokaz.wb-pokaz { margin: 0 !important; }
+            body.widoki[data-widok="dzis"] #czyn-swipe-zone { grid-column: 1; grid-row: 1 / span 3; }
+            body.widoki[data-widok="dzis"] #uklad > div > *:not(#czyn-swipe-zone) { grid-column: 2; }
         }
         /* ===== DYSCYPLINA ===== */
         .m-sekcja { position: relative; }
         .m-sekcja > h3 { font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 20px; text-transform: uppercase; border-bottom: 4px solid #1c1917; display: inline-block; padding-right: 16px; margin-bottom: 10px; }
         .d-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; background: #1c1917; color: #f1ebdd; font-family: 'Oswald', sans-serif; font-size: 12px; letter-spacing: .8px; text-transform: uppercase; padding: 6px 11px; border: none; cursor: pointer; transition: filter .15s, transform .1s; white-space: nowrap; }
-        .d-btn:hover { filter: brightness(1.2); } .d-btn:active { transform: translateY(1px); } .d-btn:disabled { opacity: .45; cursor: default; }
+        @media (hover: hover) { .d-btn:hover { filter: brightness(1.2); } } .d-btn:active { transform: translateY(1px); } .d-btn:disabled { opacity: .45; cursor: default; }
         .d-btn.r { background: #8c1c1c; } .d-btn.j { background: #e6dfcd; color: #1c1917; border: 1px solid #8a7f6e; }
         .d-zly { display: flex; align-items: center; gap: 8px; font-family: 'Courier Prime', monospace; font-size: 11px; margin-bottom: 10px; }
         .d-zly b { font-family: 'Oswald', sans-serif; letter-spacing: 1px; text-transform: uppercase; font-size: 13px; }
@@ -376,6 +382,7 @@
         .d-zly.on .d-przel i { left: 24px; background: #8c1c1c; }
         .d-zad { display: flex; align-items: center; gap: 8px; padding: 7px 6px; border-bottom: 1px dashed #8a7f6e; font-size: 12px; }
         .d-zad .g { font-family: 'Courier Prime', monospace; font-weight: 700; font-size: 14px; width: 46px; flex: none; }
+        .d-zad .o, .d-pl, .d-druk td { overflow-wrap: anywhere; }
         .d-zad .o { flex: 1; min-width: 0; font-family: 'Courier Prime', monospace; font-size: 11px; }
         .d-zad .o b { font-family: 'Oswald', sans-serif; font-weight: 500; font-size: 14px; letter-spacing: .4px; text-transform: uppercase; }
         .d-zad.d-big { background: #f4efe2; border: 2px solid #8c1c1c; padding: 9px 8px; }
@@ -410,25 +417,33 @@
         .d-druk .dol { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-family: 'Courier Prime', monospace; font-size: 10px; gap: 8px; }
         .d-st { display: inline-block; border: 2.5px solid rgba(28,25,23,.8); color: rgba(28,25,23,.85); font-family: 'Oswald', sans-serif; font-weight: 700; letter-spacing: 1.5px; padding: 0 8px; transform: rotate(-8deg); font-size: 13px; opacity: .3; flex: none; }
         .d-st.on { opacity: .9; }
-        .d-cel { display: flex; align-items: center; gap: 8px; margin-top: 10px; border: 2px solid #1c1917; padding: 6px 8px; background: #ece4d0; }
-        .d-cel span { font-family: 'Courier Prime', monospace; font-size: 10px; flex: none; }
-        .d-cel button { flex: 1; text-align: left; background: none; border: none; font-family: 'Courier Prime', monospace; font-size: 13px; cursor: pointer; color: inherit; text-decoration: underline dotted; }
+        .d-cel { display: block; margin-top: 12px; border: 2px solid #1c1917; padding: 6px 10px 8px; background: #ece4d0; cursor: text; }
+        .d-cel span { display: block; font-family: 'Oswald', sans-serif; font-weight: 500; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #8c1c1c; }
+        .d-cel textarea { display: block; width: 100%; resize: none; overflow: hidden; background: transparent; border: none; outline: none; font-family: 'Courier Prime', monospace; font-size: 16px; line-height: 1.35; padding: 2px 0 0; color: inherit; overflow-wrap: anywhere; }
+        .d-cel:focus-within { border-color: #8c1c1c; }
         .d-plan { margin-top: 10px; background: #f4efe2; border: 1px solid #a89f88; padding: 6px 8px; }
-        .d-plan summary { font-family: 'Oswald', sans-serif; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; font-size: 13px; }
-        .d-plan summary span { font-family: 'Courier Prime', monospace; font-size: 11px; }
+        .d-plan summary, .d-plan .tyt { font-family: 'Oswald', sans-serif; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; font-size: 14px; } .d-plan summary { cursor: pointer; }
+        .d-form { border: 2px solid #8c1c1c; padding: 8px 10px 10px; margin: 8px 0; background: rgba(255,255,255,.35); } .d-form .tyt { color: #8c1c1c; } .d-form .tyt small { font: 400 10px 'Courier Prime', monospace; letter-spacing: 0; text-transform: none; }
+        .d-blad { color: #8c1c1c; font-family: 'Courier Prime', monospace; font-weight: 700; font-size: 12px; margin-top: 8px; } .d-blad:empty { display: none; }
+        .d-pl.nowy { animation: d-nowy 2.4s ease-out; } @keyframes d-nowy { 0%, 45% { background: rgba(140,28,28,.18); } 100% { background: transparent; } }
+        .d-plan summary span, .d-plan .tyt > span { font-family: 'Courier Prime', monospace; font-size: 11px; }
         .d-pl { display: block; width: 100%; text-align: left; background: none; border: none; border-bottom: 1px dashed #a89f88; padding: 6px 2px; cursor: pointer; color: inherit; }
         .d-pl b { display: block; font-family: 'Courier Prime', monospace; font-size: 13px; } .d-pl span { font-family: 'Courier Prime', monospace; font-size: 10px; opacity: .8; }
-        .d-pl:hover { background: rgba(140,28,28,.06); }
+        @media (hover: hover) { .d-pl:hover { background: rgba(140,28,28,.06); } }
         .d-plan > .d-btn { margin-top: 8px; }
         .d-stopka { margin-top: 10px; font-family: 'Courier Prime', monospace; font-size: 12px; }
         /* ===== KUCHNIA ===== */
         .k-tab { background: repeating-linear-gradient(#2f2b28 0 5px, #24211f 5px 6px); border: 8px solid #6b5a44; padding: 10px 12px; box-shadow: 1px 2px 4px rgba(0,0,0,.3); }
         .k-tab .t { text-align: center; color: #f1ebdd; font-family: 'Oswald', sans-serif; font-weight: 700; letter-spacing: 4px; font-size: 16px; margin-bottom: 6px; }
-        .k-tab .w { display: flex; gap: 10px; align-items: center; width: 100%; padding: 4px 0; background: none; border: none; cursor: pointer; text-align: left; font-family: Arial, 'Liberation Sans', sans-serif; text-transform: uppercase; letter-spacing: 1.4px; font-size: 13px; color: #f1ebdd; }
-        .k-tab .w b { width: 28px; color: #e8d9a8; font-weight: 400; font-family: 'Courier Prime', monospace; letter-spacing: 0; }
-        .k-tab .w span { flex: 1; padding: 1px 8px; }
-        .k-tab .w.zj { opacity: .38; } .k-tab .w.nx span { background: rgba(241,235,221,.12); }
-        .k-tab .w.dz span { background: #ece4d0; color: #1c1917; box-shadow: 0 0 8px rgba(244,230,180,.55); }
+        .k-tab .w { display: flex; gap: 8px; align-items: center; width: 100%; padding: 3px 0; cursor: text; }
+        .k-tab .w b { width: 26px; flex: none; color: #e8d9a8; font-weight: 400; font-size: 13px; font-family: 'Courier Prime', monospace; }
+        .k-tab .w input, body.night-mode .paper-sheet .k-tab .w input { flex: 1; min-width: 0; width: 100%; background: rgba(241,235,221,.12) !important; color: #f1ebdd !important; border: none; outline: none; border-radius: 0; padding: 4px 8px; font-family: Arial, 'Liberation Sans', sans-serif; font-size: 16px; text-transform: uppercase; letter-spacing: 1px; }
+        .k-tab .w input::placeholder { color: rgba(241,235,221,.4); text-transform: none; letter-spacing: 0; font-size: 13px; }
+        .k-tab .w input:focus { box-shadow: 0 0 0 1px #e8d9a8; }
+        .k-tab .w input::-webkit-calendar-picker-indicator { display: none !important; }
+        .k-tab .w.zj:not(:focus-within) { opacity: .5; }
+        .k-tab .w.dz input, body.night-mode .paper-sheet .k-tab .w.dz input { background: #ece4d0 !important; color: #1c1917 !important; box-shadow: 0 0 8px rgba(244,230,180,.55); } .k-tab .w.dz input::placeholder { color: rgba(28,25,23,.5); }
+        .k-tab .tyg { display: flex; justify-content: center; gap: 6px; margin-bottom: 8px; } .k-tab .tyg button { font-family: 'Courier Prime', monospace; font-size: 11px; color: #e8d9a8; background: none; border: 1px solid rgba(232,217,168,.35); padding: 3px 8px; } .k-tab .tyg button.akt { background: #e8d9a8; color: #1c1917; }
         .k-ob { margin-top: 10px; background-color: #ece4d0; background-image: linear-gradient(rgba(140,28,28,.5) 50%, transparent 50%), linear-gradient(90deg, rgba(140,28,28,.5) 50%, transparent 50%); background-size: 18px 18px; padding: 14px 10px 10px; border: 1px solid #a89f88; }
         .k-rz { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px 6px; align-items: end; justify-items: center; }
         .k-dj { width: 42px; height: 58px; position: relative; background: none; border: none; padding: 0; cursor: pointer; }
@@ -441,11 +456,17 @@
         .k-dj.nowy { border: 2px dashed #1c1917; border-radius: 10px 10px 5px 5px; background: rgba(244,239,226,.9); font: 700 22px 'Oswald', sans-serif; height: 48px; color: #1c1917; }
         .k-cnt { display: flex; justify-content: space-around; background: #f4efe2; margin-top: 10px; padding: 5px 0; font: 500 10px 'Oswald', sans-serif; letter-spacing: .5px; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
         .k-cnt b { font: 700 17px 'Courier Prime', monospace; margin-right: 4px; }
-        .k-leg { display: flex; justify-content: space-between; font-family: 'Courier Prime', monospace; font-size: 10px; margin-top: 6px; }
-        .k-zak { display: block; width: 100%; text-align: left; margin-top: 10px; background: #f4efe2; border: none; padding: 7px 11px; font: italic 14px Georgia, 'Times New Roman', serif; line-height: 1.4; background-image: repeating-linear-gradient(transparent 0 19px, rgba(28,25,23,.12) 19px 20px); box-shadow: 1px 2px 3px rgba(0,0,0,.2); cursor: pointer; color: #1c1917; }
-        .k-zak s { color: #78716c; } .k-zak small { font: normal 10px 'Courier Prime', monospace; }
-        .k-dol { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; margin-top: 12px; } .k-dol .d-btn { font-size: 11px; padding: 7px 8px; }
-        .k-tab .t small { display: block; font-family: 'Courier Prime', monospace; font-weight: 400; font-size: 10px; letter-spacing: 1px; color: #e8d9a8; }
+        .k-leg { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-family: 'Courier Prime', monospace; font-size: 11px; margin-top: 6px; } .k-akc { display: flex; gap: 12px; margin-left: auto; } .k-akc button { background: none; border: none; font: inherit; color: #8c1c1c; text-decoration: underline; padding: 4px 0; cursor: pointer; }
+        .k-dj .x { position: absolute; right: -8px; top: -7px; width: 20px; height: 20px; border-radius: 50%; background: #8c1c1c; color: #f1ebdd; font: 700 14px/20px 'Oswald', sans-serif; text-align: center; box-shadow: 0 1px 2px rgba(0,0,0,.4); }
+        .k-nowy { display: flex; gap: 6px; align-items: center; background: #f4efe2; margin-top: 10px; padding: 6px 8px; box-shadow: 0 1px 2px rgba(0,0,0,.3); } .k-nowy .m-in { flex: 1; min-width: 0; width: auto; } .k-nowy .d-btn { padding: 6px 8px; }
+        .k-zak { margin-top: 12px; background: #f4efe2; padding: 8px 11px 10px; box-shadow: 1px 2px 3px rgba(0,0,0,.2); color: #1c1917; }
+        .k-zak .tyt { font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 1px; text-transform: uppercase; display: flex; justify-content: space-between; align-items: baseline; }
+        .k-zak form { display: flex; gap: 8px; margin: 6px 0 4px; } .k-zak form .m-in { flex: 1; min-width: 0; width: auto; font-size: 16px; }
+        .k-zak li { display: flex; align-items: center; border-bottom: 1px solid rgba(28,25,23,.14); } .k-zak li label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; padding: 8px 0; cursor: pointer; }
+        .k-zak li input { width: 19px; height: 19px; accent-color: #44403c; flex: none; } .k-zak li span { font: italic 16px/1.3 Georgia, 'Times New Roman', serif; overflow-wrap: anywhere; min-width: 0; }
+        .k-zak li.kup span { text-decoration: line-through; opacity: .55; } .k-zak li button { background: none; border: none; color: #8c1c1c; font-size: 20px; line-height: 1; padding: 8px 10px; cursor: pointer; }
+        .k-zak .pusto { font-family: 'Courier Prime', monospace; font-size: 11px; padding: 6px 0 2px; } .k-zak > .d-btn { margin-top: 9px; }
+        .k-zak small { font: normal 10px 'Courier Prime', monospace; letter-spacing: 0; text-transform: none; opacity: .75; }
         body.widoki .m-sekcja > h3 { display: none; }
         /* okienka modułów */
         .m-okno { text-align: left !important; max-width: 380px !important; width: 92% !important; max-height: 88vh; overflow-y: auto; }
@@ -470,8 +491,15 @@
         body.night-mode .paper-sheet .d-druk .mm { background-color: #2f2b28; }
         body.night-mode .paper-sheet .d-wykres text { fill: #ddd5c9; } body.night-mode .paper-sheet .d-wykres :is(.d-norma, .d-min) { stroke: #ddd5c9; } body.night-mode .paper-sheet .d-wykres .d-war { fill: #e0837b; }
         body.night-mode .paper-sheet .d-st { border-color: #ddd5c9; color: #ddd5c9; }
+        body.night-mode .paper-sheet :is(.d-cel span, .d-form .tyt, .d-blad, .k-akc button, .k-zak li button) { color: #e0837b; } body.night-mode .paper-sheet .d-form { background: rgba(255,255,255,.04); border-color: #b3554c; } body.night-mode .paper-sheet #d-cel-t { background: transparent !important; } body.night-mode .paper-sheet .k-nowy { background: #3b3632; } body.night-mode .paper-sheet .k-zak li { border-color: rgba(221,213,201,.18); } body.night-mode .paper-sheet .m-dni span { border-color: #ddd5c9; } body.night-mode .paper-sheet .m-dni input:checked + span { background: #ddd5c9; color: #1c1917; }
         body.night-mode .paper-sheet .k-ob { background-color: #4a423b; }
         body.night-mode .paper-sheet .m-sekcja > h3 { border-color: #ddd5c9; }
+        body.night-mode .paper-sheet :is(.gz-gazeta, .gz-portfel, .gz-str, .gz-pusta) { background: #3b3632; color: #ddd5c9; border-color: #57534e; }
+        body.night-mode .paper-sheet :is(.gz-gora, .gz-tytul, .gz-linia, .gz-stopka) { border-color: #aaa196; } body.night-mode .paper-sheet :is(.gz-tytul, .gz-stare, .gz-stempel, .gz-zaplata .b) { color: #e0837b; } body.night-mode .paper-sheet .gz-stempel { border-color: #e0837b; }
+        body.night-mode .paper-sheet .gz-widok .gz-btn { background: #ddd5c9; color: #1c1917; } body.night-mode .paper-sheet .gz-zasady { color: #aaa196; } body.night-mode .paper-sheet .gz-paragon { background: #cfc7b6; }
+        body.night-mode .paper-sheet .gz-widok .gz-ucho { background: linear-gradient(225deg, transparent 50%, #57524c 50%, #4a453f 100%); } body.night-mode .paper-sheet .gz-kropka { border-color: #aaa196; } body.night-mode .paper-sheet .gz-kropka.akt { background: #ddd5c9; } body.night-mode .paper-sheet .gz-kropka.platny { border-color: #e0837b; } body.night-mode .paper-sheet .gz-kropka.platny.akt { background: #e0837b; }
+        /* pieczątki leżą wprost na papierze */
+        .pcz-widok .stamp-item { background-color: rgba(255,255,255,0.16); border-color: #a39a8c; height: 6.2rem; } .pcz-widok .stamp-item.selected { background-color: rgba(255,255,255,0.5); border-color: #1c1917; }
         /* DZIENNIK – kaseta z radiowęzła */
         #dt-modal .app-modal-window { background: #e8e1d2; border-color: #8f8778; color: #1c1917; max-width: 440px; width: 94%; padding: 14px; text-align: left; }
         .dz-kas { background: #3f3a36; border-radius: 8px; padding: 10px 12px 12px; margin-bottom: 12px; position: relative; box-shadow: inset 0 1px 0 rgba(255,255,255,0.15); }
@@ -577,23 +605,23 @@
         .kz-reg { grid-area: 2 / 5 / 4 / 6; margin: 3px; border: 1.5px solid var(--kz-ink); display: flex; align-items: center; justify-content: center; min-height: 0; overflow: hidden; padding: 3px 0; }
         .kz-reg span { writing-mode: vertical-rl; transform: rotate(180deg); font-weight: 700; text-transform: uppercase; font-size: clamp(8px, 2.4vw, 12px); letter-spacing: 1px; text-align: center; line-height: 1.15; max-height: 100%; }
         /* zasady, asortyment i historia pod kartką */
-        .kz-panel { border: 2px solid #78716c; background: rgba(255,255,255,0.3); padding: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
-        .kz-balance { font-size: 12px; text-transform: uppercase; font-weight: 800; color: #111; }
+        .kz-panel { border: 1px solid rgba(122,42,31,0.45); background: #ede5d2; padding: 12px; box-shadow: 1px 2px 4px rgba(90,70,40,0.22); width: 100%; max-width: 560px; margin: 0 auto; }
+        .kz-balance { font-size: 12px; text-transform: uppercase; font-weight: 800; color: #3a2c25; }
         .kz-balance b { font-family: 'Oswald', sans-serif; font-size: 20px; }
-        .kz-today { font-size: 11px; font-weight: 800; color: #111; margin: 3px 0 6px; padding: 4px 6px; border-left: 4px solid #57534e; background: rgba(255,255,255,0.45); }
+        .kz-today { font-size: 11px; font-weight: 800; color: #3a2c25; margin: 3px 0 6px; padding: 4px 6px; border-left: 4px solid #7a2a1f; background: rgba(255,255,255,0.4); }
         .kz-today.ok { border-left-color: #14532d; } .kz-today.todo { border-left-color: #8f1d1d; }
-        .kz-rule { font-size: 10px; line-height: 1.35; color: #111; font-weight: 700; margin-bottom: 8px; }
-        .kz-label { font-size: 10px; font-weight: 800; color: #111; text-transform: uppercase; letter-spacing: 1px; border-bottom: 2px solid #111; margin: 10px 0 4px; }
-        .kz-list li { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px dotted #111; }
-        .kz-list .kz-name { flex: 1; min-width: 0; font-size: 13px; font-weight: 800; color: #111; word-break: break-word; }
-        .kz-btn { font-family: 'Courier Prime', monospace; font-size: 11px; font-weight: 800; text-transform: uppercase; padding: 6px 9px; border: 2px solid #111; color: #111; background: rgba(255,255,255,0.5); flex-shrink: 0; }
-        .kz-btn:active, .kz-btn:hover { background: #111; color: #dcd0c0; }
-        .kz-btn:disabled { opacity: 0.35; border-style: dashed; background: transparent; color: #111; }
-        .kz-del { color: #111; font-weight: 800; font-size: 14px; padding: 4px 8px; flex-shrink: 0; background: transparent; }
+        .kz-rule { font-size: 10px; line-height: 1.35; color: #3a2c25; font-weight: 700; margin-bottom: 8px; }
+        .kz-label { font-size: 10px; font-weight: 800; color: #7a2a1f; text-transform: uppercase; letter-spacing: 1px; border-bottom: 2px solid #7a2a1f; margin: 10px 0 4px; }
+        .kz-list li { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px dotted rgba(122,42,31,0.5); }
+        .kz-list .kz-name { flex: 1; min-width: 0; font-size: 13px; font-weight: 800; color: #3a2c25; word-break: break-word; }
+        .kz-btn { font-family: 'Courier Prime', monospace; font-size: 11px; font-weight: 800; text-transform: uppercase; padding: 6px 9px; border: 2px solid #7a2a1f; color: #3a2c25; background: rgba(255,255,255,0.5); flex-shrink: 0; }
+        .kz-btn:active { background: #7a2a1f; color: #dcd0c0; }
+        .kz-btn:disabled { opacity: 0.35; border-style: dashed; background: transparent; color: #3a2c25; }
+        .kz-del { color: #3a2c25; font-weight: 800; font-size: 14px; padding: 4px 8px; flex-shrink: 0; background: transparent; }
         .kz-add { display: flex; gap: 6px; margin-top: 8px; }
-        .kz-input { flex: 1; min-width: 0; background: transparent; border: none; border-bottom: 2px dashed #111; font-family: 'Special Elite', cursive; font-size: 13px; font-weight: 700; color: #111; padding: 4px 2px; outline: none; }
-        .kz-input::placeholder { color: #57534e; font-family: 'Courier Prime', monospace; font-size: 11px; font-weight: 700; }
-        .kz-hist { font-size: 11px; font-weight: 700; color: #111; list-style: none; padding: 0; }
+        .kz-input { flex: 1; min-width: 0; background: transparent; border: none; border-bottom: 2px dashed #7a2a1f; font-family: 'Special Elite', cursive; font-size: 13px; font-weight: 700; color: #3a2c25; padding: 4px 2px; outline: none; }
+        .kz-input::placeholder { color: #7d6a5c; font-family: 'Courier Prime', monospace; font-size: 11px; font-weight: 700; }
+        .kz-hist { font-size: 11px; font-weight: 700; color: #3a2c25; list-style: none; padding: 0; }
         .kz-hist li { padding: 1px 0; }
 
         /* ---- KOMUNIKAT NA DOLE EKRANU ---- */
@@ -841,9 +869,7 @@
                                 <button onclick="window.requestFCMToken()" class="bg-[#8c1c1c] text-white text-[10px] font-bold px-2 py-1 uppercase shadow-md hover:bg-[#631212] active:bg-[#631212] transition">WŁĄCZ POWIADOMIENIA</button>
                             </div>
                             <div class="flex flex-row flex-wrap justify-end gap-2 mt-2">
-                                <button onclick="openSearch()" class="prl-small-btn">Szukaj</button>
                                 <button onclick="openDziennik(false)" class="prl-small-btn">Dziennik</button>
-                                <button onclick="openGazeta()" class="prl-small-btn">Gazeta</button>
                                 <button id="night-toggle" onclick="cycleNightMode()" class="prl-small-btn">☀︎ Noc: auto</button>
                             </div>
                         </div>
@@ -851,7 +877,7 @@
                     <h2 class="text-xl font-bold text-[#292524] mb-6">Planer Robót Lokalnych</h2>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-sm font-mono">
                         <div><label class="block text-[10px] uppercase font-bold text-gray-700">Obywatel(ka):</label><input type="text" id="citizen-name" value="Jan Kowalski" class="prl-input w-full font-bold text-lg"></div>
-                        <div><label class="block text-[10px] uppercase font-bold text-gray-700">Data sporządzenia:</label><div id="date-display" class="border-b border-gray-500 py-1 font-bold cursor-pointer hover:bg-white/30 transition" onclick="resetCalendarToToday()"></div></div>
+                        <div><label class="block text-[10px] uppercase font-bold text-gray-700">Data sporządzenia:</label><div id="date-display" class="border-b border-gray-500 py-1 font-bold cursor-pointer hover:bg-white/30 transition" onclick="wbUstaw('kalendarz'); resetCalendarToToday()"></div></div>
                     </div>
                 </div>
             </header>
@@ -859,9 +885,16 @@
             <div id="uklad" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
                 <div class="lg:col-span-7 space-y-6 relative z-10">
                     
+                    <div data-w="gazeta" class="gz-widok">
+                        <div class="gz-belka"><span class="gz-portfel"><img class="gz-moneta" src="moneta-1zl.png" alt="1 zł">Portfel: <b class="gz-saldo">0,00 zł</b></span><span class="gz-zasady">+20 gr za zadanie • +50 gr za cały dzień</span></div>
+                        <div id="gz-tresc"></div>
+                        <div id="gz-pager" class="gz-pager"></div>
+                        <p class="text-[9px] text-center mt-1 text-gray-700 italic">Przesuń palcem w bok, aby zmienić artykuł.</p>
+                    </div>
+                    <div data-w="dziennik" id="dz-widok"></div>
                     <div data-w="dyscyplina" class="m-sekcja"><h3>Dyscyplina</h3><div id="dysc-box"></div></div>
                     <div data-w="kuchnia" class="m-sekcja"><h3>Kuchnia</h3><div id="kuch-box"></div></div>
-                    <div data-w="tablica dzis" class="corkboard">
+                    <div data-w="dzis" class="corkboard">
                         <h3 class="text-sm font-bold uppercase mb-2 text-[#1c1917] text-center border-b-2 border-[#1c1917] pb-1 font-['Oswald'] drop-shadow-sm">Tablica Ogłoszeń (Przypięte Akta)</h3>
                         <div class="pinned-note-container p-4 text-center"></div>
                     </div>
@@ -873,7 +906,6 @@
                         
                         <div class="flex flex-wrap gap-1 mb-3 border-b-2 border-dashed border-[#57534e] pb-2">
                             <button onclick="switchDepartment('ogolny')" id="dep-btn-ogolny" class="dep-btn bg-[#1c1917] text-[#dcd0c0] border-2 border-[#1c1917] px-2 py-1 text-[10px] sm:text-xs font-bold uppercase transition hover:scale-105 active:scale-95 shadow-sm">Ogólny</button>
-                            <button onclick="switchDepartment('zaopatrzenie')" id="dep-btn-zaopatrzenie" class="dep-btn bg-[#dcd0c0] text-[#1c1917] border-2 border-[#1c1917] px-2 py-1 text-[10px] sm:text-xs font-bold uppercase transition hover:scale-105 active:scale-95 shadow-sm opacity-60 hover:opacity-100">Zaopatrzenie</button>
                             <button onclick="switchDepartment('domowy')" id="dep-btn-domowy" class="dep-btn bg-[#dcd0c0] text-[#1c1917] border-2 border-[#1c1917] px-2 py-1 text-[10px] sm:text-xs font-bold uppercase transition hover:scale-105 active:scale-95 shadow-sm opacity-60 hover:opacity-100">Domowy</button>
                             <button onclick="switchDepartment('sluzbowy')" id="dep-btn-sluzbowy" class="dep-btn bg-[#dcd0c0] text-[#1c1917] border-2 border-[#1c1917] px-2 py-1 text-[10px] sm:text-xs font-bold uppercase transition hover:scale-105 active:scale-95 shadow-sm opacity-60 hover:opacity-100">Służbowy</button>
                         </div>
@@ -892,7 +924,6 @@
                             </div>
                             <div class="h-4 border border-[#44403c] p-[1px] bg-white/30"><div id="task-progress-bar" class="h-full bg-[#44403c] w-0 transition-all duration-500"></div></div>
                             <p class="text-[9px] mt-1 text-gray-700 italic">Przesuń palcem w bok, aby zmienić wydział. Przeciągnij ☰, aby zmienić kolejność. ⋯ – opcje zadania.</p>
-                            <button onclick="openRaport()" class="w-full mt-3 bg-[#44403c] text-white font-bold uppercase text-xs py-2 border border-[#1c1917] shadow-sm hover:bg-[#292524] active:bg-[#292524] transition font-['Oswald'] tracking-wider">Sprawozdanie z wykonania planu</button>
                         </div>
                     </div>
 
@@ -925,7 +956,7 @@
                     </div>
                     </div>
 
-                    <div data-w="akta" class="mt-4 border-t-2 border-dashed border-[#57534e] pt-6 pb-2">
+                    <div data-w="dzis" id="akta-przycisk" class="mt-4 border-t-2 border-dashed border-[#57534e] pt-6 pb-2">
                         <h3 class="text-sm font-bold uppercase text-[#8c1c1c] mb-3 pl-2 border-l-4 border-[#8c1c1c]">Zarządzanie Aktami</h3>
                         <button onclick="setTimeout(() => this.blur(), 100); openModalUI('archive-fullscreen')" class="w-full transition shadow-[6px_6px_0px_rgba(0,0,0,0.4)] active:translate-y-1 active:shadow-[3px_3px_0px_rgba(0,0,0,0.6)] md:hover:translate-y-1 md:hover:shadow-[3px_3px_0px_rgba(0,0,0,0.6)] overflow-hidden border-4 border-[#1a1a1a] bg-[#292524] p-0 cursor-pointer mb-4"><img src="tablicanotatek.png" alt="Notatnik Archiwalny" class="w-full h-auto block"></button>
                     </div>
@@ -942,7 +973,7 @@
                 </div>
 
                 <div class="lg:col-span-5 space-y-6 relative z-10">
-                    <div data-w="kalendarz dzis" id="calendar-swipe-zone" class="kal-scienny bg-white/30 p-2 border border-gray-500 shadow-sm relative touch-pan-y">
+                    <div data-w="kalendarz" id="calendar-swipe-zone" class="kal-scienny bg-white/30 p-2 border border-gray-500 shadow-sm relative touch-pan-y">
                         <div class="absolute -top-2 left-1/2 transform -translate-x-1/2 w-3 h-3 rounded-full bg-[#444] border-2 border-[#222] shadow-[2px_3px_5px_rgba(0,0,0,0.5)] z-20"></div>
                         <div class="kal-pasek flex justify-between items-center mb-2 border-b border-gray-500 pb-1 mt-2">
                             <button onclick="changeMonth(-1)" class="font-bold hover:text-[#8c1c1c] active:text-[#8c1c1c] px-2 text-lg hover:bg-gray-300 active:bg-gray-300 transition">&lt;</button>
@@ -964,10 +995,10 @@
                     <div class="mt-4"><h3 class="text-sm font-bold uppercase mb-1">ARCHIWUM PRZEWINIEŃ:</h3><ul id="sc-history-list" class="space-y-2 max-h-40 overflow-y-auto pr-1 custom-scrollbar border-t border-gray-500 pt-2"></ul></div>
                     </div>
 
-                    <div data-w="pieczatki" class="border-2 border-gray-500 p-4 bg-[#cfc6b8] relative">
+                    <div data-w="pieczatki" class="pcz-widok relative">
                         <div class="flex flex-col gap-2 mb-2 border-b border-gray-500 pb-2"><span class="text-[10px] font-bold uppercase">Tryb stemplowania:</span><div class="flex gap-2"><label class="flex items-center cursor-pointer"><input type="radio" name="stampMode" value="manual" onchange="setStampMode('manual')" class="mr-1 accent-[#8c1c1c]"><span class="text-[10px] font-mono">Inicjatywa Własna</span></label><label class="flex items-center cursor-pointer"><input type="radio" name="stampMode" value="random" onchange="setStampMode('random')" class="mr-1 accent-[#8c1c1c]"><span class="text-[10px] font-mono">Przydział Centralny</span></label></div></div>
                         <div class="flex justify-between items-center bg-[#292524] text-[#e7e5e4] px-2 py-1 mb-3"><h3 class="text-xs font-bold uppercase">Pieczątki:</h3></div>
-                        <div class="grid grid-cols-2 gap-2 max-h-80 overflow-y-auto pr-1 custom-scrollbar transition-opacity duration-300" id="stamps-gallery"></div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 transition-opacity duration-300" id="stamps-gallery"></div>
                         <p class="text-[9px] mt-2 text-center leading-tight border-t border-gray-500 pt-2"><span class="font-bold">ZASADY:</span> wszystkie wzory są dostępne bezpłatnie.</p>
                     </div>
 
@@ -1002,7 +1033,7 @@
     <!-- OPCJE ZADANIA -->
     <div id="task-options-modal" class="app-modal-overlay"><div class="app-modal-window" style="max-width: 380px; width: 92%;"><h3 class="font-bold text-xl mb-4 text-[#8c1c1c] uppercase border-b-2 border-gray-600 pb-2 font-['Oswald']">KARTA ZADANIA</h3>
         <label class="block text-[10px] uppercase font-bold mb-1 text-left" for="to-text">Treść:</label><input type="text" id="to-text" class="w-full bg-white border-2 border-gray-600 p-2 font-mono mb-3 outline-none text-sm selectable-text">
-        <div class="flex gap-2 mb-3"><div class="flex-1"><label class="block text-[10px] uppercase font-bold mb-1 text-left" for="to-repeat">Powtarzanie:</label><select id="to-repeat" class="w-full bg-white border-2 border-gray-600 p-1 font-mono text-xs h-9"><option value="none">jednorazowe</option><option value="daily">codziennie</option><option value="weekly">co tydzień</option><option value="monthly">co miesiąc</option></select></div><div class="flex-1"><label class="block text-[10px] uppercase font-bold mb-1 text-left" for="to-dep">Wydział:</label><select id="to-dep" class="w-full bg-white border-2 border-gray-600 p-1 font-mono text-xs h-9"><option value="ogolny">Ogólny</option><option value="zaopatrzenie">Zaopatrzenie</option><option value="domowy">Domowy</option><option value="sluzbowy">Służbowy</option></select></div></div>
+        <div class="flex gap-2 mb-3"><div class="flex-1"><label class="block text-[10px] uppercase font-bold mb-1 text-left" for="to-repeat">Powtarzanie:</label><select id="to-repeat" class="w-full bg-white border-2 border-gray-600 p-1 font-mono text-xs h-9"><option value="none">jednorazowe</option><option value="daily">codziennie</option><option value="weekly">co tydzień</option><option value="monthly">co miesiąc</option></select></div><div class="flex-1"><label class="block text-[10px] uppercase font-bold mb-1 text-left" for="to-dep">Wydział:</label><select id="to-dep" class="w-full bg-white border-2 border-gray-600 p-1 font-mono text-xs h-9"><option value="ogolny">Ogólny</option><option value="domowy">Domowy</option><option value="sluzbowy">Służbowy</option></select></div></div>
         <p id="to-info" class="text-[10px] font-bold text-[#44403c] mb-2 text-left"></p>
         <button onclick="moveTaskToFront()" class="w-full mb-3 px-2 py-2 bg-[#2b2b2b] text-white font-bold uppercase text-xs hover:bg-black active:bg-black transition">↑ Na początek kolejki</button>
         <div class="flex gap-2"><button onclick="closeModalUI('task-options-modal')" class="flex-1 px-2 py-2 border-2 border-[#2b2b2b] font-bold uppercase hover:bg-gray-300 active:bg-gray-300 transition text-xs">Anuluj</button><button onclick="saveTaskOptions()" class="flex-1 px-2 py-2 bg-[#8c1c1c] text-white font-bold uppercase hover:bg-[#631212] active:bg-[#631212] transition text-xs">Zapisz</button></div>
@@ -1023,22 +1054,13 @@
     </div></div>
 
     <!-- DZIENNIK TELEWIZYJNY -->
-    <div id="dt-modal" class="app-modal-overlay" style="align-items: flex-start; overflow-y: auto; padding-top: calc(1rem + env(safe-area-inset-top, 0px)); padding-bottom: 1rem;"><div class="app-modal-window no-night my-auto">
-        <div class="dz-kas"><div class="ety"><div class="pas"></div>
+    <div id="dt-modal" class="app-modal-overlay" style="align-items: flex-start; overflow-y: auto; padding-top: calc(1rem + env(safe-area-inset-top, 0px)); padding-bottom: 1rem;"><div id="dz-okno" class="app-modal-window no-night my-auto">
+        <div id="dz-wnetrze"><div class="dz-kas"><div class="ety"><div class="pas"></div>
             <div class="linia"><b>RADIOWĘZEŁ</b><span id="dz-data"></span></div>
             <div class="okienko"><span class="szp"></span><span class="szp m"></span></div></div>
             <div class="stopa"></div><span class="rec"><i></i>Odtwarzam</span><span class="str">A</span></div>
-        <div id="dt-content"></div>
+        <div id="dt-content"></div></div>
         <button id="dz-przyjete" onclick="closeDziennik()" class="dz-przyjete">Przyjąłem</button>
-    </div></div>
-
-    <!-- GAZETA "PRZEGLĄD PORANNY" -->
-    <div id="gazeta-modal" class="app-modal-overlay" style="align-items: flex-start; overflow-y: auto; padding-top: calc(1rem + env(safe-area-inset-top, 0px)); padding-bottom: 1rem;"><div class="app-modal-window gz-okno my-auto">
-        <div class="gz-belka"><span class="gz-portfel"><img class="gz-moneta" src="moneta-1zl.png" alt="1 zł">Portfel: <b class="gz-saldo">0,00 zł</b></span><span class="gz-zasady">+20 gr za zadanie • +50 gr za cały dzień</span></div>
-        <div id="gz-tresc"></div>
-        <div id="gz-pager" class="gz-pager"></div>
-        <p class="text-[9px] text-center mt-1 text-gray-700 italic">Przesuń palcem w bok, aby zmienić artykuł.</p>
-        <button onclick="closeModalUI('gazeta-modal')" class="w-full mt-3 px-2 py-2 border-2 border-[#2b2b2b] font-bold uppercase hover:bg-gray-300 active:bg-gray-300 transition text-xs">Odłóż gazetę</button>
     </div></div>
 
     <!-- KOPIE AUTOMATYCZNE -->
@@ -1093,30 +1115,70 @@
         const safeId = v => String(v ?? '').replace(/[^\w-]/g, '');
         let stateLoaded = false; let saveErrorShown = false;
 
-        let modalStack = []; window.ignorePopstate = false;
+        // ===== COFANIE =====
+        // Ekran (stos okien + szuflada menu + widok) jest źródłem prawdy, a historia przeglądarki tylko za nim podąża.
+        // Dzięki temu każde "wstecz" zamyka dokładnie jedną rzecz, z działu wraca do Dziś, a z Dziś wychodzi z aplikacji.
+        let modalStack = []; let navHist = 0, navCzeka = false, navTimer = null; try { window.history.scrollRestoration = 'manual'; } catch (e) {}
+        function navWidok() { return (typeof wbWidok !== 'undefined' && wbWidok !== 'dzis') ? 1 : 0; }
+        function navSzuflada() { return document.body.classList.contains('wb-otwarte') ? 1 : 0; }
+        function navGleb() { return modalStack.length + navWidok() + navSzuflada(); }
+        function navUstal() {
+            if (navCzeka) return;
+            while (navHist < navGleb()) { navHist++; window.history.pushState({ d: navHist }, ''); }
+            // cofamy historię dopiero po zakończeniu bieżącej akcji: zamknięcie jednego okna i otwarcie drugiego nic w niej nie zmienia
+            clearTimeout(navTimer); navTimer = setTimeout(() => {
+                if (navCzeka) return; const ile = navHist - navGleb(); if (ile <= 0) return;
+                navCzeka = true; window.history.go(-ile);
+                setTimeout(() => { if (navCzeka) { navCzeka = false; navHist = Number((window.history.state || {}).d) || 0; } }, 1000);
+            }, 0);
+        }
+        function navZdejmij() {
+            if (navSzuflada()) { document.body.classList.remove('wb-otwarte'); return; }
+            if (modalStack.length) { zamknijWarstwe(modalStack[modalStack.length - 1]); return; }
+            if (navWidok() && typeof wbPokaz === 'function') wbPokaz('dzis');
+        }
+        function zamknijWarstwe(id) {
+            const k = modalStack.lastIndexOf(id); if (k > -1) modalStack.splice(k, 1);
+            if (id === 'archive-pane-editor') switchArchivePane('list', false);
+            else if (id === 'folder-drawer') { document.getElementById('pane-folders').classList.remove('open'); document.getElementById('folder-drawer-overlay').classList.remove('active'); }
+            else if (id === 'archive-folder') { state.activeFolderId = 'all'; saveState(); renderArchiveFolders(); renderArchiveNotes(); switchArchivePane('list', false); }
+            else forceCloseModal(id);
+        }
+        window.addEventListener('popstate', (e) => {
+            navHist = Number((e.state || {}).d) || 0;
+            navCzeka = true; try { while (navGleb() > navHist) navZdejmij(); } finally { navCzeka = false; }
+            navUstal(); // np. po "dalej" w przeglądarce
+            setTimeout(() => { if (document.activeElement) document.activeElement.blur(); }, 10);
+        });
+        // po odświeżeniu strony historia może mieć stare kroki - wracamy na sam początek
+        navHist = Number((window.history.state || {}).d) || 0; if (navHist) navUstal();
+
         function openModalUI(id) {
             const el = document.getElementById(id); if (!el) return;
             if (id === 'archive-fullscreen') { document.getElementById('main-app-container').style.display = 'none'; } else { if (modalStack.length === 0) { document.body.classList.add('body-locked'); } }
             el.classList.add('active'); if (el.id === 'event-modal' || el.id === 'archive-fullscreen' || el.id === 'diploma-modal') el.style.display = 'flex';
-            modalStack.push(id); window.history.pushState({ modalId: id }, ""); if(document.activeElement) document.activeElement.blur();
+            if (!modalStack.includes(id)) modalStack.push(id);
+            navUstal(); if (typeof wbZaznacz === 'function') wbZaznacz();
+            if(document.activeElement) document.activeElement.blur();
         }
-        function closeModalUI(id) { if (modalStack.length > 0 && modalStack[modalStack.length - 1] === id) { window.history.back(); } else { forceCloseModal(id); } }
-        // Zamyka okno i dopiero PO obsłużeniu kroku "wstecz" wykonuje dalszy krok (np. otwarcie kolejnego okna)
-        function closeModalThen(id, fn) { if (modalStack.length > 0 && modalStack[modalStack.length - 1] === id) { const h = () => { window.removeEventListener('popstate', h); setTimeout(fn, 0); }; window.addEventListener('popstate', h); window.history.back(); } else { forceCloseModal(id); fn(); } }
+        function closeModalUI(id) { forceCloseModal(id); }
+        // Zamyka okno i od razu wykonuje dalszy krok (np. otwarcie kolejnego okna)
+        function closeModalThen(id, fn) { forceCloseModal(id); fn(); }
         function forceCloseModal(id) {
             const el = document.getElementById(id); if (el) { el.classList.remove('active'); if (el.id === 'event-modal' || el.id === 'archive-fullscreen' || el.id === 'diploma-modal') el.style.display = 'none'; }
             modalStack = modalStack.filter(m => m !== id);
-            if (id === 'archive-fullscreen') { document.getElementById('main-app-container').style.display = 'flex'; }
+            if (id === 'archive-fullscreen') { document.getElementById('main-app-container').style.display = 'flex'; if (typeof wbZaznacz === 'function') wbZaznacz(); }
             const hasRegularModals = modalStack.some(m => m !== 'archive-fullscreen'); if (!hasRegularModals) { document.body.classList.remove('body-locked'); }
-            setTimeout(() => { if(document.activeElement) document.activeElement.blur(); }, 10);
+            navUstal();
+            setTimeout(() => { if(document.activeElement && !document.activeElement.closest('input, textarea, select')) document.activeElement.blur(); }, 10);
         }
-        window.addEventListener('popstate', (e) => {
-            if (window.ignorePopstate) return;
-            if (modalStack.length > 0) { const id = modalStack.pop(); if (id === 'archive-pane-editor') { switchArchivePane('list', false); } else if (id === 'folder-drawer') { document.getElementById('pane-folders').classList.remove('open'); document.getElementById('folder-drawer-overlay').classList.remove('active'); } else if (id === 'archive-folder') { state.activeFolderId = 'all'; saveState(); renderArchiveFolders(); renderArchiveNotes(); switchArchivePane('list', false); } else { forceCloseModal(id); } }
-            setTimeout(() => { if (document.activeElement) document.activeElement.blur(); }, 10);
-        });
 
-        function exitArchive() { const index = modalStack.indexOf('archive-fullscreen'); if (index > -1) { const steps = modalStack.length - index; forceCloseModal('archive-fullscreen'); modalStack.length = index; window.ignorePopstate = true; window.history.go(-steps); setTimeout(() => { window.ignorePopstate = false; }, 500); } else { forceCloseModal('archive-fullscreen'); } state.activeFolderId = 'all'; saveState(); renderArchiveFolders(); renderArchiveNotes(); }
+        function exitArchive() {
+            const index = modalStack.indexOf('archive-fullscreen');
+            if (index > -1) { document.getElementById('pane-folders').classList.remove('open'); document.getElementById('folder-drawer-overlay').classList.remove('active'); switchArchivePane('list', false); modalStack.length = index; }
+            forceCloseModal('archive-fullscreen');
+            state.activeFolderId = 'all'; saveState(); renderArchiveFolders(); renderArchiveNotes();
+        }
         let confirmCallback = null; function showAlert(text) { document.getElementById('alert-text').innerText = (typeof forma === 'function' ? forma(text) : text); openModalUI('alert-modal'); } let confirmAltCallback = null; function resetConfirmButtons() { const a = document.getElementById('confirm-alt-btn'), o = document.getElementById('confirm-ok-btn'); if (a) { a.classList.add('hidden'); a.innerText = ''; } if (o) o.innerText = 'Zatwierdź'; } function showConfirm(text, callback) { resetConfirmButtons(); document.getElementById('confirm-text').innerText = (typeof forma === 'function' ? forma(text) : text); confirmCallback = callback; confirmAltCallback = null; openModalUI('confirm-modal'); } function showChoice(text, labelA, cbA, labelB, cbB) { showConfirm(text, cbB); const a = document.getElementById('confirm-alt-btn'), o = document.getElementById('confirm-ok-btn'); if (a) { a.innerText = labelA; a.classList.remove('hidden'); } if (o) o.innerText = labelB; confirmAltCallback = cbA; } function resolveConfirm(result) { const cb = result === 'alt' ? confirmAltCallback : (result ? confirmCallback : null); confirmCallback = null; confirmAltCallback = null; if (cb) closeModalThen('confirm-modal', cb); else closeModalUI('confirm-modal'); }
         function downloadDiploma() { const captureArea = document.getElementById('diploma-capture-area'); const btn = document.getElementById('btn-download-diploma'); if(btn) btn.style.display = 'none'; html2canvas(captureArea, { scale: 2, useCORS: true, backgroundColor: null, scrollY: 0 }).then(canvas => { if(btn) btn.style.display = 'flex'; const link = document.createElement('a'); link.download = `Dyplom_${state.citizenName ? state.citizenName.replace(/\s+/g, '_') : 'Obywatel'}.png`; link.href = canvas.toDataURL('image/png'); link.click(); }).catch(err => { if(btn) btn.style.display = 'flex'; showAlert("Błąd aparatu."); }); }
 
@@ -1305,8 +1367,8 @@
         }
 
         function updateDepartmentTabsUI(activeDep) {
-            const deps = ['ogolny', 'zaopatrzenie', 'domowy', 'sluzbowy'];
-            const placeholders = { 'ogolny': 'Wpisz zadanie ogólne...', 'zaopatrzenie': 'Co trzeba kupić/zdobyć?', 'domowy': 'Wpisz obowiązek domowy...', 'sluzbowy': 'Wpisz zadanie z pracy...' };
+            const deps = ['ogolny', 'domowy', 'sluzbowy'];
+            const placeholders = { 'ogolny': 'Wpisz zadanie ogólne...', 'domowy': 'Wpisz obowiązek domowy...', 'sluzbowy': 'Wpisz zadanie z pracy...' };
             deps.forEach(d => {
                 const btn = document.getElementById('dep-btn-' + d); if (!btn) return;
                 if (d === activeDep) { btn.className = "dep-btn bg-[#1c1917] text-[#dcd0c0] border-2 border-[#1c1917] px-2 py-1 text-[10px] sm:text-xs font-bold uppercase transition hover:scale-105 active:scale-95 shadow-sm"; } 
@@ -1571,12 +1633,19 @@
         }
         function removeEventSeries(sourceKey, eventId) { if(state.events[sourceKey]) { state.events[sourceKey] = state.events[sourceKey].filter(e => e.id !== eventId); if(state.events[sourceKey].length === 0) delete state.events[sourceKey]; saveState(); renderCalendar(); openEventModal(currentEditingDateKey); } }
 
-        function switchArchivePane(paneId, pushToHistory = false) { document.querySelectorAll('.archive-pane').forEach(p => p.classList.remove('active-pane')); document.getElementById('pane-' + paneId).classList.add('active-pane'); if (window.innerWidth < 768 && pushToHistory && paneId === 'editor') { modalStack.push('archive-pane-editor'); window.history.pushState({ modalId: 'archive-pane-editor' }, ""); } }
-        function goBackFromEditor() { if (modalStack[modalStack.length - 1] === 'archive-pane-editor') { window.history.back(); } else { switchArchivePane('list', false); } }
-        function toggleFolderDrawer() { if(document.activeElement) document.activeElement.blur(); const drawer = document.getElementById('pane-folders'); const overlay = document.getElementById('folder-drawer-overlay'); const isOpen = drawer.classList.contains('open'); if (!isOpen) { drawer.classList.add('open'); overlay.classList.add('active'); modalStack.push('folder-drawer'); window.history.pushState({ modalId: 'folder-drawer' }, ""); } else { if (modalStack[modalStack.length - 1] === 'folder-drawer') { window.history.back(); } else { drawer.classList.remove('open'); overlay.classList.remove('active'); } } }
+        function switchArchivePane(paneId, pushToHistory = false) { document.querySelectorAll('.archive-pane').forEach(p => p.classList.remove('active-pane')); document.getElementById('pane-' + paneId).classList.add('active-pane'); if (paneId !== 'editor' && modalStack.includes('archive-pane-editor')) { modalStack = modalStack.filter(m => m !== 'archive-pane-editor'); navUstal(); } if (window.innerWidth < 768 && pushToHistory && paneId === 'editor') { if (!modalStack.includes('archive-pane-editor')) modalStack.push('archive-pane-editor'); navUstal(); } }
+        function goBackFromEditor() { if (modalStack[modalStack.length - 1] === 'archive-pane-editor') { zamknijWarstwe('archive-pane-editor'); navUstal(); } else { switchArchivePane('list', false); } }
+        function toggleFolderDrawer() { if(document.activeElement) document.activeElement.blur(); const drawer = document.getElementById('pane-folders'); const overlay = document.getElementById('folder-drawer-overlay'); const isOpen = drawer.classList.contains('open'); if (!isOpen) { drawer.classList.add('open'); overlay.classList.add('active'); modalStack.push('folder-drawer'); navUstal(); } else { if (modalStack.includes('folder-drawer')) { zamknijWarstwe('folder-drawer'); navUstal(); } else { drawer.classList.remove('open'); overlay.classList.remove('active'); } } }
         function createNewFolder() { if(document.activeElement) document.activeElement.blur(); const name = prompt("Podaj nazwę dla nowej teczki akt:"); if(name && name.trim()) { const newId = 'folder_' + Date.now(); state.folders.push({ id: newId, name: name.trim().toUpperCase() }); saveState(); renderArchiveFolders(); } }
         function deleteFolder(ev, id) { ev.stopPropagation(); showConfirm("Zlikwidować tę teczkę? Notatki w niej zawarte powrócą do GŁÓWNYCH AKT.", () => { state.folders = state.folders.filter(f => f.id !== id); state.notes.forEach(n => { if (n.folderId === id) n.folderId = 'main'; }); if (state.activeFolderId === id) state.activeFolderId = 'all'; saveState(); renderArchiveFolders(); renderArchiveNotes(); }); }
-        function selectFolder(id) { const previousFolder = state.activeFolderId; if (id === previousFolder) return; if (window.innerWidth < 768) { if (modalStack[modalStack.length - 1] === 'folder-drawer') { window.history.back(); } if (id === 'all' && previousFolder !== 'all') { if (modalStack[modalStack.length - 1] === 'archive-folder') { window.history.back(); return; } } } state.activeFolderId = id; saveState(); renderArchiveFolders(); renderArchiveNotes(); if (window.innerWidth < 768) { if (id !== 'all' && previousFolder === 'all') { setTimeout(() => { modalStack.push('archive-folder'); window.history.pushState({ modalId: 'archive-folder' }, ""); }, 50); } switchArchivePane('list', false); } }
+        function selectFolder(id) {
+            if (modalStack.includes('folder-drawer')) zamknijWarstwe('folder-drawer');
+            if (id !== state.activeFolderId) {
+                state.activeFolderId = id; saveState(); renderArchiveFolders(); renderArchiveNotes();
+                if (window.innerWidth < 768) { modalStack = modalStack.filter(m => m !== 'archive-folder'); if (id !== 'all') modalStack.push('archive-folder'); switchArchivePane('list', false); }
+            }
+            navUstal();
+        }
         function renderArchiveFolders() {
             const list = document.getElementById('archive-folder-list'); const select = document.getElementById('note-folder-select'); if(!list || !select) return;
             let html = `<li onclick="selectFolder('all')" class="folder-item p-4 flex items-center gap-3 ${state.activeFolderId === 'all' ? 'active' : ''}"><img src="wszystkieakta.png" alt="Wszystkie Akta" class="w-[75px] h-[75px] object-contain shrink-0" onerror="this.style.display='none'"><span class="text-sm md:text-base break-words whitespace-normal leading-tight w-full pr-2">WSZYSTKIE AKTA</span></li>`;
@@ -1609,7 +1678,7 @@
             const load = (note) => { e.innerHTML = safeHTML(note.content); if(t) t.value = note.title || ""; if(tg) tg.value = note.tags || ""; if(fs) fs.value = note.folderId || 'main'; state.activeNoteId = note.id; state.scratchpad = ""; state.scratchpadTitle = ""; state.scratchpadTags = ""; renderArchiveNotes(); e.focus(); switchArchivePane('editor', true); }; 
             if (c !== "" && state.activeNoteId !== id) showConfirm("Obecna treść edytora zostanie zastąpiona (niezapisana). Kontynuować?", () => load(n)); else load(n); 
         }
-        function clearEditor() { state.activeNoteId = null; const ed = document.getElementById('note-editor'), t = document.getElementById('note-title-input'), tg = document.getElementById('note-tags-input'); if(ed) ed.innerHTML = safeHTML(state.scratchpad) || '<div><br></div>'; if(t) t.value = state.scratchpadTitle || ''; if(tg) tg.value = state.scratchpadTags || ''; saveState(); renderArchiveNotes(); if (window.innerWidth < 768 && modalStack[modalStack.length - 1] === 'archive-pane-editor') { window.history.back(); } else { switchArchivePane('list', false); } }
+        function clearEditor() { state.activeNoteId = null; const ed = document.getElementById('note-editor'), t = document.getElementById('note-title-input'), tg = document.getElementById('note-tags-input'); if(ed) ed.innerHTML = safeHTML(state.scratchpad) || '<div><br></div>'; if(t) t.value = state.scratchpadTitle || ''; if(tg) tg.value = state.scratchpadTags || ''; saveState(); renderArchiveNotes(); if (window.innerWidth < 768 && modalStack[modalStack.length - 1] === 'archive-pane-editor') { zamknijWarstwe('archive-pane-editor'); navUstal(); } else { switchArchivePane('list', false); } }
         
         function saveCurrentNote() {
             const ed = document.getElementById('note-editor'), tI = document.getElementById('note-title-input'), tgI = document.getElementById('note-tags-input'), fs = document.getElementById('note-folder-select');
@@ -1618,7 +1687,7 @@
             const t = ct || (pt ? pt.split('\n')[0].substring(0, 25) + (pt.length > 25 ? '...' : '') : 'Dokument ze zdjęciem'); 
             const dObj = new Date(), dys = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'], dStr = dObj.getFullYear() + "-" + String(dObj.getMonth()+1).padStart(2,'0') + "-" + String(dObj.getDate()).padStart(2,'0') + " | [" + dys[dObj.getDay()] + "]";
             if (state.activeNoteId) { const i = state.notes.findIndex(x => x.id === state.activeNoteId); if (i !== -1) { state.notes[i].content = c; state.notes[i].title = t; state.notes[i].tags = tg; state.notes[i].folderId = fId; } showAlert("Dokument zaktualizowany."); } else { if(!state.notes) state.notes = []; state.notes.unshift({ id: Date.now(), title: t, content: c, date: dStr, tags: tg, folderId: fId }); showAlert("Dokument przyjęto do Składnicy Akt."); }
-            ed.innerHTML = '<div><br></div>'; if(tI) tI.value = ''; if(tgI) tgI.value = ''; state.scratchpad = ""; state.scratchpadTitle = ""; state.scratchpadTags = ""; state.activeNoteId = null; saveState(); renderArchiveNotes(); renderPinnedNote(); if (window.innerWidth < 768 && modalStack[modalStack.length - 1] === 'archive-pane-editor') { window.history.back(); } else { switchArchivePane('list', false); }
+            ed.innerHTML = '<div><br></div>'; if(tI) tI.value = ''; if(tgI) tgI.value = ''; state.scratchpad = ""; state.scratchpadTitle = ""; state.scratchpadTags = ""; state.activeNoteId = null; saveState(); renderArchiveNotes(); renderPinnedNote(); if (window.innerWidth < 768 && modalStack[modalStack.length - 1] === 'archive-pane-editor') { zamknijWarstwe('archive-pane-editor'); navUstal(); } else { switchArchivePane('list', false); }
         }
         function deleteMarkedNotes() { const b = document.querySelectorAll('.note-checkbox:checked'); if (b.length === 0) return showAlert("Obywatelu! Nie wybrano akt do zniszczenia."); const msg = b.length === 1 ? "Wysłać 1 teczkę do niszczarki?" : "Wysłać " + b.length + " szt. teczek do niszczarki?"; showConfirm(msg, () => { const ids = Array.from(b).map(x => parseInt(x.value)); state.notes = state.notes.filter(x => !ids.includes(x.id)); if (ids.includes(state.activeNoteId)) clearEditor(); if (state.pinnedNoteIds) { state.pinnedNoteIds = state.pinnedNoteIds.filter(pid => !ids.includes(pid)); } saveState(); renderArchiveNotes(); renderPinnedNote(); }); }
 

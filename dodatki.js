@@ -358,7 +358,7 @@ function otworzDzisiaj() {
 }
 
 // ---------- PRZESUWANIE WYDZIAŁÓW PALCEM ----------
-const KOLEJNOSC_WYDZIALOW = ['ogolny', 'zaopatrzenie', 'domowy', 'sluzbowy'];
+const KOLEJNOSC_WYDZIALOW = ['ogolny', 'domowy', 'sluzbowy'];
 function initDeptSwipe() {
     const zone = document.getElementById('czyn-swipe-zone'); if (!zone) return;
     let sx = 0, sy = 0, active = false;
@@ -593,6 +593,8 @@ function initSearch() {
 }
 function flash(el) { if (!el) return; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('flash-hit'); setTimeout(() => el.classList.remove('flash-hit'), 2200); }
 function goToSearchHit(kind, id, key) {
+    const widok = { task: 'dzis', event: 'kalendarz', plan: 'cele', report: 'samokrytyka', reward: 'kartka' }[kind];
+    if (widok) wbUstaw(widok);
     if (kind === 'task') { const t = state.tasks.find(x => x.id === id); if (!t) return; if ((t.department || 'ogolny') !== state.activeDepartment) switchDepartment(t.department || 'ogolny'); setTimeout(() => flash(document.querySelector(`#task-list li[data-id="${id}"]`)), 50); }
     else if (kind === 'note') viewNoteInternal(id);
     else if (kind === 'event' && isDateKey(key)) { const [d, m, y] = key.split('-').map(Number); state.viewDate = new Date(y, m - 1, d); renderCalendar(); flash(document.getElementById('calendar-swipe-zone')); setTimeout(() => openEventModal(key), 300); }
@@ -675,9 +677,11 @@ function openDziennik(auto) {
     const dat = document.getElementById('dz-data'); if (dat) dat.textContent = `${weekday}, ${String(now.getDate()).padStart(2, '0')}.${String(now.getMonth() + 1).padStart(2, '0')}.${now.getFullYear()}`;
     const przy = document.getElementById('dz-przyjete'); if (przy) przy.textContent = forma('Przyjąłem');
     const c = document.getElementById('dt-content'); if (c) c.innerHTML = forma(html);
-    document.querySelectorAll('#dt-modal .szp').forEach(e => { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; });
-    openModalUI('dt-modal');
-    if (auto) { state.lastDT = today; saveState(); }
+    document.querySelectorAll('.dz-kas .szp').forEach(e => { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; });
+    // rano, przy pierwszym uruchomieniu – okno; z menu – zwykła strona
+    const wn = document.getElementById('dz-wnetrze'), okno = document.getElementById('dz-okno'), strona = document.getElementById('dz-widok');
+    if (auto) { if (wn.parentNode !== okno) okno.insertBefore(wn, przy); openModalUI('dt-modal'); state.lastDT = today; saveState(); }
+    else { if (wn.parentNode !== strona) strona.appendChild(wn); wbPokaz('dziennik'); navUstal(); }
 }
 function closeDziennik() { closeModalThen('dt-modal', () => maybeBackupReminder()); }
 
@@ -831,7 +835,7 @@ async function pobierzGazete() {
 async function openGazeta() {
     const g0 = gazetaStan();
     gazetaWydanie = wydanieNaDzis([...(g0.wydania || []), g0.ostatnie]);
-    gazetaIdx = 0; initGazetaSwipe(); renderGazeta(); openModalUI('gazeta-modal');
+    gazetaIdx = 0; initGazetaSwipe(); renderGazeta(); wbPokaz('gazeta'); navUstal();
     const w = await pobierzGazete();
     if (w && (!gazetaWydanie || w.data !== gazetaWydanie.data || w.artykuly.length !== gazetaWydanie.artykuly.length)) { gazetaWydanie = w; gazetaIdx = 0; renderGazeta(); }
 }
@@ -856,7 +860,7 @@ function renderGazeta() {
     box.innerHTML = `${stara}<div class="gz-gazeta${dostep ? '' : ' zamknieta'}${przecz ? ' przeczytany' : ''}">
         <div class="gz-tresc-g">
           <div class="gz-gora"><span>NR ${gazetaNr(w.data)}</span><span>${esc(dzienTyg)}, ${d.getDate()} ${MIESIACE_DOPELNIACZ[d.getMonth()].toUpperCase()} ${d.getFullYear()}</span><span>CENA 1 ZŁ</span></div>
-          <div class="gz-tytul">PRZEGLĄD PORANNY</div>
+          <div class="gz-tytul"><span>P</span>rzegląd <span>P</span>oranny</div>
           <div class="gz-linia"><span>ARTYKUŁ ${gazetaIdx + 1} Z ${w.artykuly.length}${gazetaIdx < GAZETA_DARMOWE ? ' • BEZPŁATNY' : ''}</span><span>${esc(a.zrodlo || '')}${jezyk}</span></div>
           <h3 class="gz-naglowek">${esc(a.tytul)}</h3>
           <div class="gz-lead${wstep.length > 170 ? ' dlugi' : ''}">${wstep}</div>
@@ -886,12 +890,12 @@ function renderGazetaSkrot() {
     if (w && w.artykuly.length) {
         const platne = w.artykuly.filter((a, i) => !artykulDostepny(a, i)).length, przecz = w.artykuly.filter(artykulPrzeczytany).length;
         nag = esc((w.artykuly.find((x, i) => artykulDostepny(x, i) && !artykulPrzeczytany(x)) || w.artykuly.find(x => !artykulPrzeczytany(x)) || w.artykuly[0]).tytul);
-        info = (przecz === w.artykuly.length ? 'Wszystko przeczytane' : przecz ? `Przeczytane ${przecz} z ${w.artykuly.length}${platne ? ` • ${platne} do kupienia` : ''}` : `Dziś ${w.artykuly.length} artykułów • ${Math.min(GAZETA_DARMOWE, w.artykuly.length)} bezpłatne${platne ? ` • ${platne} do kupienia` : ''}`)
+        info = (przecz === w.artykuly.length ? 'Wszystko przeczytane' : przecz ? `Przeczytane ${przecz} z ${w.artykuly.length}${platne ? ` • ${platne} do kupienia` : ''}` : `Dziś ${w.artykuly.length} ${w.artykuly.length === 1 ? 'artykuł' : w.artykuly.length < 5 ? 'artykuły' : 'artykułów'} • ${Math.min(GAZETA_DARMOWE, w.artykuly.length)} ${w.artykuly.length === 1 ? 'bezpłatny' : 'bezpłatne'}${platne ? ` • ${platne} do kupienia` : ''}`)
             + `${w.data !== todayYmd() ? ' • wydanie z ' + esc(fmtShort(w.data)) : ''}`;
     } else { nag = 'Pierwsze wydanie jeszcze w drukarni'; info = 'Gazeta przychodzi codziennie rano'; }
     const wszystko = w && w.artykuly.length && w.artykuly.every(artykulPrzeczytany);
     el.classList.toggle('gs-przeczytana', !!wszystko);
-    el.innerHTML = `${wszystko ? '<div class="gz-ucho"></div>' : ''}<div class="gs-gora"><span class="gs-tytul">PRZEGLĄD PORANNY</span><span class="gs-data">${esc(data)}<br>cena 1 zł</span></div>
+    el.innerHTML = `${wszystko ? '<div class="gz-ucho"></div>' : ''}<div class="gs-gora"><span class="gs-tytul"><span>P</span>rzegląd <span>P</span>oranny</span><span class="gs-data">${esc(data)}<br>cena 1 zł</span></div>
         <div class="gs-nag">${nag}</div><div class="gs-info">${info}</div>
         <div class="gs-dol"><span class="gs-portfel"><img src="moneta-1zl.png" alt="">Portfel: <b class="gz-saldo">${zl(portfel())}</b></span><span class="gz-btn">Czytaj gazetę</span></div>`;
 }
@@ -937,7 +941,23 @@ function czytajArtykul() {
     }
 }
 // Wywoływane po ustawieniu stateLoaded w init()
+// Wydział Zaopatrzenia przeniesiony do Kuchni: zakupy trafiają na listę zakupów, a powtarzane zadania do Wydziału Domowego
+function przeniesZaopatrzenie() {
+    const stare = (state.tasks || []).filter(t => t.department === 'zaopatrzenie');
+    if (state.activeDepartment === 'zaopatrzenie') state.activeDepartment = 'ogolny';
+    if (stare.length && typeof kStan === 'function') {
+        const lista = kStan().zakupy;
+        stare.forEach(t => {
+            if (t.repeat && t.repeat !== 'none') { t.department = 'domowy'; return; }
+            if (!lista.some(z => z.t.toLowerCase() === String(t.text).toLowerCase())) lista.push({ t: String(t.text), kup: !!t.done });
+        });
+        state.tasks = state.tasks.filter(t => t.department !== 'zaopatrzenie');
+        saveState();
+    }
+    updateDepartmentTabsUI(state.activeDepartment || 'ogolny'); renderTasks();
+}
 function prlAfterLoad() {
+    przeniesZaopatrzenie();
     processRepeatingTasks(); dailySnapshot(); renderPortfel(); renderGazetaSkrot(); pobierzGazete();
     let ostatniDzien = todayYmd();
     const tik = () => { processRepeatingTasks(); applyNightMode(); if (todayYmd() !== ostatniDzien) { ostatniDzien = todayYmd(); renderKartki(); renderZdzierak(); renderCalendar(); pobierzGazete(); } };
@@ -963,7 +983,7 @@ const WB_IKONY = {
     akta: '<path d="M4 6h6l2 2h8v11H4z"/>',
     cele: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>',
     samokrytyka: '<path d="M6 4h12v16H6z"/><path d="M9 9l2 2 4-4"/>',
-    pieczatki: '<path d="M9 4h6v6l3 3H6l3-3z"/><path d="M5 17h14v3H5z"/>',
+    pieczatki: '<path d="M10.2 11.5c0-2-1.7-2.9-1.7-5a3.5 3.5 0 0 1 7 0c0 2.1-1.7 3-1.7 5"/><path d="M5 17v-2.2a3.3 3.3 0 0 1 3.3-3.3h7.4a3.3 3.3 0 0 1 3.3 3.3V17z"/><path d="M4 20.5h16"/>',
     kopie: '<path d="M7 4h10v16H7z"/><path d="M10 8h4M10 12h4"/><path d="M4 7v13h10"/>',
     szukaj: '<circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/>',
     noc: '<path d="M15 4a8 8 0 1 0 5 12A7 7 0 0 1 15 4z"/>',
@@ -971,40 +991,53 @@ const WB_IKONY = {
     plus: '<path d="M12 5v14M5 12h14"/>'
 };
 const wbIk = (n, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${WB_IKONY[n]}</svg>`;
-// widoki na stronie (data-w) i okienka otwierane z menu
+// widoki na stronie (data-w); trzecia pozycja to własny sposób otwarcia
 const WB_MENU = [
     ['Na co dzień', [['dzis', 'Dziś'], ['dyscyplina', 'Dyscyplina'], ['kuchnia', 'Kuchnia'], ['kalendarz', 'Kalendarz'], ['kartka', 'Kartka zaopatrzenia']]],
     ['Do czytania', [['gazeta', 'Przegląd Poranny', () => openGazeta()], ['dziennik', 'Radiowęzeł', () => openDziennik(false)]]],
-    ['Biuro', [['akta', 'Akta i notatki'], ['cele', 'Plan długoterminowy'], ['samokrytyka', 'Samokrytyka'], ['pieczatki', 'Pieczątki']]],
+    ['Biuro', [['akta', 'Notatnik archiwalny', () => { wbPokaz('dzis'); openModalUI('archive-fullscreen'); }], ['cele', 'Plan długoterminowy'], ['samokrytyka', 'Samokrytyka'], ['pieczatki', 'Pieczątki']]],
     ['Ustawienia', [['kopie', 'Kopie zapasowe']]]
 ];
-const WB_NAZWY = Object.fromEntries(WB_MENU.flatMap(g => g[1]).map(([k, n]) => [k, n]));
+const WB_POZ = WB_MENU.flatMap(g => g[1]);
+const WB_NAZWY = Object.fromEntries(WB_POZ.map(([k, n]) => [k, n]));
 let wbWidok = 'dzis';
 function wbData() {
     try { return new Date().toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) { return ''; }
 }
-function wbUstaw(w, zapisz = true) {
-    if (!WB_NAZWY[w] || w === 'gazeta' || w === 'dziennik') w = 'dzis';
+function wbZaznacz() {
+    const akt = modalStack.includes('archive-fullscreen') ? 'akta' : wbWidok;
+    document.querySelectorAll('.wb-it[data-k]').forEach(b => b.classList.toggle('akt', b.dataset.k === akt));
+}
+// samo pokazanie widoku; krok "wstecz" dokłada navUstal()
+function wbPokaz(w) {
+    if (!WB_NAZWY[w] || w === 'akta') w = 'dzis';
     wbWidok = w;
     document.body.dataset.widok = w;
     document.querySelectorAll('[data-w]').forEach(el => el.classList.toggle('wb-pokaz', el.dataset.w.split(' ').includes(w)));
     document.querySelectorAll('#uklad > div').forEach(k => k.classList.toggle('wb-pusta', !k.querySelector('.wb-pokaz')));
-    document.querySelectorAll('.wb-it[data-k]').forEach(b => b.classList.toggle('akt', b.dataset.k === w));
+    wbZaznacz();
     const t = document.getElementById('wb-tyt'); if (t) t.innerHTML = `<b>${WB_NAZWY[w]}</b><span>${wbData()}</span>`;
-    if (zapisz) { try { localStorage.setItem('prl_widok', w); } catch (e) {} }
     window.scrollTo({ top: 0 });
     // kalendarz i wykres liczą rozmiary dopiero, gdy są widoczne
-    if (w === 'kalendarz' || w === 'dzis') { try { if (typeof renderCalendar === 'function') renderCalendar(); } catch (e) {} }
+    if (w === 'kalendarz') { try { renderCalendar(); } catch (e) {} }
     if (w === 'dyscyplina' || w === 'kuchnia') { try { if (typeof modulyRender === 'function') modulyRender(); } catch (e) {} }
-    if (w === 'cele') { try { if (typeof renderPlans === 'function') renderPlans(); } catch (e) {} }
+    if (w === 'cele') { try { renderPlans(); } catch (e) {} }
 }
-function wbSzuflada(otworz) { document.body.classList.toggle('wb-otwarte', otworz); }
+// przejście do działu (z menu, z wyszukiwarki, z przycisku)
+function wbUstaw(w) {
+    if (modalStack.includes('archive-fullscreen')) exitArchive();
+    document.body.classList.remove('wb-otwarte');
+    const poz = WB_POZ.find(x => x[0] === w);
+    if (poz && poz[2]) poz[2](); else wbPokaz(w);
+    navUstal();
+}
+function wbSzuflada(otworz) { document.body.classList.toggle('wb-otwarte', otworz); navUstal(); }
 function wbStart() {
     if (document.querySelector('.wb-side')) return;
     const side = document.createElement('nav');
     side.className = 'wb-side'; side.setAttribute('aria-label', 'Działy aplikacji');
     side.innerHTML = `<div class="wb-logo">P.R.L.<small>Planer Robót Lokalnych</small></div>` + WB_MENU.map(([gr, it]) =>
-        `<div class="wb-gr">${gr}</div>` + it.map(([k, n, f]) => `<button class="wb-it" ${f ? `data-o="${k}"` : `data-k="${k}"`}>${wbIk(k)}<span>${n}</span>${f ? '<span class="wb-x">okno</span>' : ''}</button>`).join('')).join('');
+        `<div class="wb-gr">${gr}</div>` + it.map(([k, n]) => `<button class="wb-it" data-k="${k}">${wbIk(k)}<span>${n}</span></button>`).join('')).join('');
     const cien = document.createElement('div'); cien.className = 'wb-cien'; cien.onclick = () => wbSzuflada(false);
     const top = document.createElement('div'); top.className = 'wb-top';
     top.innerHTML = `<button class="wb-ib wb-menu" aria-label="Menu" onclick="wbSzuflada(true)">${wbIk('menu', 20)}</button>
@@ -1013,14 +1046,8 @@ function wbStart() {
         <button class="wb-ib" aria-label="Tryb nocny" onclick="cycleNightMode()">${wbIk('noc')}</button>`;
     document.body.prepend(cien); document.body.prepend(side);
     const main = document.getElementById('main-app-container'); main.parentNode.insertBefore(top, main);
-    side.addEventListener('click', e => {
-        const b = e.target.closest('.wb-it'); if (!b) return;
-        wbSzuflada(false);
-        if (b.dataset.k) wbUstaw(b.dataset.k);
-        else { const f = WB_MENU.flatMap(g => g[1]).find(x => x[0] === b.dataset.o); if (f && f[2]) f[2](); }
-    });
+    side.addEventListener('click', e => { const b = e.target.closest('.wb-it'); if (b) wbUstaw(b.dataset.k); });
     document.body.classList.add('widoki');
-    let w = 'dzis'; try { w = localStorage.getItem('prl_widok') || 'dzis'; } catch (e) {}
-    wbUstaw(w, false);
+    wbPokaz('dzis'); // aplikacja zawsze zaczyna od strony głównej
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wbStart); else wbStart();
