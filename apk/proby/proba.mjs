@@ -72,7 +72,7 @@ await proba('wejścia', async () => {
 });
 await proba('kopia', async () => {
     await js('exportData()'); await spij(1200); zrzut('kopia'); const p = sh('ls -la /sdcard/Documents/P.R.L/'); spr('kopia w Dokumentach', /PRL_Akta_\d+\.json/.test(p), p.split('\n').pop()); await js(`closeModalUI('alert-modal')`);
-    js('shareBackup()').catch(() => {}); await spij(2500); zrzut('wyslij-kopie'); sh('input keyevent BACK'); await spij(800);
+    js('shareBackup()').catch(() => {}); await spij(2500); zrzut('wyslij-kopie'); sh('input keyevent BACK'); await spij(1500); spr('rezygnacja z wysyłania nic nie zapisuje', !(await js('modalStack.length')));
 });
 await proba('widżety', async () => {
     for (const w of ['meldunek', 'jadlospis', 'dyscyplina']) { otworz(); await spij(800); await js(`prlTelefon('w-${w}')`); await spij(2500); if (nr < 40) zrzut('dodaj-' + w); console.log(w, dotknij('Add to home screen|Add automatically|Add|Dodaj.*')); await spij(2000); }
@@ -92,7 +92,7 @@ await proba('aktualizacja', async () => {
     await spij(16000); spr('nowa wersja zostaje', (await js(`PRL_TELEFON.LiveUpdate.getCurrentBundle().then(b=>b.bundleId)`)) === 'wydanie-999999'); srv.close();
 });
 await proba('bez internetu', async () => {
-    sh('svc wifi disable; svc data disable'); await spij(1500); sh(`am force-stop ${P}`); otworz(); await podlacz(); await spij(2500); await js('enterApp()'); await spij(1600); await js(`wbUstaw('kartka')`); await spij(3000); zrzut('bez-internetu'); spr('działa bez internetu', ...(await js(`(()=>{const o=[wbWidok==='kartka',[...document.querySelectorAll('.flex')].some(e=>getComputedStyle(e).display==='flex'),[...document.fonts].filter(f=>f.status==='loaded').length,state.tasks.length];return [o.every(Boolean),JSON.stringify(o)]})()`))); sh('svc wifi enable; svc data enable');
+    sh('svc wifi disable; svc data disable'); await spij(1500); sh(`am force-stop ${P}`); otworz(); await podlacz(); await spij(2500); await js('enterApp()'); await spij(1600); await js(`wbUstaw('kartka')`); await spij(9000); zrzut('bez-internetu'); spr('działa bez internetu', ...(await js(`(()=>{const o=[wbWidok==='kartka',[...document.querySelectorAll('.flex')].some(e=>getComputedStyle(e).display==='flex'),[...document.fonts].filter(f=>f.status==='loaded').length,state.tasks.length];return [o.every(Boolean),JSON.stringify(o)]})()`))); sh('svc wifi enable; svc data enable');
 });
 writeFileSync('zrzuty/dziennik.txt', dziennik.join('\n') + '\n\n' + sh(`logcat -d -t 3000 | grep -i "prl\\|AndroidRuntime\\|capacitor" | tail -200 || true`));
 spr('wyjątki strony', !dziennik.some(l => l.startsWith('WYJATEK')), dziennik.slice(0, 5)); console.log(`Błędów: ${zle}`); process.exit(0);

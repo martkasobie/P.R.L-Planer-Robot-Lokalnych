@@ -127,7 +127,8 @@ App.addListener('resume', () => { widKlucz = null; sync(); odswiezZgody(); nowos
 const naBase64 = blob => new Promise((r, x) => { const f = new FileReader(); f.onload = () => r(String(f.result).split(',')[1]); f.onerror = x; f.readAsDataURL(blob); });
 async function podziel(nazwa, base64, tytul) {
     const { uri } = await Filesystem.writeFile({ path: nazwa, data: base64, directory: Directory.Cache });
-    await Share.share({ title: tytul || nazwa, files: [uri] });
+    try { await Share.share({ title: tytul || nazwa, files: [uri] }); }
+    catch (e) { throw new DOMException(e.message, /cancel/i.test(e.message) ? 'AbortError' : 'NotAllowedError'); } // rezygnacja to nie awaria
 }
 navigator.canShare = d => !!(d && d.files);
 navigator.share = async d => {
