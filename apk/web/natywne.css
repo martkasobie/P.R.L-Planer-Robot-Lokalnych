@@ -10,3 +10,8 @@
 .t-skup .d-zly { margin: 6px 0 0; }
 #install-button { display: none !important; }
 html { -webkit-tap-highlight-color: transparent; }
+.t-styl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.t-styl button { display: block; padding: 0; border: 2px solid #a89f88; background: #3a3430; cursor: pointer; } .t-styl img { display: block; width: 100%; padding: 6px 5px; }
+.t-styl span { display: block; padding: 4px 2px 3px; background: #f4efe2; color: #1c1917; font: 500 12.5px/1.2 'Oswald', sans-serif; letter-spacing: .3px; } .t-styl .akt { border-color: #8c1c1c; } .t-styl .akt span { background: #8c1c1c; color: #f4efe2; }
+.t-pod { margin-top: 12px; padding-top: 9px; border-top: 1px dashed #a89f88; color: #8c1c1c; font: 500 13px/1.2 'Oswald', sans-serif; letter-spacing: .5px; text-transform: uppercase; } body.night-mode .t-pod { color: #e0837b; }
+.t-wyb { display: flex; align-items: center; gap: 7px; margin-top: 7px; } .t-wyb b { flex: none; width: 76px; font: 500 14px/1.15 'Oswald', sans-serif; } .t-wyb select { flex: 1; min-width: 0; width: auto; font-size: 13px; padding: 5px 4px; } .t-wyb .d-btn { flex: none; padding: 7px 9px; }

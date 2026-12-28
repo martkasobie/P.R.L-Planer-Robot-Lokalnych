@@ -8,7 +8,7 @@ import { build } from 'esbuild';
 
 const TU = dirname(fileURLToPath(import.meta.url)), GLOWNY = join(TU, '..'), WWW = join(TU, 'www'), NM = join(TU, 'node_modules');
 const SIEC = 'https://martkasobie.github.io/P.R.L-Planer-Robot-Lokalnych/';
-export const INTERFEJS = 1; // podnieść razem z TelefonPlugin.INTERFEJS, gdy strona zaczyna wymagać nowego kodu natywnego
+export const INTERFEJS = 2; // podnieść razem z TelefonPlugin.INTERFEJS, gdy strona zaczyna wymagać nowego kodu natywnego
 const numer = Number(process.env.PRL_NUMER || 0);
 const wydanie = readFileSync(join(GLOWNY, 'sw.js'), 'utf8').match(/SW_VERSION = '([^']+)'/)[1];
 
@@ -36,6 +36,7 @@ execFileSync(process.execPath, [join(NM, 'tailwindcss/lib/cli.js'), '-c', join(d
 // --- mostek z telefonem
 await build({ entryPoints: [join(TU, 'web/natywne.js')], bundle: true, minify: true, format: 'iife', target: 'chrome100', outfile: join(WWW, 'natywne.js') });
 cpSync(join(TU, 'web/natywne.css'), join(WWW, 'natywne.css'));
+cpSync(join(TU, 'web/widzety'), join(WWW, 'widzety'), { recursive: true });
 
 // --- strona
 zamien(/<script src="https:\/\/cdn\.tailwindcss\.com"><\/script>\s*<script>\s*tailwind\.config[\s\S]*?<\/script>/, '');

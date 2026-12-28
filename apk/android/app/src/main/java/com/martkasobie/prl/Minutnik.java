@@ -23,6 +23,7 @@ import java.util.Locale;
 final class Minutnik {
 
     static final String AKCJA_KONIEC = "com.martkasobie.prl.MINUTNIK_KONIEC";
+    static final String AKCJA_ODSWIEZ = "com.martkasobie.prl.ODSWIEZ_WIDZETY";
     private static final String KANAL_BIEG = "minutnik", KANAL_KONIEC = "minutnik_koniec";
     private static final int ID_BIEG = 900001, ID_KONIEC = 900002;
 
@@ -156,6 +157,12 @@ final class Minutnik {
             a.setAlarmClock(new AlarmManager.AlarmClockInfo(koniec, otworz(c, "dyscyplina")), p);
         } else {
             a.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, koniec, p);
+        }
+        // poniżej godziny zegar na widżecie ma o dwa bębenki mniej
+        long godzina = koniec - 3600000 + 300;
+        if (godzina > System.currentTimeMillis()) {
+            Intent i = new Intent(c, Zdarzenia.class).setAction(AKCJA_ODSWIEZ);
+            a.setAndAllowWhileIdle(AlarmManager.RTC, godzina, PendingIntent.getBroadcast(c, 2, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
         }
     }
 

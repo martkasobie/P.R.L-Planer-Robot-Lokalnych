@@ -46,7 +46,7 @@ await proba('dane', async () => {
 });
 await proba('zgody', async () => {
     await js(`wbUstaw('telefon')`); await spij(2500); zrzut('telefon-przed');
-    sh(`pm grant ${P} android.permission.POST_NOTIFICATIONS; cmd notification allow_dnd ${P}`);
+    sh(`pm grant ${P} android.permission.POST_NOTIFICATIONS; cmd notification allow_dnd ${P}; appops set ${P} SCHEDULE_EXACT_ALARM allow`);
     await js(`requestFCMToken()`); await spij(800); zrzut('powiadomienia'); await js(`closeModalUI('alert-modal'); wbUstaw('dzis'); wbUstaw('telefon')`); await spij(700); zrzut('telefon');
     const s = await js('PRL_TELEFON.Telefon.stan().then(JSON.stringify)'), z = JSON.parse(s); spr('zgody', z.powiadomienia && z.skupienie && z.budziki, s);
     const p = await js(`PRL_TELEFON.LocalNotifications.getPending().then(r=>JSON.stringify(r.notifications.map(n=>[n.id,n.title,n.schedule&&(n.schedule.at||n.schedule.on)])))`); const l = JSON.parse(p); spr('zaplanowane', l.length > 20 && l.some(x => x[0] === 1), l.length + ' ' + JSON.stringify(l.slice(0, 4)));
@@ -80,6 +80,14 @@ await proba('widżety', async () => {
     for (const w of ['meldunek', 'jadlospis', 'dyscyplina']) { otworz(); await spij(800); await js(`prlTelefon('w-${w}')`); await spij(2500); if (nr < 40) zrzut('dodaj-' + w); console.log(w, dotknij('Add to home screen|Add automatically|Add|Dodaj.*')); await spij(2000); }
     otworz(); await spij(500); await js(`while(modalStack.length) closeModalUI(modalStack[modalStack.length-1]); state.dysc.nawyki[1].czas=25; dStart('b'); saveState()`); await spij(1500);
     sh('input keyevent HOME'); await spij(2500); zrzut('ekran-glowny'); for (const k of [1, 2]) { sh('input swipe 900 1300 100 1300 150'); await spij(1500); zrzut('ekran-prawo-' + k); } for (const k of [1, 2, 3]) { sh('input swipe 100 1300 900 1300 150'); await spij(1500); zrzut('ekran-lewo-' + k); }
+    for (const st of ['kwity', 'szafa', 'szuflada', 'maszynopis']) {
+        otworz(); await spij(900); await js(`prlTelefon('styl-wszystkie','${st}')`); await spij(1800); if (st === 'kwity') { await js(`wbUstaw('telefon'); document.querySelector('.t-styl').scrollIntoView({block:'center'})`); await spij(2500); zrzut('wybor-stylu'); }
+        sh('input keyevent HOME'); await spij(2200); zrzut('styl-' + st + '-1'); sh('input swipe 900 1300 100 1300 150'); await spij(1800); zrzut('styl-' + st + '-2'); sh('input keyevent HOME'); await spij(700);
+    }
+    otworz(); await spij(900); await js(`prlTelefon('styl-meldunek','szuflada'); prlTelefon('styl-jadlospis','kwity'); prlTelefon('styl-dyscyplina','szafa')`); await spij(1800); sh('input keyevent HOME'); await spij(2200); zrzut('mieszane-1'); sh('input swipe 900 1300 100 1300 150'); await spij(1800); zrzut('mieszane-2'); sh('input keyevent HOME'); await spij(700);
+    otworz(); await spij(800); await js(`state.dysc.timer=null; state.dysc.nawyki[1].czas=90; saveState()`); await spij(1500); await js(`dStart('b')`); await spij(1500); sh('input keyevent HOME'); await spij(2500); zrzut('ponad-godzine-1'); sh('input swipe 900 1300 100 1300 150'); await spij(1500); zrzut('ponad-godzine-2');
+    otworz(); await spij(800); await js(`state.dysc.timer=null; state.dysc.nawyki[1].czas=30; saveState()`); await spij(1500); sh('input keyevent HOME'); await spij(2500); zrzut('bez-minutnika-1'); sh('input swipe 900 1300 100 1300 150'); await spij(1500); zrzut('bez-minutnika-2');
+    otworz(); await spij(800); await js(`dStart('b')`); await spij(1200); sh('input keyevent HOME'); await spij(1200);
     const d = sh('dumpsys appwidget'); spr('widżety na ekranie', (d.match(/AppWidgetId\{|host\.callbacks|id=\d+\n?.*hostId/g) || []).length > 0, (d.match(new RegExp('provider=.*prl.*', 'g')) || []).length + '');
     sh('cmd uimode night yes'); await spij(2500); zrzut('ekran-noc'); sh('cmd uimode night no');
     otworz(); await spij(800); await js(`dStan().timer=null; saveState()`); await spij(1200); spr('stop wyłącza skupienie', zen() === '0', zen());
@@ -87,7 +95,7 @@ await proba('widżety', async () => {
 await proba('aktualizacja', async () => {
     const zip = readdirSync('wydanie').find(f => f.startsWith('strona-')); rmSync('nowa', { recursive: true, force: true }); execFileSync('unzip', ['-q', 'wydanie/' + zip, '-d', 'nowa']);
     writeFileSync('nowa/index.html', readFileSync('nowa/index.html', 'utf8').replace(/"wydanie":"[^"]+","numer":\d+/, '"wydanie":"v999","numer":999999').replace(/<title>[^<]*/, '<title>NOWA')); execFileSync('zip', ['-qr', '../nowa.zip', '.'], { cwd: 'nowa' });
-    const dane = readFileSync('nowa.zip'), info = JSON.stringify({ wydanie: 'v999', numer: 999999, interfejs: 1, plik: 'nowa.zip', sha256: createHash('sha256').update(dane).digest('hex') });
+    const dane = readFileSync('nowa.zip'), info = JSON.stringify({ wydanie: 'v999', numer: 999999, interfejs: 2, plik: 'nowa.zip', sha256: createHash('sha256').update(dane).digest('hex') });
     const srv = createServer((q, o) => { if (q.url.startsWith('/wersja.json')) { o.setHeader('content-type', 'application/octet-stream'); o.end(info); } else { o.setHeader('content-type', 'application/zip'); o.setHeader('content-length', dane.length); o.end(dane); } }).listen(8099); adb('reverse', 'tcp:8099', 'tcp:8099');
     await js(`window.PRL_WYDANIA='http://localhost:8099/'; wbUstaw('telefon'); prlTelefon('sprawdz')`); await spij(6000); zrzut('aktualizacja');
     sh(`am force-stop ${P}`); await spij(1000); otworz(); await podlacz(); await spij(3000); const t = await js(`JSON.stringify([document.title,PRL_NATYWNA.wydanie,state.tasks.length])`); spr('nowa wersja po ponownym otwarciu, akta na miejscu', t.includes('v999') && !t.endsWith(',0]'), t);

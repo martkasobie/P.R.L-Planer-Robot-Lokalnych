@@ -7,12 +7,15 @@ def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
 android {
     namespace = "com.martkasobie.prl"
     compileSdk = rootProject.ext.compileSdkVersion
+    // właściwa aplikacja ma nazwę pakietu ze sklepu Google Play i podmienia dotychczasową; próbna stoi obok
+    def doSklepu = gradle.startParameter.taskNames.any { it.toLowerCase().contains("release") }
+    def pakiet = doSklepu ? "com.martkasobie.planerrobtlokalnych" : "com.martkasobie.prl"
     defaultConfig {
-        applicationId "com.martkasobie.prl"
+        applicationId pakiet
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode Math.max(1, (System.getenv("PRL_NUMER") ?: "1") as Integer)
-        versionName "1.0"
-        resValue "string", "skroty_pakiet", "com.martkasobie.prl"
+        versionCode 1000 + ((System.getenv("PRL_NUMER") ?: "1") as Integer) // wyżej niż dotychczasowe wydania w sklepie
+        versionName "2.0"
+        resValue "string", "skroty_pakiet", pakiet
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61

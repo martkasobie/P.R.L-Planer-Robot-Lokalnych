@@ -56,6 +56,17 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon -q assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk ../wydanie/PRL-proba.apk
+      - name: Próba wydania do sklepu (kluczem próbnym)
+        if: github.ref == 'refs/heads/natywna'
+        working-directory: apk/android
+        env:
+          PRL_KLUCZ_PLIK: ${{ github.workspace }}/apk/android/proba.keystore
+          PRL_KLUCZ_HASLO: android
+          PRL_KLUCZ_ALIAS: proba
+        run: |
+          ./gradlew --no-daemon -q assembleRelease bundleRelease
+          ls -la app/build/outputs/bundle/release
+          "$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/aapt2" dump badging app/build/outputs/apk/release/app-release.apk | grep -E "^package|uses-permission|targetSdk"
       - name: APK właściwy (gdy jest klucz w sekretach)
         if: github.ref == 'refs/heads/main'
         working-directory: apk/android
@@ -67,8 +78,9 @@ jobs:
           if [ -z "$KLUCZ" ]; then echo "Brak klucza - pomijam."; exit 0; fi
           export PRL_KLUCZ_PLIK="$RUNNER_TEMP/klucz.keystore"
           printf '%s' "$KLUCZ" | tr -d '\r\n ' | base64 -d > "$PRL_KLUCZ_PLIK"
-          ./gradlew --no-daemon -q assembleRelease
+          ./gradlew --no-daemon -q assembleRelease bundleRelease
           cp app/build/outputs/apk/release/app-release.apk ../wydanie/PRL.apk
+          cp app/build/outputs/bundle/release/app-release.aab ../wydanie/PRL-google-play.aab
           rm -f "$PRL_KLUCZ_PLIK"
       - uses: actions/upload-artifact@v4
         with:
@@ -140,9 +152,9 @@ jobs:
           path: wydanie
       - name: Wystawienie paczki dla telefonów
         run: |
-          gh release view aplikacja >/dev/null 2>&1 || gh release create aplikacja --title "P.R.L. na Androida" --notes "Plik PRL.apk to aplikacja do zainstalowania. Pozostałe pliki aplikacja pobiera sama." --latest=false
+          gh release view aplikacja >/dev/null 2>&1 || gh release create aplikacja --title "P.R.L. na Androida" --notes "PRL-google-play.aab: plik do wysłania w Konsoli Google Play. PRL.apk: ta sama aplikacja do zainstalowania ręcznie. Pozostałe pliki aplikacja pobiera sama." --latest=false
           gh release upload aplikacja wydanie/strona-*.zip --clobber
-          [ ! -f wydanie/PRL.apk ] || gh release upload aplikacja wydanie/PRL.apk --clobber
+          [ ! -f wydanie/PRL.apk ] || gh release upload aplikacja wydanie/PRL.apk wydanie/PRL-google-play.aab --clobber
           gh release upload aplikacja wydanie/wersja.json --clobber
           # zostają trzy ostatnie paczki
           gh release view aplikacja --json assets -q '.assets[].name' | grep '^strona-' | sort -t- -k2 -n | head -n -3 | while read -r f; do gh release delete-asset aplikacja "$f" -y; done

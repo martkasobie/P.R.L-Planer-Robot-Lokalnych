@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- obraz ma dokładną wielkość w pikselach, a przycisk i zegar trzymają się jego krawędzi -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/tlo" android:layout_width="match_parent" android:layout_height="match_parent">
+    <RelativeLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center">
+        <ImageView android:id="@+id/obraz" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="P.R.L." />
+        <FrameLayout android:id="@+id/ramka_minuty" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignStart="@id/obraz" android:layout_alignTop="@id/obraz" android:layout_alignEnd="@id/obraz" android:layout_alignBottom="@id/obraz" android:visibility="gone">
+            <Chronometer android:id="@+id/minuty" android:layout_width="400dp" android:layout_height="60dp" android:layout_gravity="start|top" android:gravity="start|top" android:includeFontPadding="false" android:fontFamily="@font/courier_gruby" android:letterSpacing="0.4435" android:maxLines="1" android:textSize="23sp" android:textColor="#1C1917" />
+        </FrameLayout>
+        <FrameLayout android:id="@+id/ramka_sekundy" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignStart="@id/obraz" android:layout_alignTop="@id/obraz" android:layout_alignEnd="@id/obraz" android:layout_alignBottom="@id/obraz" android:visibility="gone">
+            <Chronometer android:id="@+id/sekundy" android:layout_width="400dp" android:layout_height="60dp" android:layout_gravity="end|top" android:gravity="end|top" android:includeFontPadding="false" android:fontFamily="@font/courier_gruby" android:letterSpacing="0.4435" android:maxLines="1" android:textSize="23sp" android:textColor="#F7F1E3" />
+        </FrameLayout>
+        <FrameLayout android:id="@+id/ramka_dodaj" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignStart="@id/obraz" android:layout_alignTop="@id/obraz" android:layout_alignEnd="@id/obraz" android:layout_alignBottom="@id/obraz" android:visibility="gone">
+            <TextView android:id="@+id/dodaj" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="Nowe zadanie" />
+        </FrameLayout>
+    </RelativeLayout>
+</FrameLayout>

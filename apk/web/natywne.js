@@ -15,7 +15,7 @@ const cicho = p => p.catch(e => console.warn('telefon:', e && e.message || e));
 const gotowe = new Promise(r => { const t = setInterval(() => { if (typeof stateLoaded !== 'undefined' && stateLoaded) { clearInterval(t); r(); } }, 50); });
 window.PRL_TELEFON = { Telefon, LocalNotifications, LiveUpdate }; // podgląd przy szukaniu usterek
 
-const ust = () => { const u = state.telefon = state.telefon || {}; return Object.assign(u, { syrena: true, godz: '17:00', nawyki: true, skupienie: false, tykanie: false, ...u }); };
+const ust = () => { const u = state.telefon = state.telefon || {}; return Object.assign(u, { syrena: true, godz: '17:00', nawyki: true, skupienie: false, tykanie: false, ...u, widzety: { meldunek: 'maszynopis', jadlospis: 'maszynopis', dyscyplina: 'maszynopis', ...(u.widzety || {}) } }); };
 
 // ---------- MINUTNIK, SKUPIENIE ----------
 let minKlucz = null;
@@ -44,7 +44,7 @@ function planPrzypomnien() {
     const u = ust(), lista = [], teraz = Date.now();
     if (u.syrena) {
         const [hour, minute] = u.godz.split(':').map(Number);
-        lista.push({ id: ID_SYRENA, title: 'CO SIĘ GAPISZ? DO ROBOTY!', body: 'Otwieraj Planer, przybijaj pieczątki i zawstydź lenia w sobie.', channelId: 'syrena', schedule: { on: { hour, minute, second: 0 }, allowWhileIdle: true }, extra: { cel: 'dzis' }, isExactNotification: true });
+        lista.push({ id: ID_SYRENA, title: 'CO SIĘ GAPISZ? DO ROBOTY!', body: 'Otwieraj Planer, przybijaj pieczątki i zawstydź lenia w sobie.', channelId: 'syrena', schedule: { on: { hour, minute, second: 0 }, allowWhileIdle: true }, extra: { cel: 'dzis' }, isExactNotification: zgody.budziki !== false });
     }
     if (u.nawyki && state.dysc) {
         let id = ID_NAWYK;
@@ -54,7 +54,7 @@ function planPrzypomnien() {
                 if (!n.przyp || !/^\d\d:\d\d$/.test(n.godz || '') || !n.dni.includes(mDzienTyg(d)) || dWpis(k, n.id) || id > ID_NAWYK + 250) return;
                 const [g, m] = n.godz.split(':').map(Number), at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), g, m);
                 if (at.getTime() <= teraz) return;
-                lista.push({ id: id++, title: 'DYSCYPLINA • ' + n.robie, body: `${n.gdy} – ${i === 0 ? dNorma(n) : n.czas} min.`, channelId: 'nawyki', schedule: { at, allowWhileIdle: true }, extra: { cel: 'dyscyplina' }, isExactNotification: true });
+                lista.push({ id: id++, title: 'DYSCYPLINA • ' + n.robie, body: `${n.gdy} – ${i === 0 ? dNorma(n) : n.czas} min.`, channelId: 'nawyki', schedule: { at, allowWhileIdle: true }, extra: { cel: 'dyscyplina' }, isExactNotification: zgody.budziki !== false });
             });
         }
     }
@@ -93,7 +93,8 @@ async function widzety() {
     const otwarte = (state.tasks || []).filter(t => !t.done);
     const dane = JSON.stringify({
         zadania: otwarte.slice(0, 8).map(t => String(t.text).slice(0, 80)), ile: otwarte.length, obiady, log,
-        nawyki: s ? s.nawyki.map(n => ({ id: n.id, r: n.robie, g: n.godz || '', dni: n.dni })) : []
+        nawyki: s ? s.nawyki.map(n => ({ id: n.id, r: n.robie, g: n.godz || '', dni: n.dni, c: dNorma(n) })) : [],
+        style: ust().widzety
     });
     if (dane === widKlucz) return; widKlucz = dane;
     await cicho(Telefon.widzety({ dane }));
@@ -171,6 +172,8 @@ async function nowosci(recznie) {
 
 // ---------- STRONA "TELEFON" W USTAWIENIACH ----------
 let zgody = {};
+const STYLE = [['maszynopis', 'Maszynopis z kalką'], ['kwity', 'Kwity i bilety'], ['szafa', 'Szafa kartotekowa'], ['szuflada', 'Drewniana szuflada']];
+const WIDZETY = [['meldunek', 'Meldunek dnia'], ['jadlospis', 'Jadłospis'], ['dyscyplina', 'Dyscyplina']];
 const przel = (k, wl, opis) => `<div class="d-zly${wl ? ' on' : ''}"><button class="d-przel" onclick="prlTelefon('${k}')" role="switch" aria-checked="${wl}" aria-label="${opis}"><i></i></button>`;
 window.prlSkupienie = () => { const wl = !!ust().skupienie; return `<div class="t-skup">${przel('skupienie', wl, 'Skupienie')}<b>Skupienie</b><span>${wl ? '– minutnik wycisza telefon' : '– telefon bez wyciszania'}</span></div></div>`; };
 function telRender() {
@@ -179,7 +182,7 @@ function telRender() {
     el.innerHTML = `<div class="d-druk t-kar"><div class="t">Zgody telefonu</div><ul class="t-zg">
             ${zg(zgody.powiadomienia, 'Powiadomienia', 'syrena, nawyki i minutnik', 'z-powiadomienia')}
             ${zg(zgody.skupienie, 'Nie przeszkadzać', 'potrzebne do Skupienia', 'z-skupienie')}
-            ${zgody.budziki === false ? zg(false, 'Dokładne budziki', 'dzwonek równo o czasie', 'z-budziki') : ''}
+            ${zg(zgody.budziki !== false, 'Budziki', 'dzwonek i syrena równo o czasie', 'z-budziki')}
             ${zg(zgody.bateria, 'Praca bez oszczędzania', 'żeby telefon nie usypiał przypomnień', 'z-bateria')}</ul></div>
         <div class="d-druk t-kar"><div class="t">Syrena i przypomnienia</div>
             ${przel('syrena', u.syrena, 'Syrena')}<b>Syrena</b><span>codziennie o</span><input type="time" class="m-in t-godz" value="${u.godz}" onchange="prlTelefon('godz', this.value)" aria-label="Godzina syreny"></div>
@@ -187,12 +190,18 @@ function telRender() {
         <div class="d-druk t-kar"><div class="t">Minutnik</div>
             ${przel('skupienie', u.skupienie, 'Skupienie')}<b>Skupienie</b><span>minutnik włącza „Nie przeszkadzać” i sam je wyłącza na koniec</span></div>
             ${przel('tykanie', u.tykanie, 'Tykanie')}<b>Tykanie</b><span>słychać przy otwartej aplikacji</span></div></div>
-        <div class="d-druk t-kar"><div class="t">Widżety na ekran główny</div><div class="t-wid"><button class="d-btn" onclick="prlTelefon('w-meldunek')">Meldunek dnia</button><button class="d-btn" onclick="prlTelefon('w-jadlospis')">Jadłospis</button><button class="d-btn" onclick="prlTelefon('w-dyscyplina')">Dyscyplina</button></div></div>
+        <div class="d-druk t-kar"><div class="t">Wygląd widżetów</div>
+            <div class="t-styl">${STYLE.map(([k, n]) => `<button class="${WIDZETY.every(w => u.widzety[w[0]] === k) ? 'akt' : ''}" onclick="prlTelefon('styl-wszystkie', '${k}')"><img src="widzety/${k}.webp" alt=""><span>${n}</span></button>`).join('')}</div>
+            <div class="t-pod">Albo każdy widżet inny</div>
+            ${WIDZETY.map(([w, n]) => `<div class="t-wyb"><b>${n}</b><select class="m-in" aria-label="Styl: ${n}" onchange="prlTelefon('styl-${w}', this.value)">${STYLE.map(([k, s]) => `<option value="${k}"${u.widzety[w] === k ? ' selected' : ''}>${s}</option>`).join('')}</select><button class="d-btn" onclick="prlTelefon('w-${w}')" aria-label="Dodaj na ekran główny: ${n}">Dodaj</button></div>`).join('')}
+            <p class="m-op">„Dodaj” przypina widżet do ekranu głównego. Style możesz mieszać, a zmiana od razu przechodzi na przypięte widżety.</p></div>
         <div class="d-druk t-kar"><div class="t">Wersja<small>wydanie ${TA.wydanie} • nr ${TA.numer} • aplikacja ${zgody.wersja || ''}</small></div><p class="m-op">${stanWersji || 'Nowe wersje pobierają się same, w tle.'}</p>
             <div class="t-wid">${nowa ? `<button class="d-btn r" onclick="prlTelefon('wlacz')">Włącz teraz</button>` : `<button class="d-btn j" onclick="prlTelefon('sprawdz')">Sprawdź aktualizacje</button>`}</div></div>`;
 }
 async function odswiezZgody() {
+    const bylo = zgody.budziki;
     try { zgody = await Telefon.stan(); } catch (e) {}
+    if (bylo === false && zgody.budziki) { minKlucz = null; sync(); } // świeża zgoda: budziki ustawiamy od nowa, już co do sekundy
     document.querySelectorAll('[onclick*="requestFCMToken"]').forEach(b => { b.style.display = zgody.powiadomienia ? 'none' : ''; });
     telRender();
 }
@@ -207,6 +216,7 @@ window.prlTelefon = async (co, w) => {
     if (co === 'z-powiadomienia') { await window.requestFCMToken(); return odswiezZgody(); }
     if (co.startsWith('z-')) return cicho(Telefon.ustawienia({ ktore: co.slice(2) }));
     if (co.startsWith('w-')) { const r = await Telefon.dodajWidzet({ ktory: co.slice(2) }).catch(() => ({})); if (!r.ok) showAlert('Przytrzymaj palec na pustym miejscu ekranu głównego, wybierz „Widżety”, a potem P.R.L.'); return; }
+    if (co.startsWith('styl-') && STYLE.some(s => s[0] === w)) { WIDZETY.forEach(([k]) => { if (co === 'styl-wszystkie' || co === 'styl-' + k) u.widzety[k] = w; }); return zapisz(); }
     if (co === 'sprawdz') return nowosci(true);
     if (co === 'wlacz') { await saveState(); return LiveUpdate.reload(); }
 };

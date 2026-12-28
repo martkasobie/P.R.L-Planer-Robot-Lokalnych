@@ -21,13 +21,23 @@ Nowy plik APK jest potrzebny tylko po zmianach w `android/` i po dodaniu wtyczki
 nowego kodu natywnego, trzeba podnieść `INTERFEJS` w `zloz.mjs` i w `TelefonPlugin.java`. Starsze aplikacje nie
 pobiorą wtedy paczki, której by nie obsłużyły, tylko poproszą o nowy APK.
 
-## Klucz podpisu
+## Klucz podpisu i Google Play
 
-Właściwy APK (`PRL.apk`) powstaje dopiero, gdy w Settings → Secrets and variables → Actions są trzy sekrety:
+Właściwa aplikacja ma nazwę pakietu dotychczasowej aplikacji ze sklepu: `com.martkasobie.planerrobtlokalnych`.
+Sklep przyjmie ją jako aktualizację tylko wtedy, gdy jest podpisana tym samym kluczem przesyłania i ma wyższy numer
+wersji (`versionCode`, tu 1000 + numer budowy).
 
-- `PRL_KLUCZ` – plik klucza zapisany jako tekst (base64)
-- `PRL_KLUCZ_HASLO` – hasło
-- `PRL_KLUCZ_ALIAS` – nazwa klucza (alias)
+Pliki powstają na `main`, gdy w Settings → Secrets and variables → Actions są trzy sekrety:
 
-Plik klucza trzeba trzymać także u siebie. Bez niego nie da się wgrać nowej wersji na zainstalowaną.
-`android/proba.keystore` jest jawny celowo: podpisuje tylko „P.R.L. próba”, osobną aplikację do prób.
+- `PRL_KLUCZ` – plik `signing.keystore` zapisany jako tekst (base64)
+- `PRL_KLUCZ_HASLO` – hasło klucza
+- `PRL_KLUCZ_ALIAS` – alias klucza
+
+W wydaniu „aplikacja” pojawią się wtedy `PRL-google-play.aab` (do Konsoli Google Play) i `PRL.apk`.
+Pliku klucza i hasła nie wolno zapisywać w repozytorium: jest publiczne. `android/proba.keystore` jest jawny celowo,
+bo podpisuje tylko „P.R.L. próba”, osobną aplikację do prób.
+
+## Tła widżetów
+
+Obrazy w `android/app/src/main/res/drawable-nodpi/w_*.webp` i opis napisów `assets/widzety.json` powstają razem.
+Napisy, daty i cyfry rysuje `Rysownik.java`.

@@ -1,41 +1,53 @@
 package com.martkasobie.prl;
 
 import android.content.Context;
-import android.view.View;
-import android.widget.RemoteViews;
-import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 /** „Meldunek dnia”: zadania z czynu społecznego, dzisiejszy obiad i stan nawyków. */
 public class WidzetMeldunek extends Widzet {
 
-    private static final int[] WIERSZE = { R.id.z1, R.id.z2, R.id.z3, R.id.z4 };
+    @Override
+    String nazwa() {
+        return "meldunek";
+    }
 
     @Override
-    RemoteViews narysuj(Context c, JSONObject dane) {
-        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widzet_meldunek);
-        v.setTextViewText(R.id.data, new SimpleDateFormat("EEEE, d MMMM", PL).format(new Date()).toUpperCase(PL));
+    String cel() {
+        return "dzis";
+    }
+
+    @Override
+    Tresc tresc(Context c, String styl, JSONObject dane) {
+        Tresc t = new Tresc();
+        t.klucz = "m";
+        boolean masz = "maszynopis".equals(styl), kwit = "kwity".equals(styl);
+        t.daj("data", masz ? rzymska(true) : kwit ? "ODCINEK " + rzymska(false) : dzienMiesiac());
+        t.daj("numer", String.format(Locale.ROOT, "№ %06d", Calendar.getInstance().get(Calendar.DAY_OF_YEAR)));
+        t.daj("po1", DNI[(dzienTygodnia() + 1) % 7]);
+        t.daj("po2", DNI[(dzienTygodnia() + 2) % 7]);
         JSONArray z = dane.optJSONArray("zadania");
-        int jest = z == null ? 0 : z.length(), ile = dane.optInt("ile", jest);
-        for (int i = 0; i < WIERSZE.length; i++) {
-            boolean wiecej = i == WIERSZE.length - 1 && ile > WIERSZE.length;
-            v.setViewVisibility(WIERSZE[i], i < jest ? View.VISIBLE : View.GONE);
-            if (i < jest) v.setTextViewText(WIERSZE[i], wiecej ? "… i jeszcze " + (ile - i) : "☐ " + z.optString(i));
+        int jest = z == null ? 0 : z.length(), ile = Math.max(jest, dane.optInt("ile", jest));
+        for (int i = 0; i < 3 && i < jest; i++) {
+            String s = z.optString(i);
+            t.daj("z" + (i + 1), masz ? (i + 1) + ". " + male(s) : s);
         }
-        v.setViewVisibility(R.id.pusto, jest == 0 ? View.VISIBLE : View.GONE);
+        if (jest == 0) t.daj("z1", "\u0001" + (masz ? "kolejka pusta. Czysto!" : "Kolejka pusta. Czysto!")); // bez kratki
+        if (ile > 3) t.daj("wiecej", masz ? "4. i jeszcze " + (ile - 3) + " ..." : "i jeszcze " + (ile - 3));
         String o = obiad(dane, new Date());
-        v.setTextViewText(R.id.obiad, o.isEmpty() ? "obiad: nie wpisano" : "obiad: " + o);
+        t.daj("obiad", (kwit ? "" : "obiad: ") + (o.isEmpty() ? "nie wpisano" : masz ? male(o) : o));
         List<Nawyk> n = nawyki(dane);
-        int zr = 0;
-        for (Nawyk x : n) if (x.zrobiony) zr++;
-        v.setTextViewText(R.id.nawyki, n.isEmpty() ? "" : "nawyki " + zr + " z " + n.size());
-        v.setOnClickPendingIntent(R.id.tlo, Minutnik.otworz(c, "dzis"));
-        v.setOnClickPendingIntent(R.id.dodaj, Minutnik.otworz(c, "zadanie"));
-        v.setOnClickPendingIntent(R.id.obiad, Minutnik.otworz(c, "kuchnia"));
-        v.setOnClickPendingIntent(R.id.nawyki, Minutnik.otworz(c, "dyscyplina"));
-        return v;
+        String stan = zrobione(n) + (masz ? "/" : " z ") + n.size();
+        if (!n.isEmpty()) t.daj("nawyki", masz ? "nawyki: " + stan : "szuflada".equals(styl) ? "nawyki " + stan : stan);
+        else if (kwit) t.daj("nawyki", "brak");
+        return t;
+    }
+
+    static String male(String s) {
+        return s.isEmpty() ? s : s.substring(0, 1).toLowerCase(PL) + s.substring(1);
     }
 }

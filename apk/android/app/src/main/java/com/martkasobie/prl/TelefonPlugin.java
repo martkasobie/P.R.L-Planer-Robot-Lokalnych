@@ -22,7 +22,7 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 public class TelefonPlugin extends Plugin {
 
     /** Podnieść razem z INTERFEJS w zloz.mjs, gdy dochodzi coś, czego strona będzie wymagać. */
-    static final int INTERFEJS = 1;
+    static final int INTERFEJS = 2;
 
     private JSObject odebrane = null;
 
@@ -105,7 +105,7 @@ public class TelefonPlugin extends Plugin {
         } else if ("budziki".equals(k)) {
             ok = otworz(new Intent("android.settings.REQUEST_SCHEDULE_EXACT_ALARM", pakiet));
         } else {
-            ok = otworz(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pakiet));
+            ok = otworz(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
         }
         if (!ok) otworz(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pakiet));
         call.resolve();
