@@ -218,7 +218,8 @@ new MutationObserver(() => { if (document.body.dataset.widok === 'telefon') odsw
 // ---------- START ----------
 gotowe.then(async () => {
     cicho(LiveUpdate.ready()); // bez tego meldunku telefon wróci do poprzedniej wersji
-    await cicho(kanaly()); await odswiezZgody(); sync(); await cicho(odbierz());
+    await cicho(odbierz()); // najpierw to, po co ktoś przyszedł (widżet, powiadomienie), dopiero potem reszta
+    await cicho(kanaly()); await odswiezZgody(); sync();
     const pusto = !(state.tasks || []).length && !(state.notes || []).length && !(state.plans || []).length;
     if (pusto && !ust().powitanie) document.addEventListener('click', function pow() {
         if (document.getElementById('splash-screen').style.opacity !== '0') return;

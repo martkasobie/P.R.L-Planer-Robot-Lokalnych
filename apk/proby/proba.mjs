@@ -26,12 +26,14 @@ async function js(expression) { const r = await cdp('Runtime.evaluate', { expres
 const otworz = (...a) => adb('shell', 'am', 'start', '-n', AKT, ...a);
 const ekran = () => { sh('uiautomator dump /sdcard/u.xml >/dev/null 2>&1'); return sh('cat /sdcard/u.xml'); };
 function dotknij(tekst) { const m = ekran().match(new RegExp(`text="(?:${tekst})"[^>]*?bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`, 'i')); if (!m) return false; sh(`input tap ${(+m[1] + +m[3]) / 2} ${(+m[2] + +m[4]) / 2}`); return true; }
+async function az(wyr, s = 20) { let w; for (let i = 0; i < s * 2; i++) { try { w = await js(wyr); if (w) return w; } catch (e) {} await spij(500); } return w; }
+async function rozwin() { for (let i = 0; i < 5; i++) { sh('cmd statusbar expand-notifications'); await spij(2000); if (/NotificationShade|notification_stack|notificationIcon|com.android.systemui:id\/qs/.test(ekran())) return true; } return false; }
 const zen = () => sh('settings get global zen_mode');
 async function proba(nazwa, f) { try { await f(); } catch (e) { spr(nazwa, false, String(e.message).slice(0, 300)); try { zrzut('blad'); } catch (x) {} } }
 
 adb('install', '-r', 'wydanie/PRL-proba.apk');
 sh('settings put system screen_off_timeout 1800000; svc power stayon true; settings put global stay_on_while_plugged_in 7; locale 2>/dev/null; cmd locale set-app-locales ' + P + ' --locales pl-PL');
-otworz(); await podlacz(); await spij(3000); zrzut('start');
+await spij(25000); otworz(); await podlacz(); await spij(3000); zrzut('start');
 await proba('dane', async () => {
     await js(`(async()=>{ enterApp(); await new Promise(r=>setTimeout(r,1500)); state.lastDT=todayYmd(); state.lastBackupReminder=todayYmd(); while(modalStack.length) closeModalUI(modalStack[modalStack.length-1]);
       state.citizenName='Jan Kowalski'; state.telefon={...(state.telefon||{}),powitanie:true};
@@ -53,20 +55,20 @@ await proba('minutnik', async () => {
     spr('przed skupieniem', zen() === '0', zen());
     await js(`prlTelefon('skupienie')`); await js(`wbUstaw('dyscyplina')`); await js(`dStart('c')`); await spij(2500); zrzut('minutnik');
     spr('skupienie włączone', zen() !== '0', zen());
-    sh('cmd statusbar expand-notifications'); await spij(1500); zrzut('powiadomienie-minutnika'); sh('cmd statusbar collapse'); await spij(500);
+    await rozwin(); zrzut('powiadomienie-minutnika'); sh('cmd statusbar collapse'); await spij(500);
     sh('input keyevent HOME'); await spij(1500); sh(`am kill ${P}`); await spij(1500); const zyje = (() => { try { return sh(`pidof ${P}`); } catch (e) { return ''; } })(); console.log('proces po zamknięciu:', zyje || 'zamknięty');
     let po = ''; for (let i = 0; i < 40; i++) { await spij(2000); if (zen() === '0') { po = i * 2 + ' s'; break; } } spr('skupienie wyłączone po czasie', !!po, po); await spij(1500);
     const d = sh('dumpsys notification --noredact'); spr('dzwonek', d.includes('NORMA WYKONANA') && /minutnik_koniec/.test(d));
-    zrzut('dzwonek'); sh('cmd statusbar expand-notifications'); await spij(1500); zrzut('dzwonek-lista'); dotknij('Zapisz i zakończ|ZAPISZ I ZAKOŃCZ'); await spij(500); sh('cmd statusbar collapse');
-    await podlacz(); await spij(2500); zrzut('po-zapisie'); const w = await js(`JSON.stringify([state.dysc.timer,dWpis(todayYmd(),'c'),wbWidok])`); spr('wynik zapisany z powiadomienia', JSON.parse(w)[0] === null && !!JSON.parse(w)[1], w);
+    zrzut('dzwonek'); await rozwin(); zrzut('dzwonek-lista'); const dot = dotknij('Zapisz i zakończ|ZAPISZ I ZAKOŃCZ'); spr('przycisk w powiadomieniu', dot); if (!dot) otworz('-a', 'android.intent.action.VIEW', '-d', 'prl://otworz/stop'); await spij(500); sh('cmd statusbar collapse');
+    await podlacz(); await az(`!state.dysc.timer`); await spij(1500); zrzut('po-zapisie'); const w = await js(`JSON.stringify([state.dysc.timer,dWpis(todayYmd(),'c'),wbWidok])`); spr('wynik zapisany z powiadomienia', JSON.parse(w)[0] === null && !!JSON.parse(w)[1], w);
 });
 await proba('syrena', async () => {
     const [g, m] = sh('date +%H:%M').split(':').map(Number), t = (g * 60 + m + 2) % 1440, h = String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
     await js(`closeModalUI('alert-modal'); prlTelefon('godz','${h}')`); await spij(2500); sh('input keyevent HOME'); await spij(800); sh(`am kill ${P}`);
-    let ok = false; for (let i = 0; i < 80 && !ok; i++) { await spij(2000); ok = sh('dumpsys notification --noredact').includes('CO SIĘ GAPISZ'); } spr('syrena przy zamkniętej aplikacji', ok, `na ${h}, przyszła ${sh('date +%H:%M:%S')}`); sh('cmd statusbar expand-notifications'); await spij(1500); zrzut('syrena'); sh('cmd statusbar collapse');
+    let ok = false; for (let i = 0; i < 80 && !ok; i++) { await spij(2000); ok = sh('dumpsys notification --noredact').includes('CO SIĘ GAPISZ'); } spr('syrena przy zamkniętej aplikacji', ok, `na ${h}, przyszła ${sh('date +%H:%M:%S')}`); await rozwin(); zrzut('syrena'); sh('cmd statusbar collapse');
 });
 await proba('wejścia', async () => {
-    adb('shell', `am start -n ${AKT} -a android.intent.action.VIEW -d prl://otworz/kuchnia`); await podlacz(); await spij(2500); zrzut('kuchnia'); spr('wejście z widżetu', await js('wbWidok') === 'kuchnia', await js('wbWidok'));
+    adb('shell', `am start -n ${AKT} -a android.intent.action.VIEW -d prl://otworz/kuchnia`); await podlacz(); const t0 = Date.now(); await az(`wbWidok==='kuchnia'&&document.getElementById('splash-screen').style.display==='none'`); spr('wejście z widżetu', await js('wbWidok') === 'kuchnia', `${Date.now() - t0} ms po wczytaniu`); await spij(2500); zrzut('kuchnia');
     sh('input keyevent BACK'); await spij(900); spr('cofnij do Dziś', await js('wbWidok') === 'dzis'); sh('input keyevent BACK'); await spij(1500); spr('cofnij z Dziś wychodzi', !/mResumedActivity|topResumedActivity/.test('') && !sh('dumpsys activity activities | grep -m1 topResumedActivity').includes(P), sh('dumpsys activity activities | grep -m1 topResumedActivity'));
     adb('shell', `am start -n ${AKT} -a android.intent.action.SEND -t text/plain --es android.intent.extra.SUBJECT 'Leczo\\ -\\ Przepisy' --es android.intent.extra.TEXT 'https://example.com/leczo'`); await spij(3500); await podlacz(); await spij(1200); zrzut('udostepnianie'); spr('udostępniony link', (await js(`document.getElementById('confirm-modal')?.innerText||modalStack.join()`)).includes('udostępniony'), await js('modalStack.join()')); await js(`closeModalUI(modalStack[modalStack.length-1])`);
 });
