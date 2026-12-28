@@ -133,7 +133,8 @@ jobs:
           mkdir -p wyniki/zrzuty && cp -r zrzuty/. wyniki/zrzuty/ 2>/dev/null || true
           cp emulator.log wyniki/ 2>/dev/null || true; cp wydanie/PRL-proba.apk wydanie/wersja.json wyniki/
           cd wyniki && git init -q -b natywna-wyniki && git add -A && git -c user.name=proby -c user.email=proby@users.noreply.github.com commit -qm "Wyniki prób"
-          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" natywna-wyniki
+          git config http.postBuffer 104857600
+          for i in 1 2 3; do timeout 90 git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" natywna-wyniki && exit 0; sleep 5; done; exit 1
 
   wydanie:
     if: github.ref == 'refs/heads/main'
