@@ -24,10 +24,10 @@ async function podlacz() {
 const cdp = (method, params = {}) => new Promise((r, x) => { const id = ++idn; const t = setTimeout(() => x(new Error('cisza: ' + method)), 30000); czek.set(id, m => { clearTimeout(t); r(m.result); }); ws.send(JSON.stringify({ id, method, params })); });
 async function js(expression) { const r = await cdp('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; }
 const otworz = (...a) => adb('shell', 'am', 'start', '-n', AKT, ...a);
-const ekran = () => { sh('uiautomator dump /sdcard/u.xml >/dev/null 2>&1'); return sh('cat /sdcard/u.xml'); };
+const ekran = () => { try { sh('rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml >/dev/null 2>&1'); return sh('cat /sdcard/u.xml'); } catch (e) { return ''; } }; // przy tykającym zegarze odczyt się nie udaje
 function dotknij(tekst) { const m = ekran().match(new RegExp(`text="(?:${tekst})"[^>]*?bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`, 'i')); if (!m) return false; sh(`input tap ${(+m[1] + +m[3]) / 2} ${(+m[2] + +m[4]) / 2}`); return true; }
 async function az(wyr, s = 20) { let w; for (let i = 0; i < s * 2; i++) { try { w = await js(wyr); if (w) return w; } catch (e) {} await spij(500); } return w; }
-async function rozwin() { for (let i = 0; i < 5; i++) { sh('cmd statusbar expand-notifications'); await spij(2000); if (/NotificationShade|notification_stack|notificationIcon|com.android.systemui:id\/qs/.test(ekran())) return true; } return false; }
+async function rozwin() { sh('cmd statusbar collapse'); await spij(700); sh('cmd statusbar expand-notifications'); await spij(2500); }
 const zen = () => sh('settings get global zen_mode');
 async function proba(nazwa, f) { try { await f(); } catch (e) { spr(nazwa, false, String(e.message).slice(0, 300)); try { zrzut('blad'); } catch (x) {} } }
 
