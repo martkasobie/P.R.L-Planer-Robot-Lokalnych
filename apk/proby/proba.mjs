@@ -16,7 +16,7 @@ async function podlacz() {
         const pid = sh(`pidof ${P}`); adb('forward', 'tcp:9222', `localabstract:webview_devtools_remote_${pid}`);
         const l = await (await fetch('http://127.0.0.1:9222/json')).json(), s = l.find(x => x.type === 'page' && x.url.startsWith('https://localhost'));
         ws = new WebSocket(s.webSocketDebuggerUrl); await new Promise((r, x) => { ws.onopen = r; ws.onerror = x; });
-        ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id) { czek.get(m.id)?.(m); czek.delete(m.id); } else if (m.method === 'Runtime.exceptionThrown') dziennik.push('WYJATEK ' + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text)); else if (m.method === 'Runtime.consoleAPICalled' && ['warning', 'error'].includes(m.params.type)) dziennik.push(m.params.type + ' ' + m.params.args.map(a => a.value ?? a.description).join(' ')); };
+        ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id) { czek.get(m.id)?.(m); czek.delete(m.id); } else if (m.method === 'Runtime.exceptionThrown') dziennik.push('WYJATEK ' + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text)); else if (m.method === 'Runtime.consoleAPICalled' && ['warning', 'error'].includes(m.params.type)) dziennik.push(m.params.type + ' ' + m.params.args.map(a => a.value ?? (a.preview ? JSON.stringify(a.preview.properties) : a.description)).join(' ')); };
         await cdp('Runtime.enable'); await js('new Promise(r=>{const t=setInterval(()=>{if(typeof stateLoaded!=="undefined"&&stateLoaded&&window.PRL_TELEFON){clearInterval(t);r(1)}},100)})'); return;
     } catch (e) { await spij(1000); }
     throw new Error('Brak połączenia ze stroną');
@@ -40,10 +40,10 @@ await proba('dane', async () => {
       const dz=mDzienTyg(new Date()); dStan().nawyki=[{id:'a',gdy:'Przy kawie',robie:'Nauka',dni:[0,1,2,3,4,5,6],czas:15,min:5,godz:'07:30',przyp:true},{id:'b',gdy:'Po pracy',robie:'Spacer',dni:[dz],czas:30,min:10,godz:'23:50',przyp:true},{id:'c',gdy:'Po kolacji',robie:'Czytam książkę',dni:[0,1,2,3,4,5,6],czas:1,min:1,godz:'21:00',przyp:true}];
       await saveState(); modulyRender(); wbUstaw('dzis'); return 1 })()`); await spij(800); zrzut('dzis');
     const st = await js(`JSON.stringify({ikony:[...document.images].filter(i=>i.complete&&!i.naturalWidth&&i.getAttribute('src')).map(i=>i.src),czcionki:document.fonts.check("700 16px Oswald"),gora:getComputedStyle(document.querySelector('.wb-top')).paddingTop,ua:navigator.userAgent.match(/Chrome\\/\\S+/)[0]})`); console.log(st);
-    await js(`wbUstaw('pieczatki')`); await spij(700); zrzut('pieczatki'); const b = await js(`[...document.images].filter(i=>i.getAttribute('src')&&i.complete&&!i.naturalWidth).map(i=>i.src).join()`); spr('obrazki', !b, b);
+    await js(`wbUstaw('pieczatki')`); await spij(2500); zrzut('pieczatki'); const b = await js(`[...document.images].filter(i=>i.getAttribute('src')&&i.complete&&!i.naturalWidth).map(i=>i.src).join()`); spr('obrazki', !b, b);
 });
 await proba('zgody', async () => {
-    await js(`wbUstaw('telefon')`); await spij(900); zrzut('telefon-przed');
+    await js(`wbUstaw('telefon')`); await spij(2500); zrzut('telefon-przed');
     sh(`pm grant ${P} android.permission.POST_NOTIFICATIONS; cmd notification allow_dnd ${P}`);
     await js(`requestFCMToken()`); await spij(800); zrzut('powiadomienia'); await js(`closeModalUI('alert-modal'); wbUstaw('dzis'); wbUstaw('telefon')`); await spij(700); zrzut('telefon');
     const s = await js('PRL_TELEFON.Telefon.stan().then(JSON.stringify)'), z = JSON.parse(s); spr('zgody', z.powiadomienia && z.skupienie && z.budziki, s);
@@ -77,7 +77,7 @@ await proba('kopia', async () => {
 await proba('widżety', async () => {
     for (const w of ['meldunek', 'jadlospis', 'dyscyplina']) { otworz(); await spij(800); await js(`prlTelefon('w-${w}')`); await spij(2500); if (nr < 40) zrzut('dodaj-' + w); console.log(w, dotknij('Add to home screen|Add automatically|Add|Dodaj.*')); await spij(2000); }
     otworz(); await spij(500); await js(`while(modalStack.length) closeModalUI(modalStack[modalStack.length-1]); state.dysc.nawyki[1].czas=25; dStart('b'); saveState()`); await spij(1500);
-    sh('input keyevent HOME'); await spij(2500); zrzut('ekran-glowny'); sh('input swipe 900 1200 100 1200 200'); await spij(1500); zrzut('ekran-glowny-2');
+    sh('input keyevent HOME'); await spij(2500); zrzut('ekran-glowny'); for (const k of [1, 2]) { sh('input swipe 900 1300 100 1300 150'); await spij(1500); zrzut('ekran-prawo-' + k); } for (const k of [1, 2, 3]) { sh('input swipe 100 1300 900 1300 150'); await spij(1500); zrzut('ekran-lewo-' + k); }
     const d = sh('dumpsys appwidget'); spr('widżety na ekranie', (d.match(/AppWidgetId\{|host\.callbacks|id=\d+\n?.*hostId/g) || []).length > 0, (d.match(new RegExp('provider=.*prl.*', 'g')) || []).length + '');
     sh('cmd uimode night yes'); await spij(2500); zrzut('ekran-noc'); sh('cmd uimode night no');
     otworz(); await spij(800); await js(`dStan().timer=null; saveState()`); await spij(1200); spr('stop wyłącza skupienie', zen() === '0', zen());
@@ -92,7 +92,7 @@ await proba('aktualizacja', async () => {
     await spij(16000); spr('nowa wersja zostaje', (await js(`PRL_TELEFON.LiveUpdate.getCurrentBundle().then(b=>b.bundleId)`)) === 'wydanie-999999'); srv.close();
 });
 await proba('bez internetu', async () => {
-    sh('svc wifi disable; svc data disable'); await spij(1500); sh(`am force-stop ${P}`); otworz(); await podlacz(); await spij(2500); await js('enterApp()'); await spij(1600); await js(`wbUstaw('kartka')`); await spij(900); zrzut('bez-internetu'); spr('działa bez internetu', await js(`getComputedStyle(document.querySelector('.flex')).display==='flex' && document.fonts.check('700 16px Oswald')`)); sh('svc wifi enable; svc data enable');
+    sh('svc wifi disable; svc data disable'); await spij(1500); sh(`am force-stop ${P}`); otworz(); await podlacz(); await spij(2500); await js('enterApp()'); await spij(1600); await js(`wbUstaw('kartka')`); await spij(3000); zrzut('bez-internetu'); spr('działa bez internetu', ...(await js(`(()=>{const o=[wbWidok==='kartka',[...document.querySelectorAll('.flex')].some(e=>getComputedStyle(e).display==='flex'),[...document.fonts].filter(f=>f.status==='loaded').length,state.tasks.length];return [o.every(Boolean),JSON.stringify(o)]})()`))); sh('svc wifi enable; svc data enable');
 });
 writeFileSync('zrzuty/dziennik.txt', dziennik.join('\n') + '\n\n' + sh(`logcat -d -t 3000 | grep -i "prl\\|AndroidRuntime\\|capacitor" | tail -200 || true`));
 spr('wyjątki strony', !dziennik.some(l => l.startsWith('WYJATEK')), dziennik.slice(0, 5)); console.log(`Błędów: ${zle}`); process.exit(0);

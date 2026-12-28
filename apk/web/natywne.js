@@ -44,7 +44,7 @@ function planPrzypomnien() {
     const u = ust(), lista = [], teraz = Date.now();
     if (u.syrena) {
         const [hour, minute] = u.godz.split(':').map(Number);
-        lista.push({ id: ID_SYRENA, title: 'CO SIĘ GAPISZ? DO ROBOTY!', body: 'Otwieraj Planer, przybijaj pieczątki i zawstydź lenia w sobie.', channelId: 'syrena', schedule: { on: { hour, minute }, allowWhileIdle: true }, extra: { cel: 'dzis' }, isExactNotification: true });
+        lista.push({ id: ID_SYRENA, title: 'CO SIĘ GAPISZ? DO ROBOTY!', body: 'Otwieraj Planer, przybijaj pieczątki i zawstydź lenia w sobie.', channelId: 'syrena', schedule: { on: { hour, minute, second: 0 }, allowWhileIdle: true }, extra: { cel: 'dzis' }, isExactNotification: true });
     }
     if (u.nawyki && state.dysc) {
         let id = ID_NAWYK;
@@ -121,7 +121,7 @@ async function odbierz() {
 Telefon.addListener('przyszlo', () => cicho(odbierz()));
 LocalNotifications.addListener('localNotificationActionPerformed', a => otworz((a.notification.extra || {}).cel));
 App.addListener('backButton', () => { if (navGleb() > 0) history.back(); else App.minimizeApp(); });
-App.addListener('resume', () => { widKlucz = null; sync(); telRender(); nowosci(); });
+App.addListener('resume', () => { widKlucz = null; sync(); odswiezZgody(); nowosci(); });
 
 // ---------- PLIKI ----------
 const naBase64 = blob => new Promise((r, x) => { const f = new FileReader(); f.onload = () => r(String(f.result).split(',')[1]); f.onerror = x; f.readAsDataURL(blob); });
@@ -190,7 +190,11 @@ function telRender() {
         <div class="d-druk t-kar"><div class="t">Wersja<small>wydanie ${TA.wydanie} • nr ${TA.numer} • aplikacja ${zgody.wersja || ''}</small></div><p class="m-op">${stanWersji || 'Nowe wersje pobierają się same, w tle.'}</p>
             <div class="t-wid">${nowa ? `<button class="d-btn r" onclick="prlTelefon('wlacz')">Włącz teraz</button>` : `<button class="d-btn j" onclick="prlTelefon('sprawdz')">Sprawdź aktualizacje</button>`}</div></div>`;
 }
-async function odswiezZgody() { try { zgody = await Telefon.stan(); } catch (e) {} telRender(); }
+async function odswiezZgody() {
+    try { zgody = await Telefon.stan(); } catch (e) {}
+    document.querySelectorAll('[onclick*="requestFCMToken"]').forEach(b => { b.style.display = zgody.powiadomienia ? 'none' : ''; });
+    telRender();
+}
 window.prlTelefon = async (co, w) => {
     const u = ust(), zapisz = () => { saveState(); telRender(); if (typeof dPlanRender === 'function') dPlanRender(); };
     if (co === 'godz') { if (/^\d\d:\d\d$/.test(w)) { u.godz = w; saveState(); } return; }
