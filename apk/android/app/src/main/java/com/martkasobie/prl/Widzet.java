@@ -72,7 +72,7 @@ abstract class Widzet extends AppWidgetProvider {
         int dw = op.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH), dh = op.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
         float s = dw > 0 && dh > 0 ? Math.min(dw / w, dh / h) : 1;
         s = Math.max(.4f, Math.min(s, 1.6f)) * g;
-        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widzet);
+        RemoteViews v = new RemoteViews(c.getPackageName(), Rysownik.maszynowa() ? R.layout.widzet : R.layout.widzet_prosty);
         v.setImageViewBitmap(R.id.obraz, Rysownik.maluj(c, styl, t.klucz, s, t.napisy, t.cyfry));
         v.setOnClickPendingIntent(R.id.tlo, Minutnik.otworz(c, cel()));
         JSONArray plus = o.optJSONArray("plus");

@@ -27,8 +27,8 @@ import org.json.JSONObject;
  */
 final class Rysownik {
 
-    /** Rozstaw cyfr zegara względem wielkości pisma; ten sam jest w layout/widzet.xml (letterSpacing). */
-    static final float ROZSTAW = 0.4435f;
+    /** Szerokość jednego bębenka razem z przerwą. */
+    private static final float KROK = 19.5f;
 
     private static JSONObject opis;
     private static Typeface[] kroje;
@@ -62,6 +62,26 @@ final class Rysownik {
         return kroje[(oswald ? 2 : 0) + (gruby ? 1 : 0)];
     }
 
+    /**
+     * Tykające cyfry rysuje ekran główny, a on zna tylko czcionki systemu. Bierzemy więc systemową o równej szerokości
+     * znaków: maszynową, a gdyby telefon jej nie miał, zwykłą. Stojące cyfry malujemy tą samą.
+     */
+    static boolean maszynowa() {
+        Paint p = new Paint();
+        p.setTypeface(Typeface.create("serif-monospace", Typeface.NORMAL));
+        p.setTextSize(100);
+        float a = p.measureText("0");
+        return Math.abs(a - p.measureText(":")) < .5f && Math.abs(a - p.measureText("1")) < .5f;
+    }
+
+    static Paint pismoZegara(float fs) {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        p.setTypeface(Typeface.create(maszynowa() ? "serif-monospace" : "monospace", Typeface.NORMAL));
+        p.setFakeBoldText(true);
+        p.setTextSize(fs);
+        return p;
+    }
+
     /** Jeden napis: treść i znaczniki, których nie da się odczytać z opisu. */
     static final class Napis {
 
@@ -92,7 +112,7 @@ final class Rysownik {
             tlo.recycle();
         }
         k.scale(skala, skala);
-        if (cyfry != null) bebenki(c, k, o.optJSONArray("beb"), cyfry);
+        if (cyfry != null) bebenki(k, o.optJSONArray("beb"), cyfry);
         JSONArray p = o.optJSONArray("pola");
         for (int i = 0; p != null && i < p.length(); i++) {
             JSONObject f = p.optJSONObject(i);
@@ -165,22 +185,21 @@ final class Rysownik {
     }
 
     /** Wymiary bębenków: x, y pierwszej cyfry, krok, szerokość i wysokość, wielkość pisma, linia pisma. */
-    static float[] uklad(Context c, JSONArray q, int ile) {
-        float x = (float) q.optDouble(0), y = (float) q.optDouble(1), w = (float) q.optDouble(2), h = (float) q.optDouble(3);
-        float krok = 5 * (w + 2) / ile, fs = krok / (.6f + ROZSTAW);
-        Paint p = new Paint();
-        p.setTypeface(kroj(c, false, true));
-        p.setTextSize(fs * 10);
+    static float[] uklad(JSONArray q, int ile) {
+        float x = (float) (q.optDouble(0) + q.optDouble(4, 0)), y = (float) q.optDouble(1), h = (float) q.optDouble(3);
+        float krok = 5 * KROK / ile;
+        Paint p = pismoZegara(1000);
+        float fs = krok / p.measureText("0") * 1000; // cyfry zajmują dokładnie jeden bębenek
         Rect r = new Rect();
         p.getTextBounds("0", 0, 1, r);
-        return new float[] { x + 3, y + 3, krok, krok - 2, h, fs, y + 3 + h / 2 - (r.top + r.bottom) / 20f };
+        return new float[] { x + 3, y + 3, krok, krok - 1.5f, h, fs, y + 3 + h / 2 - (r.top + r.bottom) / 2f * fs / 1000 };
     }
 
-    private static void bebenki(Context c, Canvas k, JSONArray q, String cyfry) {
+    private static void bebenki(Canvas k, JSONArray q, String cyfry) {
         int ile = cyfry.length();
-        float[] u = uklad(c, q, ile);
+        float[] u = uklad(q, ile);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        RectF r = new RectF(u[0] - 3, u[1] - 3, u[0] + ile * u[2] + 1, u[1] + u[4] + 3);
+        RectF r = new RectF(u[0] - 3, u[1] - 3, u[0] + ile * u[2] + 1.5f, u[1] + u[4] + 3);
         p.setColor(0xFF1C1917);
         p.setShadowLayer(2.5f, 0, 1, 0x80000000);
         k.drawRoundRect(r, 3, 3, p);
@@ -196,9 +215,7 @@ final class Rysownik {
             { 0xFF5F594C, 0xFFC9C1AE, 0xFFD6CEBB, 0xFFBEB59F, 0xFF5F594C },
             { 0xFF470D0D, 0xFF94211F, 0xFFA32826, 0xFF8C1C1C, 0xFF470D0D }
         };
-        Paint pt = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
-        pt.setTypeface(kroj(c, false, true));
-        pt.setTextSize(u[5]);
+        Paint pt = pismoZegara(u[5]);
         for (int i = 0; i < ile; i++) {
             int rodz = i >= ile - 2 ? 2 : (ile - i) % 3 == 0 ? 1 : 0; // dwukropki stoją co trzecie miejsce od końca
             float x = u[0] + i * u[2];
