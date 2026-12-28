@@ -794,6 +794,8 @@ function zl(g) { return (g / 100).toFixed(2).replace('.', ',') + ' zł'; }
 function renderPortfel() { document.querySelectorAll('.gz-saldo').forEach(el => el.textContent = zl(portfel())); }
 
 // ---------- GAZETA "PRZEGLĄD PORANNY" ----------
+// w aplikacji na telefonie strona leży w pamięci, a gazeta przychodzi z sieci
+const GAZETA_ADRES = (window.PRL_SIEC || './') + 'gazeta/';
 // Drukarnia (GitHub Actions) codziennie zapisuje gazeta/dzis.json. Dwa pierwsze artykuły są za darmo,
 // każdy następny kosztuje 1 zł z portfela. Pełny tekst czyta się na stronie źródła.
 let gazetaWydanie = null, gazetaIdx = 0;
@@ -816,13 +818,13 @@ function wydanieNaDzis(lista) {
 async function pobierzGazete() {
     const g = gazetaStan();
     try {
-        const r = await fetch('./gazeta/wydania.json?t=' + Date.now(), { cache: 'no-store' });
+        const r = await fetch(GAZETA_ADRES + 'wydania.json?t=' + Date.now(), { cache: 'no-store' });
         if (!r.ok) throw new Error('HTTP ' + r.status);
         const j = await r.json();
         if (j && Array.isArray(j.wydania)) g.wydania = j.wydania.map(poprawneWydanie).filter(Boolean).slice(0, 4);
     } catch (e) {
         try {
-            const r = await fetch('./gazeta/dzis.json?t=' + Date.now(), { cache: 'no-store' });
+            const r = await fetch(GAZETA_ADRES + 'dzis.json?t=' + Date.now(), { cache: 'no-store' });
             if (r.ok) { const w = poprawneWydanie(await r.json()); if (w) g.ostatnie = w; }
         } catch (e2) { /* bez sieci – zostają zapisane wydania */ }
     }

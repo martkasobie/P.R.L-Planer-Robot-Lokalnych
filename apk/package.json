@@ -1,0 +1,29 @@
+{
+  "name": "prl-aplikacja",
+  "private": true,
+  "description": "P.R.L. jako aplikacja na Androida (Capacitor). Strona w katalogu głównym jest jej jedynym źródłem.",
+  "scripts": {
+    "www": "node zloz.mjs",
+    "sync": "node zloz.mjs && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/local-notifications": "^9.0.1",
+    "@capacitor/share": "^9.0.3",
+    "@capawesome/capacitor-live-update": "^9.2.0"
+  },
+  "devDependencies": {
+    "@fontsource/courier-prime": "^6.0.0",
+    "@fontsource/oswald": "^6.0.1",
+    "@fontsource/rye": "^6.0.0",
+    "@fontsource/special-elite": "^6.0.0",
+    "@fontsource/vt323": "^6.0.1",
+    "esbuild": "^0.28.2",
+    "html2canvas": "^1.4.1",
+    "tailwindcss": "^3.4.17"
+  }
+}

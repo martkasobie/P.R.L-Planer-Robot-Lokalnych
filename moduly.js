@@ -175,7 +175,7 @@ function dPlanRender(nowyId) {
     const el = document.getElementById('dysc-plan'); if (!el) return; const s = dStan(), dz = dDzisiejsze();
     const lista = [...dz, ...s.nawyki.filter(n => !dz.includes(n))];
     const stary = document.getElementById('d-form'), fokus = stary && stary.contains(document.activeElement) ? document.activeElement : null;
-    el.innerHTML = `<div class="d-plan"><div class="tyt">Plan nawyków <span>${s.nawyki.length}</span></div>
+    el.innerHTML = `<div class="d-plan"><div class="tyt">Plan nawyków <span>${s.nawyki.length}</span></div>${typeof prlSkupienie === 'function' ? prlSkupienie() : ''}
         ${lista.map(n => dForm === n.id ? dFormHtml(n) : dKarta(n, n.id === nowyId)).join('')}
         ${lista.length ? '' : '<div class="d-pusto">Plan jest pusty. Dodaj pierwszy nawyk.</div>'}
         ${dForm === '' ? dFormHtml(null) : `<button class="d-btn" onclick="dEdytuj('')">+ Nowy nawyk</button>`}</div>`;
