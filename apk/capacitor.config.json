@@ -1,0 +1,25 @@
+{
+  "appId": "com.martkasobie.prl",
+  "appName": "P.R.L.",
+  "webDir": "www",
+  "backgroundColor": "#262626",
+  "android": {
+    "path": "android"
+  },
+  "plugins": {
+    "LiveUpdate": {
+      "autoUpdateStrategy": "none",
+      "autoDeleteBundles": true,
+      "autoBlockRolledBackBundles": true,
+      "readyTimeout": 15000
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_powiadomienie",
+      "iconColor": "#8C1C1C"
+    },
+    "SystemBars": {
+      "style": "DARK",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}

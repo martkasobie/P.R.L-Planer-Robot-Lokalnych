@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="prl_papier">#2F2B28</color>
+    <color name="prl_ramka">#57534E</color>
+    <color name="prl_tusz">#DDD5C9</color>
+    <color name="prl_akcent">#E0837B</color>
+</resources>

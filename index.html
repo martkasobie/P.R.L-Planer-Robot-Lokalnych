@@ -1691,6 +1691,7 @@
             if (s && d && r && f) state.selfCriticism = { subject: s.value, desc: d.value, reason: r.value, fix: f.value }; if (c) state.citizenName = c.value; 
             if (ed && !state.activeNoteId) { state.scratchpad = ed.innerHTML; state.scratchpadTitle = t ? t.value : ""; state.scratchpadTags = tg ? tg.value : ""; }
             try { await saveToDB(state); } catch (e) { console.error('Błąd zapisu:', e); if (!saveErrorShown) { saveErrorShown = true; showAlert("Nie udało się zapisać akt! Możliwy brak miejsca w pamięci telefonu. Pobierz kopię (POBIERZ KOPIĘ), żeby nic nie stracić."); } }
+            document.dispatchEvent(new Event('prl-zapis')); // aplikacja natywna odświeża wtedy minutnik, przypomnienia i widżety
         }
 
         function submitSelfCriticism() {

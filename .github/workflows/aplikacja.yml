@@ -1,0 +1,139 @@
+name: Aplikacja na telefon
+
+# Po scaleniu zmian na main: składa stronę w paczkę, którą telefony pobierają same w tle,
+# i buduje plik APK. Oba pliki trafiają do wydania "aplikacja".
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, natywna]
+    paths: ['index.html', 'dodatki.js', 'moduly.js', 'sw.js', '*.png', '*.mp3', 'apk/**', '.github/workflows/aplikacja.yml']
+
+permissions: {}
+
+concurrency:
+  group: aplikacja-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  budowa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      PRL_NUMER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apk/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - name: Paczka strony
+        working-directory: apk
+        run: |
+          npm ci
+          node zloz.mjs
+          npx cap sync android
+          mkdir -p wydanie
+          (cd www && zip -qr ../wydanie/strona-$PRL_NUMER.zip .)
+          node -e '
+            const fs = require("fs"), c = require("crypto"), n = Number(process.env.PRL_NUMER), plik = `strona-${n}.zip`;
+            const wydanie = fs.readFileSync("../sw.js", "utf8").match(/SW_VERSION = .([^\x27"]+)/)[1];
+            const interfejs = Number(fs.readFileSync("zloz.mjs", "utf8").match(/INTERFEJS = (\d+)/)[1]);
+            fs.writeFileSync("wydanie/wersja.json", JSON.stringify({ wydanie, numer: n, interfejs, plik, sha256: c.createHash("sha256").update(fs.readFileSync("wydanie/" + plik)).digest("hex") }));
+            console.log(fs.readFileSync("wydanie/wersja.json", "utf8"));'
+      - name: APK próbny
+        working-directory: apk/android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon -q assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../wydanie/PRL-proba.apk
+      - name: APK właściwy (gdy jest klucz w sekretach)
+        if: github.ref == 'refs/heads/main'
+        working-directory: apk/android
+        env:
+          KLUCZ: ${{ secrets.PRL_KLUCZ }}
+          PRL_KLUCZ_HASLO: ${{ secrets.PRL_KLUCZ_HASLO }}
+          PRL_KLUCZ_ALIAS: ${{ secrets.PRL_KLUCZ_ALIAS }}
+        run: |
+          if [ -z "$KLUCZ" ]; then echo "Brak klucza - pomijam."; exit 0; fi
+          export PRL_KLUCZ_PLIK="$RUNNER_TEMP/klucz.keystore"
+          printf '%s' "$KLUCZ" | tr -d '\r\n ' | base64 -d > "$PRL_KLUCZ_PLIK"
+          ./gradlew --no-daemon -q assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk ../wydanie/PRL.apk
+          rm -f "$PRL_KLUCZ_PLIK"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aplikacja
+          path: apk/wydanie/
+          retention-days: 14
+
+  proba-na-telefonie:
+    if: github.ref == 'refs/heads/natywna'
+    needs: budowa
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: aplikacja
+          path: wydanie
+      - name: Emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "emulator" "platform-tools" "system-images;android-36;google_apis;x86_64" >/dev/null
+          echo no | avdmanager create avd -n tel -k "system-images;android-36;google_apis;x86_64" -d pixel_6 >/dev/null
+          nohup emulator -avd tel -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 3072 > emulator.log 2>&1 &
+          timeout 420 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+      - name: Próby
+        run: node apk/proby/proba.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zrzuty
+          path: zrzuty/
+          retention-days: 7
+
+  wydanie:
+    if: github.ref == 'refs/heads/main'
+    needs: budowa
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: aplikacja
+          path: wydanie
+      - name: Wystawienie paczki dla telefonów
+        run: |
+          gh release view aplikacja >/dev/null 2>&1 || gh release create aplikacja --title "P.R.L. na Androida" --notes "Plik PRL.apk to aplikacja do zainstalowania. Pozostałe pliki aplikacja pobiera sama." --latest=false
+          gh release upload aplikacja wydanie/strona-*.zip --clobber
+          [ ! -f wydanie/PRL.apk ] || gh release upload aplikacja wydanie/PRL.apk --clobber
+          gh release upload aplikacja wydanie/wersja.json --clobber
+          # zostają trzy ostatnie paczki
+          gh release view aplikacja --json assets -q '.assets[].name' | grep '^strona-' | sort -t- -k2 -n | head -n -3 | while read -r f; do gh release delete-asset aplikacja "$f" -y; done

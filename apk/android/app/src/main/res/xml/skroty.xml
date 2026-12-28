@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="zadanie" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/skrot_zadanie">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="@string/skroty_pakiet" android:targetClass="com.martkasobie.prl.MainActivity" android:data="prl://otworz/zadanie" />
+    </shortcut>
+    <shortcut android:shortcutId="notatka" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/skrot_notatka">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="@string/skroty_pakiet" android:targetClass="com.martkasobie.prl.MainActivity" android:data="prl://otworz/notatka" />
+    </shortcut>
+    <shortcut android:shortcutId="kuchnia" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/skrot_kuchnia">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="@string/skroty_pakiet" android:targetClass="com.martkasobie.prl.MainActivity" android:data="prl://otworz/kuchnia" />
+    </shortcut>
+</shortcuts>

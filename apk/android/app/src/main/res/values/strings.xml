@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">P.R.L.</string>
+    <string name="title_activity_main">P.R.L.</string>
+    <string name="package_name">com.martkasobie.prl</string>
+    <string name="custom_url_scheme">com.martkasobie.prl</string>
+    <string name="skrot_notatka">Nowa notatka</string>
+    <string name="skrot_zadanie">Nowe zadanie</string>
+    <string name="skrot_kuchnia">Kuchnia</string>
+    <string name="opis_meldunek">Zadania, obiad i nawyki na dziś</string>
+    <string name="opis_jadlospis">Tablica z obiadami na cały tydzień</string>
+    <string name="opis_dyscyplina">Dzisiejsze nawyki i minutnik</string>
+</resources>

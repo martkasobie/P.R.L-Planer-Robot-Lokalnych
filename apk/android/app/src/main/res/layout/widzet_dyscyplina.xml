@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/tlo" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@drawable/w_papier" android:padding="10dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textColor="@color/prl_akcent" android:textSize="15sp" android:text="DYSCYPLINA" android:fontFamily="sans-serif-condensed" android:textStyle="bold" android:letterSpacing="0.06" android:maxLines="1" android:ellipsize="end" />
+        <TextView android:id="@+id/licznik" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:textStyle="bold" android:textSize="13sp" android:textColor="@color/prl_tusz" android:text="1 z 3" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/minutnik" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="horizontal" android:gravity="center_vertical" android:visibility="gone">
+        <Chronometer android:id="@+id/zegar" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/w_zegar" android:paddingHorizontal="9dp" android:paddingVertical="3dp" android:fontFamily="monospace" android:textStyle="bold" android:textSize="22sp" android:textColor="@color/prl_kreda" />
+        <TextView android:id="@+id/zadanie" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:paddingStart="8dp" android:fontFamily="monospace" android:textSize="12sp" android:textColor="@color/prl_tusz" android:maxLines="2" android:ellipsize="end" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:gravity="center_vertical">
+        <TextView android:id="@+id/n1" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="monospace" android:textSize="13sp" android:textColor="@color/prl_tusz" android:maxLines="1" android:ellipsize="end" android:text="☐ 17:30  Spacer" />
+        <TextView android:id="@+id/n2" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="monospace" android:textSize="13sp" android:textColor="@color/prl_tusz" android:maxLines="1" android:ellipsize="end" android:text="☐ 19:00  Hobby" />
+        <TextView android:id="@+id/n3" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="monospace" android:textSize="13sp" android:textColor="@color/prl_tusz" android:maxLines="1" android:ellipsize="end" android:text="☑ 07:30  Nauka" />
+        <TextView android:id="@+id/pusto" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="monospace" android:textSize="13sp" android:textColor="@color/prl_tusz" android:maxLines="1" android:ellipsize="end" android:text="Dziś bez nawyków." android:visibility="gone" />
+    </LinearLayout>
+</LinearLayout>

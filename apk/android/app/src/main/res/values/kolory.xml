@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#8C1C1C</color>
+    <color name="colorPrimaryDark">#262626</color>
+    <color name="colorAccent">#8C1C1C</color>
+    <color name="prl_czerwony">#8C1C1C</color>
+    <color name="prl_czarny">#1C1917</color>
+    <color name="prl_kreda">#F1EBDD</color>
+    <color name="prl_kreda_zjedzona">#8D877C</color>
+    <color name="prl_papier">#E6DDCC</color>
+    <color name="prl_ramka">#A89F88</color>
+    <color name="prl_tusz">#1C1917</color>
+    <color name="prl_akcent">#8C1C1C</color>
+</resources>
