@@ -1,0 +1,19 @@
+# Widżety: wybór właścicielki (29.12.2026)
+
+Style ogólne (już w aplikacji próbnej, można mieszać między widżetami):
+3 Maszynopis z kalką, 6 Kwity i bilety, 10 Szafa kartotekowa, 10A Drewniana szuflada.
+
+Dodatkowe wyglądy TYLKO dla widżetu Dyscyplina (wybrane, jeszcze NIE wbudowane):
+
+| Nr | Nazwa | Kiedy minutnik stoi | Kiedy odlicza |
+|----|-------|---------------------|---------------|
+| B2 | Radiobudzik | aktualna godzina, na skali godziny nawyków | odliczanie |
+| B5 | Świecące cyfry (bez drzemki, tylko START i STOP) | aktualna godzina | odliczanie |
+| K2 | Minutnik jajko na obrusie w kratę | aktualna godzina, jajko na 0 | odliczanie, jajko na pozostałych minutach |
+| K4 | Minutnik stołowy, pistacjowy | aktualna godzina, wskazówka na 0 | odliczanie, czerwony łuk i wskazówka |
+| N2 | Budzik podróżny w skórzanym etui | tarcza z godziną, nastawiony czas przygaszony | tarcza z godziną, odliczanie w okienku |
+
+Odrzucone: B1, B3, B4, B6, B7, B8, N1, N3, K1, K3.
+
+Podgląd: `wybrane.webp`. Rysunki: `bud.py` (B2, baza B5), `bud2.py` (B5), `mech.py` (K2, K4, N2), całość składa `wybrane.py`.
+Czcionki do podglądu: @fontsource/roboto, roboto-condensed, roboto-mono, oswald.
