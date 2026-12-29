@@ -15,5 +15,16 @@ Dodatkowe wyglądy TYLKO dla widżetu Dyscyplina (wybrane, jeszcze NIE wbudowane
 
 Odrzucone: B1, B3, B4, B6, B7, B8, N1, N3, K1, K3.
 
+## Dodatkowe wyglądy TYLKO dla widżetu Meldunek dnia (wybrane, jeszcze NIE wbudowane)
+
+| Nr | Nazwa | Szczegóły |
+|----|-------|-----------|
+| D3 | Tablica odjazdów | czerwień aplikacji zamiast żółtego, zegar z prawdziwą godziną, przycisk okrągły |
+| D4b | Telewizor | czarny plastik, mały prostokątny czerwony klawisz; pusta kolejka = obraz kontrolny |
+
+Nie wybrane: D1 kasownik, D2 gazetka ścienna, D4a telewizor szary. Podgląd: `meldunek-wybrane.webp`, rysunki: `meld.py`.
+
+## Podgląd i pliki Dyscypliny
+
 Podgląd: `wybrane.webp`. Rysunki: `bud.py` (B2, baza B5), `bud2.py` (B5), `mech.py` (K2, K4, N2), całość składa `wybrane.py`.
 Czcionki do podglądu: @fontsource/roboto, roboto-condensed, roboto-mono, oswald.
