@@ -72,11 +72,8 @@ def d3(e):
     o+=T(11,179,'wykonane nawyki','os',11,'#cfc3a8',500)
     for i in range(3): o+=f'<circle cx="{104+i*14}" cy="175" r="4.500" fill="{"#c0342a" if i<(3 if e else 1) else "#2a2420"}" stroke="#8a4a40" stroke-width=".8"/>'
     o+=T(143,179,'3 z 3' if e else '1 z 3','os',11.5,'#f4ecd8',700)
-    # stary zegar peronowy
-    o+='<g transform="translate(333 78)"><circle r="33" fill="url(#obr)" filter="url(#c1)"/><g clip-path="url(#pier)"><rect x="-34" y="-34" width="68" height="68" filter="url(#rdza)" opacity=".85"/></g><circle r="32.300" fill="none" stroke="#d8c8a4" stroke-width=".8" opacity=".35"/><circle r="28.500" fill="#1a110a"/><circle r="27.500" fill="url(#pozol)"/>'
-    o+=f'<g opacity=".88">{kreski(28,"#2e2013",5.5,2.5)}{liczby(16.8,"#2e2013",8,[(0,12),(3,3),(6,6),(9,9)])}</g>'
-    o+='<g clip-path="url(#tcz)"><rect x="-28" y="-28" width="56" height="56" filter="url(#plam)" opacity=".8"/><path d="M-22 -16L-9 -5L-6 -7M-9 -5L-7 3" stroke="#4a3216" stroke-width=".5" fill="none" opacity=".55"/></g>'
-    o+=f'<g filter="url(#c1)">{reka(20.98*30,13.5,3.6,"#2a1a0e")}{reka(60,20.5,2.8,"#2a1a0e")}</g><path d="M0 5V-18" stroke="#8c2a1a" stroke-width="1" transform="rotate(200)"/><circle r="2.300" fill="#6d3a1c" stroke="#2a1a0e" stroke-width=".6"/><circle r="27.500" fill="url(#brud)"/><path d="M-21 -12A24 24 0 0 1 -5 -23.500L-3 -19A20 20 0 0 0 -17 -9Z" fill="#fff" opacity=".13"/></g>'
+    # zegar peronowy, postarzony tylko w ok. 10%
+    o+=f'<g transform="translate(333 77)"><circle r="31" fill="url(#chr)" filter="url(#c1)"/><circle r="31" fill="#6b4a1e" opacity=".13"/><circle r="28" fill="#f3e8cb"/><g clip-path="url(#tcz)"><rect x="-28" y="-28" width="56" height="56" filter="url(#plam)" opacity=".1"/></g>{kreski(28,"#241b13",5,2.5)}{reka(20.98*30,14,3.4,"#1f1711")}{reka(60,21,2.6,"#1f1711")}<path d="M0 5V-18" stroke="#a82a1e" stroke-width="1" transform="rotate(200)"/><circle r="2.200" fill="#a82a1e"/><circle r="28" fill="url(#szk)"/><circle r="28" fill="url(#brud)" opacity=".28"/></g>'
     return o+plus(333,143,10.5)+T(333,170,'DOPISZ','os',9,'#cfc3a8',500,'middle')
 def d4(e,k='sz'):
     o='<path d="M40 182L33 192H43L52 182ZM334 182L341 192H331L322 182Z" fill="#0f0d0c"/><rect x="1" y="1" width="372" height="183" rx="12" fill="url(#pl_'+k+')" filter="url(#c2)"/><rect x="1" y="1" width="372" height="183" rx="12" filter="url(#ziar)" opacity="'+('.16' if k=='sz' else '.07')+'"/><rect x="2.500" y="2.500" width="369" height="180" rx="11" fill="none" stroke="#fff" stroke-opacity=".22"/>'

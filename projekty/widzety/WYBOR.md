@@ -19,7 +19,7 @@ Odrzucone: B1, B3, B4, B6, B7, B8, N1, N3, K1, K3.
 
 | Nr | Nazwa | Szczegóły |
 |----|-------|-----------|
-| D3 | Tablica odjazdów | czerwień aplikacji zamiast żółtego, postarzony zegar z prawdziwą godziną, mały okrągły przycisk |
+| D3 | Tablica odjazdów | czerwień aplikacji zamiast żółtego, lekko (ok. 10%) postarzony zegar z prawdziwą godziną, mały okrągły przycisk |
 | D4b | Telewizor | czarny plastik, mały prostokątny czerwony klawisz; pusta kolejka = obraz kontrolny |
 
 Nie wybrane: D1 kasownik, D2 gazetka ścienna, D4a telewizor szary. Podgląd: `meldunek-wybrane.webp`, rysunki: `meld.py`.
