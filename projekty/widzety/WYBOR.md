@@ -28,3 +28,10 @@ Nie wybrane: D1 kasownik, D2 gazetka ścienna, D4a telewizor szary. Podgląd: `m
 
 Podgląd: `wybrane.webp`. Rysunki: `bud.py` (B2, baza B5), `bud2.py` (B5), `mech.py` (K2, K4, N2), całość składa `wybrane.py`.
 Czcionki do podglądu: @fontsource/roboto, roboto-condensed, roboto-mono, oswald.
+
+## Strona Dziś: okienko „Fotografia” (wybrane, jeszcze NIE wbudowane)
+
+A1: samo zdjęcie w kremowej ramce (zamiast szarej kartki ze spinaczem), przypięte agrafką na skos z lewej u góry.
+Agrafka metalowa, stonowana, z lekką rdzą. Kod: `agrafka2.py` (funkcja `agr`), ramka: `CSSA` w `agrafka.py`.
+W nocy ramka ma być w ciepłej ciemnej szarości. Do ustalenia: zdjęcie czarno-białe czy w kolorze.
+Odrzucone: legitymacja, album, klisza, przepustki.
