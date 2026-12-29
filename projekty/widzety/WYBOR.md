@@ -37,3 +37,10 @@ równo na górnej krawędzi zdjęcia, górny łuk wystaje nad zdjęcie i kończy
 Zdjęcie wypełnia całą kartkę i zostaje w swoich kolorach. W nocy kartka w ciepłej ciemnej szarości.
 Kod: `spin.py` (funkcja `spin`), style `CSSJ` w `agrafka3.py`.
 Odrzucone: legitymacja, album, klisza, przepustki, agrafki, spinacz z konturem (Z2).
+
+## Przegląd Poranny (wybrane, jeszcze NIE wbudowane)
+
+H1 (`gaz2.py`, funkcja `h1`): układ gazety zakładowej (G3), tytuł w jednej linii krojem Abril Fatface z G4, czerwony, prosto na papierze,
+pod nim podwójna kreska; tytuł artykułu gruby (Oswald), hasło dnia na czarnym polu, ramki „Plan dnia” i „W numerze”.
+Długie tytuły: zmniejszać litery. Ilustracje rastrowe z puli dobieranej do tematu (artykuły przychodzą bez zdjęć).
+Portfel, paragon z kiosku, pieczątka po prawej i ośle ucho zostają bez zmian.
