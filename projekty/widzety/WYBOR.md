@@ -50,3 +50,8 @@ Portfel, paragon z kiosku, pieczątka po prawej i ośle ucho zostają bez zmian.
 T5 z CZARNĄ szarfą (`tab2.py`): szarfa #1f1b18, duże „TABLICA OGŁOSZEŃ” i małe „przypięte akta” (bez nawiasu), kropki rosnące ku dołowi jak raster,
 podwójna czarna ramka jak z druku. Podpowiedź na pustej tablicy na karteczce. Kartki z pinezkami bez zmian, poza kolorami:
 kreska pod tytułem niebieskawa -> szarobrązowa, papier #dce0d9 -> jasny oliwkowy.
+
+## Kartka zaopatrzenia (wybrane, jeszcze NIE wbudowane)
+
+C1 Miodowa (`kart.py`, zestaw 'C1'): papier #d3a85f, druk #5a1a12, środek #ecd6a4, zdobyte odcinki wypełnione #5a1a12 z napisem #f3e2ba,
+puste odcinki #8a5f2c. Rysunek, zagięcia, włókna i wycięcia bez zmian. Noc: te same kolory przyciemnione.
