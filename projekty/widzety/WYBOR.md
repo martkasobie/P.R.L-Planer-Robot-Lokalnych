@@ -44,3 +44,9 @@ H1 (`gaz2.py`, funkcja `h1`): układ gazety zakładowej (G3), tytuł w jednej li
 pod nim podwójna kreska; tytuł artykułu gruby (Oswald), hasło dnia na czarnym polu, ramki „Plan dnia” i „W numerze”.
 Długie tytuły: zmniejszać litery. Ilustracje rastrowe z puli dobieranej do tematu (artykuły przychodzą bez zdjęć).
 Portfel, paragon z kiosku, pieczątka po prawej i ośle ucho zostają bez zmian.
+
+## Tablica ogłoszeń na stronie Dziś (wybrane, jeszcze NIE wbudowane)
+
+T5 z CZARNĄ szarfą (`tab2.py`): szarfa #1f1b18, duże „TABLICA OGŁOSZEŃ” i małe „przypięte akta” (bez nawiasu), kropki rosnące ku dołowi jak raster,
+podwójna czarna ramka jak z druku. Podpowiedź na pustej tablicy na karteczce. Kartki z pinezkami bez zmian, poza kolorami:
+kreska pod tytułem niebieskawa -> szarobrązowa, papier #dce0d9 -> jasny oliwkowy.
