@@ -1,15 +1,24 @@
 {
-  "data": "2026-12-27",
-  "wydrukowano": "2026-12-26T17:44:20.299Z",
+  "data": "2026-12-29",
+  "wydrukowano": "2026-12-29T12:45:20.702Z",
   "artykuly": [
     {
-      "id": "6d55d5cc3095",
-      "tytul": "Armenia/ Odkryto piece chlebowe sprzed 2,7 tys. lat, możliwe pozostałości starożytnej piekarni",
-      "wstep": "Odkrycia dokonano na terenie starożytnego miasta Argisztihinili. Założył je ok. 774 r. p.n.e. król Argiszti I, władca Urartu – starożytnego królestwa, które w VIII i VII w. p.n.e. dominowało na Wyżynie Armeńskiej.Jego pozostałości leżą na wzgórzu Davti Blur we wsi Nor Armawir na Równinie Ararackiej w Armenii.",
-      "link": "https://naukawpolsce.pl/aktualnosci/news%2C116591%2Carmenia-odkryto-piece-chlebowe-sprzed-27-tys-lat-mozliwe-pozostalosci",
+      "id": "35a06145c732",
+      "tytul": "Rok 2026/ Rok z AI w matematyce. Ekspert: wyłania się nowa, „obca” matematyka",
+      "wstep": "W kończącym się roku przez matematykę przeszło „tsunami” dowodów przygotowanych przez AI. Propozycje rozwiązań, które przedstawiły modele sztucznej inteligencji, dotyczą bardzo wielu problemów od dawna spędzających matematykom sen z powiek.",
+      "link": "https://naukawpolsce.pl/aktualnosci/news%2C116518%2Crok-2026-rok-z-ai-w-matematyce-ekspert-wylania-sie-nowa-obca-matematyka",
       "zrodlo": "Nauka w Polsce",
       "jezyk": "pl",
-      "opublikowano": "2026-12-26T07:01:00.000Z"
+      "opublikowano": "2026-12-29T07:10:00.000Z"
+    },
+    {
+      "id": "15e7cb4d0b1d",
+      "tytul": "Studentka UŁ o przekładzie „Ferdydurke” na wietnamski: musiałam zejść pod powierzchnię słów",
+      "wstep": "Truong Thu Ha jest studentką piątego roku polonistyki na Wydziale Filologicznym Uniwersytetu Łódzkiego. W rozmowie z PAP przyznała, że przed przyjazdem do Polski nie znała twórczości Gombrowicza, bo wietnamska szkoła niewiele miejsca poświęca polskiej literaturze, a obieg wydawniczy zdominowała moda na noblistów –…",
+      "link": "https://naukawpolsce.pl/aktualnosci/news%2C116595%2Cstudentka-ul-o-przekladzie-ferdydurke-na-wietnamski-musialam-zejsc-pod",
+      "zrodlo": "Nauka w Polsce",
+      "jezyk": "pl",
+      "opublikowano": "2026-12-29T06:40:00.000Z"
     }
   ]
 }
