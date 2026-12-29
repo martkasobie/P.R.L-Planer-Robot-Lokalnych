@@ -55,3 +55,19 @@ kreska pod tytułem niebieskawa -> szarobrązowa, papier #dce0d9 -> jasny oliwko
 
 C1 Miodowa (`kart.py`, zestaw 'C1'): papier #d3a85f, druk #5a1a12, środek #ecd6a4, zdobyte odcinki wypełnione #5a1a12 z napisem #f3e2ba,
 puste odcinki #8a5f2c. Rysunek, zagięcia, włókna i wycięcia bez zmian. Noc: te same kolory przyciemnione.
+
+## Dyscyplina: Plan nawyków (wybrane 29.12.2026, jeszcze NIE wbudowane)
+
+V1 Miodowe (`nawyk4.py`, zestaw 'V1'): jeden wspólny minutnik w cienkim pasku (minuty #d9ad62 / #2a160c, sekundy #5a1a12 / #f3e2ba),
+jeden przycisk START -> STOP, pod nim zwykła lista BEZ kratek. Po pełnym czasie nawyk zalicza się sam (także przy zamkniętej aplikacji),
+pokazuje „wykonane GG:MM” i do minutnika wskakuje następny. Stuknięcie w nazwę wybiera nawyk; „Zmień” i „Usuń” schowane.
+Nowy nawyk po zatwierdzeniu wniosku = zwykły wiersz, od razu wybrany. Formularz „Wniosek o nawyk” zostaje bez zmian.
+Zły dzień, budzik, cofanie i opcja skupienia muszą zostać.
+DO USTALENIA z właścicielką:
+1. STOP przed czasem, ale po minimum: zaliczać (jak dotąd) czy tylko pełny czas? (propozycja: zaliczać)
+2. „Zaliczam bez minutnika” schowane przy „Zmień” i „Usuń”: tak czy nie? (propozycja: tak)
+
+## Następne kroki
+
+Właścicielka wraca z dalszymi poprawkami wizualnymi. Potem wbudować wszystko z tego pliku naraz (strona + widżety), sprawdzić, nowa próbna aplikacja.
+Czeka też pytanie o przeniesienie danych ze starej aplikacji do nowej przy pierwszym uruchomieniu.
