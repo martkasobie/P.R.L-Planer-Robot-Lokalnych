@@ -1,7 +1,7 @@
 # Fotografia: spinacz jak w oryginale, mniejszy, z lewej; oba łuki stykają się z górną krawędzią zdjęcia
 import sys,base64; sys.path.insert(0,'/tmp')
 from agrafka3 import CSSJ
-def spin(kontur=False,cx=31,r=14,ri=7.5,s=3,noga=5,dl=29,kol='#59534b'):
+def spin(kontur=False,cx=24,r=13.3,ri=7.125,s=2.85,noga=4.75,dl=27.55,kol='#59534b'):
     g=f'M{cx-r} 0V{-noga}A{r} {r} 0 0 1 {cx+r} {-noga}V0'; d=f'M{cx-ri} 0V{dl}A{ri} {ri} 0 0 0 {cx+ri} {dl}V0'
     if kontur: w=lambda p:f'<path d="{p}" stroke="#2f2922" stroke-width="{s+1}"/><path d="{p}" stroke="#a39b8d" stroke-width="{s-.9}"/>'
     else: w=lambda p:f'<path d="{p}" stroke="{kol}" stroke-width="{s}"/>'
@@ -14,11 +14,11 @@ if __name__=='__main__':
     with sync_playwright() as p:
         b=p.chromium.launch(); q=b.new_page(viewport={'width':200,'height':260},device_scale_factor=2)
         q.set_content(f'<body style="margin:0">{DF}<svg width="200" height="260" viewBox="0 0 200 260">{osoba(0,0,200,260)}</svg>'); im='data:image/png;base64,'+base64.b64encode(q.screenshot()).decode(); q.close()
-        for n,sv in (('0',None),('1',spin()),('2',spin(True))):
+        for n,sv in (('1',spin()),):
           for e in (0,1):
             pg=strona(b,viewport={'width':412,'height':900},device_scale_factor=3); wejdz(pg)
             if sv: pg.add_style_tag(content=CSSJ)
             pg.evaluate('''([sv,e,im])=>{const r=document.getElementById('photo-placeholder').parentElement;if(sv){r.classList.add('fo-r');r.insertAdjacentHTML('beforeend',sv)}document.getElementById('quote-banner').textContent='"TWOJA PANIKA TO TYLKO NIEPOTRZEBNY SZUM NA ŁĄCZACH!"';if(e){const i=document.getElementById('user-photo');i.src=im;i.classList.remove('hidden');document.getElementById('photo-placeholder').classList.add('hidden')}}''',[sv,e,im])
             pg.wait_for_timeout(400); pg.screenshot(path=f'as_{n}{e}.png',clip={'x':60,'y':140,'width':292,'height':224})
-    k=lambda i,t,o,n:f'<div class="fon sme m5x"><div class="nag"><i>{i}</i>{t}</div><div class="op">{o}</div>'+''.join(f'<div class="st">{["Przed dodaniem zdjęcia","Po dodaniu zdjęcia"][e]}</div><img src="as_{n}{e}.png" width="396" style="display:block">' for e in (0,1))+'</div>'
-    open('bud.html','w').write(f'<!doctype html><meta charset=utf8><style>{CSS}{CSSB}{C2}.ark2{{display:grid;grid-template-columns:repeat(3,420px);gap:16px;padding:16px;width:1324px;box-sizing:border-box}}.ark2 .fon{{padding:14px 12px 18px}}</style><div class="ark2">{k("0","Jak jest teraz","duży spinacz na środku",0)}{k("Z1","Mniejszy, z lewej","oba łuki kończą się na krawędzi zdjęcia",1)}{k("Z2","To samo z konturem","jaśniejszy środek i ciemny obrys",2)}</div>')
+    k=lambda t,f:f'<div class="fon sme m5x"><div class="st" style="margin-top:0">{t}</div><img src="{f}" width="396" style="display:block"></div>'
+    open('bud.html','w').write(f'<!doctype html><meta charset=utf8><style>{CSS}{CSSB}{C2}.ark2{{display:grid;grid-template-columns:repeat(2,420px);gap:16px;padding:16px;width:888px;box-sizing:border-box}}.ark2 .fon{{padding:14px 12px 14px}}</style><div class="ark2">{k("Przed dodaniem zdjęcia","as_10.png")}{k("Po dodaniu zdjęcia","as_11.png")}</div>')

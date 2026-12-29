@@ -29,10 +29,11 @@ Nie wybrane: D1 kasownik, D2 gazetka ścienna, D4a telewizor szary. Podgląd: `m
 Podgląd: `wybrane.webp`. Rysunki: `bud.py` (B2, baza B5), `bud2.py` (B5), `mech.py` (K2, K4, N2), całość składa `wybrane.py`.
 Czcionki do podglądu: @fontsource/roboto, roboto-condensed, roboto-mono, oswald.
 
-## Strona Dziś: okienko „Fotografia” (najnowsza wersja, jeszcze NIE wbudowana)
+## Strona Dziś: okienko „Fotografia” (wybrane, jeszcze NIE wbudowane)
 
-J2 z konturem: zwykła kartka w jednym kolorze, trochę jaśniejsza od oryginału (#e3dbce), ciepły szary brzeg zamiast niebieskawego,
-agrafka na skos z lewej u góry, płaska, w jednym szarym kolorze, z ciemnym konturem. Bez rdzy i cieniowania.
+Z1: zwykła kartka w jednym kolorze, trochę jaśniejsza od oryginału (#e3dbce), ciepły szary brzeg zamiast niebieskawego.
+Spinacz jak w oryginale (jeden ciemnoszary kolor #59534b), ale mniejszy, przy lewym brzegu; dolny łuk zaczyna się dwoma końcami
+równo na górnej krawędzi zdjęcia, górny łuk wystaje nad zdjęcie i kończy się na tej samej krawędzi.
 Zdjęcie wypełnia całą kartkę i zostaje w swoich kolorach. W nocy kartka w ciepłej ciemnej szarości.
-Kod: `agrafka4.py` (funkcja `plaska`, style `CSSJ`).
-Odrzucone: legitymacja, album, klisza, przepustki, agrafka metalowa (A1, J1).
+Kod: `spin.py` (funkcja `spin`), style `CSSJ` w `agrafka3.py`.
+Odrzucone: legitymacja, album, klisza, przepustki, agrafki, spinacz z konturem (Z2).
