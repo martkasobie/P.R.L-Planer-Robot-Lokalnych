@@ -91,7 +91,8 @@ Zastępuje wyrywaną kartkę (zdzierak); wszystkie funkcje zostają: wezwania dz
 - Nazwa miesiąca i dni tygodnia zwykłą prostą czcionką (Oswald, jak w reszcie aplikacji).
 - Święta na miodowym tle, bez różu; wpisy #d1d5db.
 - LATO WYBRANE: L2, pranie między dwoma słonecznikami, słoneczniki BEZ buzi, sam środek z pestek (`kalend7.py`, funkcja `l2n`).
-- WIOSNA: mają być bociany; gniazdo tak, ale bez drzewa; pokazane B3 (gniazdo i chata), B4 (gniazdo i drugi w locie), B5 (jeziorko), `kalend8.py`, czeka na wybór.
+- WIOSNA WYBRANA: B5, bociany w jeziorku, pałki wodne i żabka na liściu (`kalend8.py`, funkcja `b5`).
+- CAŁOŚĆ w aplikacji (dzień i noc): `kalapp.py`, wstawia obrazek, dzień tygodnia z datą, pasek miesiąca, siatkę i pola z informacjami pod spodem do prawdziwego `#calendar-swipe-zone`; wpis jako etykieta #d1d5db (nie całe pole), w nocy szara, święta w dwóch linijkach, taśma w rogach.
 - JESIEŃ (J1/J2, `kalend6.py`): czeka na wybór.
 
 ## Następne kroki
