@@ -69,10 +69,11 @@ USTALONE 30.12.2026 (zaakceptowane przez właścicielkę):
 
 ## Strona Dziś: przycisk „Notatnik archiwalny” (wybrane 30.12.2026, jeszcze NIE wbudowane)
 
-6B z literami (`notat3.py`, funkcja `b`): wysunięta metalowa szuflada (stary cynk, długi uchwyt), na froncie dotychczasowa tabliczka
-wycięta z czarnego tła (`no_wyc.webp`), z szuflady wystają teczki A–B, C–F, G–K, L–N, O–R, S–Ś, T–Ż oraz luźne kartki i spinacz.
-Kolory teczek z aplikacji: miodowy, brąz, bordo, czerwony, grafit. BEZ zieleni. W nocy całość lekko przyciemniona.
-Cały obrazek jest przyciskiem i otwiera notatnik jak dotąd. Bez odpowiedzi: ruch akt po naciśnięciu.
+6G (`notat6.py`, funkcja `g`): wysunięta metalowa szuflada (stary cynk, długi uchwyt), na froncie dotychczasowa tabliczka wycięta
+z czarnego tła (`no_wyc.webp`). Pięć przybrudzonych beżowych teczek A–D, E–K, L–O (pusta), P–S, T–Ż, lekko przechylonych w lewo i w prawo,
+kartki wystają tylko odrobinę. BEZ czerwieni, różu, zieleni i spinacza. W nocy całość lekko przyciemniona.
+Cały obrazek jest przyciskiem i otwiera notatnik jak dotąd.
+Bez odpowiedzi: ruch akt po naciśnięciu; zmiana różowawych czerwonych napisów w nocy (#e0837b) na ceglaste (#c9694f).
 
 ## Następne kroki
 
