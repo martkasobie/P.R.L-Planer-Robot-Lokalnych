@@ -1,0 +1,5 @@
+from kalend4 import *
+R=[('20A',sA,214),('20B',sB,214),('20C',sC,268),('20D',sD,214),('20E',sE,196)]
+o='<b></b>'+''.join(f'<b>{n}</b>' for n in ('Zima','Wiosna','Lato','Jesień'))
+for k,f,h in R: o+=f'<i>{k}</i>'+''.join(f'<div class="v"><svg viewBox="0 0 370 {h}" width="300" height="{300*h/370:.0f}" style="display:block">{f(p)}</svg><u class="vst" style="--x:0"></u></div>' for p in 'ZWLJ')
+open('bud.html','w').write(f'<!doctype html><html lang="pl"><meta charset=utf8><style>{CSS}{CSSB}{C2}{CP}{CK}{CZ2}{FY}{CV}.ark2{{display:grid;grid-template-columns:52px repeat(4,300px);gap:14px;padding:18px;width:1344px;box-sizing:border-box;background:#3a3530;align-items:center}}.ark2>b{{font:700 22px Oswald;color:#f1e3bf;text-align:center}}.ark2>i{{font:700 19px/34px Oswald;font-style:normal!important;background:#8c1c1c;color:#f4ecd8;text-align:center;border-radius:3px}}.vst{{background:linear-gradient(90deg,rgba(140,95,45,.3),transparent 6% 94%,rgba(140,95,45,.3)),url(papier.png) 0 0/300px,#fbf3e0}}.vst:before{{display:none}}</style>{D3}{DM}{DN}{DF}{DO}{DP}{DK}{DZ}{DZ2}{DZ3}{DV}<div class="ark2">{o}</div>')
