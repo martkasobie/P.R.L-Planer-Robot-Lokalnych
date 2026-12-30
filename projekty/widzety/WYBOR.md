@@ -75,11 +75,11 @@ kartki wystają tylko odrobinę. BEZ czerwieni, różu, zieleni i spinacza. W no
 Cały obrazek jest przyciskiem i otwiera notatnik jak dotąd.
 Bez odpowiedzi: ruch akt po naciśnięciu; zmiana różowawych czerwonych napisów w nocy (#e0837b) na ceglaste (#c9694f).
 
-## Kuchnia: zeszyt z przepisami (P1 się podoba, okładka w trakcie wyboru)
+## Kuchnia: zeszyt z przepisami (wybrane 30.12.2026, jeszcze NIE wbudowane)
 
 P1 Zeszyt w kratkę (`przepisy.py`: b1 otwarty przepis, c1 zapisywanie): przepis otwiera się do CZYTANIA, kartki w bok, zakładki Zupy/Obiady/Ciasta/Inne,
 „Do zakupów”, „Na obiad”, „Zmień”. Zapisywanie wprost na stronie, aplikacja sama rozpoznaje składniki i sposób; „Wklej tekst”.
-Okładki do wyboru: `okladki.py` (1 zasuszony kwiat, 2 wycinanka, 3 haft, 4 Zalipie, 5 rozeta góralska).
+OKŁADKA WYBRANA: 3B (`okladki2.py`, funkcja `r2`): haft krzyżykowy na lnie, brązowy grzbiet z lewej, naklejka „Zeszyt z przepisami” pisana ciemnym długopisem (Cedarville Cursive), „zupy, obiady, ciasta”.
 Bez odpowiedzi: przeliczanie porcji. Istniejące przepisy muszą przejść do nowego układu.
 
 ## Następne kroki
