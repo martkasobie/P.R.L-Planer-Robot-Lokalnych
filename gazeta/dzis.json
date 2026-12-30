@@ -1,24 +1,51 @@
 {
-  "data": "2026-12-29",
-  "wydrukowano": "2026-12-29T12:45:20.702Z",
+  "data": "2026-12-30",
+  "wydrukowano": "2026-12-30T11:58:40.099Z",
   "artykuly": [
     {
-      "id": "35a06145c732",
-      "tytul": "Rok 2026/ Rok z AI w matematyce. Ekspert: wyłania się nowa, „obca” matematyka",
-      "wstep": "W kończącym się roku przez matematykę przeszło „tsunami” dowodów przygotowanych przez AI. Propozycje rozwiązań, które przedstawiły modele sztucznej inteligencji, dotyczą bardzo wielu problemów od dawna spędzających matematykom sen z powiek.",
-      "link": "https://naukawpolsce.pl/aktualnosci/news%2C116518%2Crok-2026-rok-z-ai-w-matematyce-ekspert-wylania-sie-nowa-obca-matematyka",
+      "id": "9c052ee3b265",
+      "tytul": "Zmarła prof. Joanna Rostropowicz – filolożka i badaczka historii Śląska",
+      "wstep": "Prof. Joanna Rostropowicz urodziła się w 1943 r. Ukończyła studia z filologii klasycznej na Uniwersytecie Wrocławskim. Następnie związała się z Uniwersytetem Śląskim w Katowicach i Uniwersytetem Opolskim, gdzie m.in. wykładała i kierowała Katedrą Cywilizacji Śródziemnomorskiej.",
+      "link": "https://naukawpolsce.pl/aktualnosci/news%2C116626%2Czmarla-prof-joanna-rostropowicz-filolozka-i-badaczka-historii-slaska.html",
       "zrodlo": "Nauka w Polsce",
       "jezyk": "pl",
-      "opublikowano": "2026-12-29T07:10:00.000Z"
+      "opublikowano": "2026-12-30T09:20:00.000Z"
     },
     {
-      "id": "15e7cb4d0b1d",
-      "tytul": "Studentka UŁ o przekładzie „Ferdydurke” na wietnamski: musiałam zejść pod powierzchnię słów",
-      "wstep": "Truong Thu Ha jest studentką piątego roku polonistyki na Wydziale Filologicznym Uniwersytetu Łódzkiego. W rozmowie z PAP przyznała, że przed przyjazdem do Polski nie znała twórczości Gombrowicza, bo wietnamska szkoła niewiele miejsca poświęca polskiej literaturze, a obieg wydawniczy zdominowała moda na noblistów –…",
-      "link": "https://naukawpolsce.pl/aktualnosci/news%2C116595%2Cstudentka-ul-o-przekladzie-ferdydurke-na-wietnamski-musialam-zejsc-pod",
+      "id": "24125e2bb7ae",
+      "tytul": "Badanie: informacje o imigracji mogą zmieniać postawy ponad podziałami politycznymi",
+      "wstep": "Przedstawienie wyników badań dotyczących związku imigracji z przestępczością sprawiło, że respondenci rzadziej przypisywali imigrantom wzrost przestępczości, ale nie odnotowano zmiany ogólnego stosunku do imigracji w całej badanej próbie.",
+      "link": "https://naukawpolsce.pl/aktualnosci/news%2C116620%2Cbadanie-informacje-o-imigracji-moga-zmieniac-postawy-ponad-podzialami",
       "zrodlo": "Nauka w Polsce",
       "jezyk": "pl",
-      "opublikowano": "2026-12-29T06:40:00.000Z"
+      "opublikowano": "2026-12-30T08:02:00.000Z"
+    },
+    {
+      "id": "8f1f391a0db0",
+      "tytul": "Wrocław/ Naukowcy z Uniwersytetu Medycznego pracują nad zastosowaniem larw w diagnostyce sepsy u człowieka",
+      "wstep": "Projektem badawczym, którego efektem ma być opracowanie metody przyspieszającej diagnostykę sepsy, kieruje mgr inż. Zuzanna Stępnicka z Zakładu Technologii Translacyjnych Wydziału Farmaceutycznego Uniwersytetu Medycznego we Wrocławiu.",
+      "link": "https://naukawpolsce.pl/aktualnosci/news%2C116627%2Cwroclaw-naukowcy-z-uniwersytetu-medycznego-pracuja-nad-zastosowaniem-larw-w",
+      "zrodlo": "Nauka w Polsce",
+      "jezyk": "pl",
+      "opublikowano": "2026-12-30T07:20:00.000Z"
+    },
+    {
+      "id": "2acf1ae2b5e2",
+      "tytul": "Badanie UŁ: Polacy ciekawi humanoidalnych robotów, ale obawiają się o prywatność i nadzór",
+      "wstep": "Badanie na reprezentatywnej próbie 1016 dorosłych Polaków, przeprowadzone w ramach badań nad poziomem społecznej akceptacji ucieleśnionej AI, wykazało, że choć pojęcie humanoidalnych robotów jest znane ponad połowie respondentów, nie przekłada się to na świadomość rzeczywistych możliwości, zakresu autonomii ani…",
+      "link": "https://naukawpolsce.pl/aktualnosci/news%2C116596%2Cbadanie-ul-polacy-ciekawi-humanoidalnych-robotow-ale-obawiaja-sie-o",
+      "zrodlo": "Nauka w Polsce",
+      "jezyk": "pl",
+      "opublikowano": "2026-12-30T07:10:00.000Z"
+    },
+    {
+      "id": "d2b4f28f3043",
+      "tytul": "Dolnośląskie/ Ekspertki: zamiast detoksu lepszy jest powrót do codziennych nawyków",
+      "wstep": "Nie ma potrzeby stosowania popularnych na początku stycznia diet sokowych czy kuracji oczyszczających - zauważa, cytowana w komunikacie prasowym uczelni, dr Michaela Godyla-Jabłońska z Katedry Żywienia Człowieka UPWr.",
+      "link": "https://naukawpolsce.pl/aktualnosci/news%2C116625%2Cdolnoslaskie-ekspertki-zamiast-detoksu-lepszy-jest-powrot-do-codziennych",
+      "zrodlo": "Nauka w Polsce",
+      "jezyk": "pl",
+      "opublikowano": "2026-12-30T07:01:00.000Z"
     }
   ]
 }
