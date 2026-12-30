@@ -12,6 +12,9 @@ public class Zdarzenia extends BroadcastReceiver {
         String a = i.getAction();
         if (Minutnik.AKCJA_KONIEC.equals(a)) {
             Minutnik.koniec(c);
+        } else if (Minutnik.AKCJA_CISZA.equals(a)) {
+            Minutnik.cisza(c);
+            return;
         } else if (Intent.ACTION_BOOT_COMPLETED.equals(a) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)) {
             Minutnik.poRestarcie(c);
         }

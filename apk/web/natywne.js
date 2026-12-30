@@ -15,28 +15,20 @@ const cicho = p => p.catch(e => console.warn('telefon:', e && e.message || e));
 const gotowe = new Promise(r => { const t = setInterval(() => { if (typeof stateLoaded !== 'undefined' && stateLoaded) { clearInterval(t); r(); } }, 50); });
 window.PRL_TELEFON = { Telefon, LocalNotifications, LiveUpdate }; // podgląd przy szukaniu usterek
 
-const ust = () => { const u = state.telefon = state.telefon || {}; return Object.assign(u, { syrena: true, godz: '17:00', nawyki: true, skupienie: false, tykanie: false, ...u, widzety: { meldunek: 'maszynopis', jadlospis: 'maszynopis', dyscyplina: 'maszynopis', ...(u.widzety || {}) } }); };
+const ust = () => { const u = state.telefon = state.telefon || {}; return Object.assign(u, { syrena: true, godz: '17:00', nawyki: true, skupienie: false, tykaj: true, blokada: true, ...u, widzety: { meldunek: 'maszynopis', dyscyplina: 'maszynopis', ...(u.widzety || {}) } }); };
 
 // ---------- MINUTNIK, SKUPIENIE ----------
 let minKlucz = null;
 async function minutnik() {
-    const s = state.dysc, t = s && s.timer, n = t && s.nawyki.find(x => x.id === t.id);
-    const norma = n ? dNorma(n) : 0, k = n ? [t.id, t.start, norma, ust().skupienie].join('|') : '';
+    dKoniecCzasu();
+    const s = state.dysc, t = s && s.timer, n = t && s.nawyki.find(x => x.id === t.id), u = ust();
+    const cel = n ? dCel(t, n) : 0, k = n ? [t.id, t.start, cel, u.skupienie, u.tykaj, u.blokada].join('|') : '';
     if (k === minKlucz) return; minKlucz = k;
-    if (n) await cicho(Telefon.minutnikStart({ tytul: n.robie, start: t.start, koniec: t.start + norma * 60000, skupienie: !!ust().skupienie }));
+    if (n) await cicho(Telefon.minutnikStart({ id: String(t.id), tytul: n.robie, start: t.start, koniec: t.start + cel * 60000, skupienie: !!u.skupienie, tykanie: !!u.tykaj, blokada: !!u.blokada }));
     else await cicho(Telefon.minutnikStop());
 }
-// tykanie słychać tylko przy otwartej aplikacji
-let tyk = 0;
-setInterval(() => {
-    if (document.hidden || typeof state === 'undefined' || !state.dysc || !state.dysc.timer || !ust().tykanie) return;
-    try {
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const o = audioCtx.createOscillator(), g = audioCtx.createGain(), c = audioCtx.currentTime; tyk ^= 1;
-        o.type = 'square'; o.frequency.value = tyk ? 1900 : 1500; g.gain.setValueAtTime(0.05, c); g.gain.exponentialRampToValueAtTime(0.0001, c + 0.03);
-        o.connect(g); g.connect(audioCtx.destination); o.start(c); o.stop(c + 0.04);
-    } catch (e) {}
-}, 1000);
+// alarm milknie po dotknięciu aplikacji, nie trzeba szukać powiadomienia
+document.addEventListener('pointerdown', () => { const s = typeof state !== 'undefined' && state && state.dysc; if (!s || !s.timer) cicho(Telefon.cisza()); }, { capture: true, passive: true });
 
 // ---------- SYRENA I PRZYPOMNIENIA ----------
 const ID_SYRENA = 1, ID_NAWYK = 1000, DNI_NAPRZOD = 14;
@@ -111,7 +103,7 @@ async function otworz(cel) {
     while (modalStack.length) { const przed = modalStack.length; const id = modalStack[przed - 1]; if (id === 'archive-fullscreen') exitArchive(); else closeModalUI(id); if (modalStack.length >= przed) break; }
     if (cel === 'notatka') { openModalUI('archive-fullscreen'); createNewNoteMobile(); return; }
     wbUstaw(['kuchnia', 'dyscyplina', 'gazeta', 'kalendarz'].includes(cel) ? cel : cel === 'stop' ? 'dyscyplina' : 'dzis');
-    if (cel === 'zadanie') { const t = document.getElementById('task-input'); t.scrollIntoView({ block: 'center' }); t.focus(); }
+    if (cel === 'zadanie') { const t = document.getElementById('task-input'); const pole = () => { t.scrollIntoView({ block: 'center' }); t.focus(); cicho(Telefon.klawiatura()); }; pole(); setTimeout(pole, 450); }
     if (cel === 'stop' && state.dysc && state.dysc.timer) dStop();
 }
 async function odbierz() {
@@ -171,48 +163,74 @@ async function nowosci(recznie) {
 }
 
 // ---------- STRONA "TELEFON" W USTAWIENIACH ----------
-let zgody = {};
+let zgody = {}, wlaczanie = null; // zgoda, po którą właśnie poszliśmy do ustawień
+const ZGODY_SKUPIENIA = [['skupienie', 'Nie przeszkadzać', 'żeby w czasie Skupienia nie przychodziły powiadomienia'], ['wglad', 'Dostęp do danych o użyciu', 'żeby Skupienie wiedziało, że otwierasz inną aplikację'], ['nakladka', 'Wyświetlanie nad innymi aplikacjami', 'żeby Skupienie mogło ją zasłonić i wrócić do planera']];
 const STYLE = [['maszynopis', 'Maszynopis z kalką'], ['kwity', 'Kwity i bilety'], ['szafa', 'Szafa kartotekowa'], ['szuflada', 'Drewniana szuflada']];
-const WIDZETY = [['meldunek', 'Meldunek dnia'], ['jadlospis', 'Jadłospis'], ['dyscyplina', 'Dyscyplina']];
+const WIDZETY = [['meldunek', 'Meldunek dnia', 'zadania, obiad i nawyki na dziś'], ['dyscyplina', 'Dyscyplina', 'nawyki i minutnik']];
 const przel = (k, wl, opis) => `<div class="d-zly${wl ? ' on' : ''}"><button class="d-przel" onclick="prlTelefon('${k}')" role="switch" aria-checked="${wl}" aria-label="${opis}"><i></i></button>`;
-window.prlSkupienie = () => { const wl = !!ust().skupienie; return `<div class="t-skup">${przel('skupienie', wl, 'Skupienie')}<b>Skupienie</b><span>${wl ? '– minutnik wycisza telefon' : '– telefon bez wyciszania'}</span></div></div>`; };
+window.prlSkupienie = () => { const wl = !!ust().skupienie; return `<div class="t-skup">${przel('skupienie', wl, 'Skupienie')}<b>Skupienie</b><span>${!wl ? '– minutnik bez wyciszania' : ust().blokada ? '– cisza, tykanie i blokada innych aplikacji' : '– cisza i tykanie'}</span></div></div>`; };
 function telRender() {
     const el = document.getElementById('tel-box'); if (!el || typeof state === 'undefined' || !stateLoaded) return;
     const u = ust(), zg = (ok, nazwa, po, k) => `<li class="${ok ? 'ok' : ''}"><span><b>${nazwa}</b>${po}</span>${ok ? '<em>jest</em>' : `<button class="d-btn r" onclick="prlTelefon('${k}')">Zezwól</button>`}</li>`;
     el.innerHTML = `<div class="d-druk t-kar"><div class="t">Zgody telefonu</div><ul class="t-zg">
             ${zg(zgody.powiadomienia, 'Powiadomienia', 'syrena, nawyki i minutnik', 'z-powiadomienia')}
-            ${zg(zgody.skupienie, 'Nie przeszkadzać', 'potrzebne do Skupienia', 'z-skupienie')}
+            ${zg(zgody.skupienie, 'Nie przeszkadzać', 'cisza w czasie Skupienia', 'z-skupienie')}
+            ${zg(zgody.wglad, 'Dostęp do użycia', 'żeby Skupienie widziało, że otwierasz inną aplikację', 'z-wglad')}
+            ${zg(zgody.nakladka, 'Wyświetlanie nad innymi', 'żeby Skupienie mogło ją zasłonić', 'z-nakladka')}
             ${zg(zgody.budziki !== false, 'Budziki', 'dzwonek i syrena równo o czasie', 'z-budziki')}
             ${zg(zgody.bateria, 'Praca bez oszczędzania', 'żeby telefon nie usypiał przypomnień', 'z-bateria')}</ul></div>
         <div class="d-druk t-kar"><div class="t">Syrena i przypomnienia</div>
             ${przel('syrena', u.syrena, 'Syrena')}<b>Syrena</b><span>codziennie o</span><input type="time" class="m-in t-godz" value="${u.godz}" onchange="prlTelefon('godz', this.value)" aria-label="Godzina syreny"></div>
             ${przel('nawyki', u.nawyki, 'Przypomnienia o nawykach')}<b>Nawyki</b><span>o godzinach z planu nawyków</span></div></div>
-        <div class="d-druk t-kar"><div class="t">Minutnik</div>
-            ${przel('skupienie', u.skupienie, 'Skupienie')}<b>Skupienie</b><span>minutnik włącza „Nie przeszkadzać” i sam je wyłącza na koniec</span></div>
-            ${przel('tykanie', u.tykanie, 'Tykanie')}<b>Tykanie</b><span>słychać przy otwartej aplikacji</span></div></div>
-        <div class="d-druk t-kar"><div class="t">Wygląd widżetów</div>
-            <div class="t-styl">${STYLE.map(([k, n]) => `<button class="${WIDZETY.every(w => u.widzety[w[0]] === k) ? 'akt' : ''}" onclick="prlTelefon('styl-wszystkie', '${k}')"><img src="widzety/${k}.webp" alt=""><span>${n}</span></button>`).join('')}</div>
-            <div class="t-pod">Albo każdy widżet inny</div>
-            ${WIDZETY.map(([w, n]) => `<div class="t-wyb"><b>${n}</b><select class="m-in" aria-label="Styl: ${n}" onchange="prlTelefon('styl-${w}', this.value)">${STYLE.map(([k, s]) => `<option value="${k}"${u.widzety[w] === k ? ' selected' : ''}>${s}</option>`).join('')}</select><button class="d-btn" onclick="prlTelefon('w-${w}')" aria-label="Dodaj na ekran główny: ${n}">Dodaj</button></div>`).join('')}
-            <p class="m-op">„Dodaj” przypina widżet do ekranu głównego. Style możesz mieszać, a zmiana od razu przechodzi na przypięte widżety.</p></div>
+        <div class="d-druk t-kar"><div class="t">Pełne skupienie</div>
+            ${przel('skupienie', u.skupienie, 'Skupienie')}<b>Skupienie</b><span>minutnik wycisza powiadomienia do końca czasu</span></div>
+            ${przel('blokada', u.blokada, 'Blokada innych aplikacji')}<b>Blokada</b><span>otwarcie innej aplikacji zawraca do planera</span></div>
+            ${przel('tykaj', u.tykaj, 'Tykanie')}<b>Tykanie</b><span>zegar tyka, także przy zgaszonym ekranie</span></div>
+            <p class="m-op">Rozmowy telefoniczne i budzik działają zawsze. Skupienie kończy się samo z minutnikiem albo po naciśnięciu Stop.</p></div>
+        <div class="d-druk t-kar"><div class="t">Widżety</div>
+            ${WIDZETY.map(([w, n, op]) => `<div class="t-wid2"><div class="t-pod">${n}<small>${op}</small></div><div class="t-gal" data-wid="${w}">${STYLE.map(([k, st]) => `<button class="${u.widzety[w] === k ? 'akt' : ''}" onclick="prlWidzet('${w}','${k}')" aria-label="${n}, ${st}: podgląd"><i><img data-pod="${w}|${k}" src="${podglady[w + '|' + k] || 'widzety/' + k + '.webp'}" alt=""></i><span>${st}</span></button>`).join('')}</div></div>`).join('')}
+            <p class="m-op">Dotknij wyglądu, żeby zobaczyć go w dużym podglądzie i wybrać. Czerwona ramka to wygląd używany teraz.</p></div>
         <div class="d-druk t-kar"><div class="t">Wersja<small>wydanie ${TA.wydanie} • nr ${TA.numer} • aplikacja ${zgody.wersja || ''}</small></div><p class="m-op">${stanWersji || 'Nowe wersje pobierają się same, w tle.'}</p>
             <div class="t-wid">${nowa ? `<button class="d-btn r" onclick="prlTelefon('wlacz')">Włącz teraz</button>` : `<button class="d-btn j" onclick="prlTelefon('sprawdz')">Sprawdź aktualizacje</button>`}</div></div>`;
 }
+// podgląd rysuje ten sam kod, który maluje widżet na ekranie głównym, na prawdziwych danych
+const podglady = {}; let podgladyKlucz = null;
+async function wczytajPodglady() {
+    if (podgladyKlucz === widKlucz && Object.keys(podglady).length) return; podgladyKlucz = widKlucz;
+    for (const [w] of WIDZETY) for (const [k] of STYLE) {
+        try { podglady[w + '|' + k] = (await Telefon.podgladWidzetu({ ktory: w, styl: k })).obraz; } catch (e) { continue; }
+        document.querySelectorAll(`img[data-pod="${w}|${k}"]`).forEach(i => { i.src = podglady[w + '|' + k]; });
+    }
+}
+window.prlWidzet = (w, k) => {
+    const i = STYLE.findIndex(s => s[0] === k), n = STYLE.length, obok = d => STYLE[(i + d + n) % n][0], uz = ust().widzety[w] === k;
+    mOkno('t-podglad', `<h3 class="m-tyt">${WIDZETY.find(x => x[0] === w)[1]}</h3>
+        <div class="t-duzy"><button onclick="prlWidzet('${w}','${obok(-1)}')" aria-label="Poprzedni wygląd">‹</button><i><img data-pod="${w}|${k}" src="${podglady[w + '|' + k] || 'widzety/' + k + '.webp'}" alt="Podgląd widżetu"></i><button onclick="prlWidzet('${w}','${obok(1)}')" aria-label="Następny wygląd">›</button></div>
+        <p class="t-nazwa"><b>${STYLE[i][1]}</b><span>${i + 1} z ${n}${uz ? ' • używany teraz' : ''}</span></p>
+        <div class="m-pr"><button class="d-btn j" onclick="mZamknij('t-podglad')">Zamknij</button><span class="t-2">${uz ? '' : `<button class="d-btn" onclick="prlTelefon('styl-${w}','${k}'); prlWidzet('${w}','${k}')">Wybierz</button>`}<button class="d-btn r" onclick="prlTelefon('styl-${w}','${k}'); mZamknij('t-podglad'); prlTelefon('w-${w}')">Na ekran</button></span></div>`);
+};
 async function odswiezZgody() {
     const bylo = zgody.budziki;
     try { zgody = await Telefon.stan(); } catch (e) {}
     if (bylo === false && zgody.budziki) { minKlucz = null; sync(); } // świeża zgoda: budziki ustawiamy od nowa, już co do sekundy
+    if (wlaczanie) { const w = wlaczanie; wlaczanie = null; if (zgody[w]) setTimeout(() => window.prlTelefon('skupienie'), 300); }
     document.querySelectorAll('[onclick*="requestFCMToken"]').forEach(b => { b.style.display = zgody.powiadomienia ? 'none' : ''; });
     telRender();
 }
 window.prlTelefon = async (co, w) => {
     const u = ust(), zapisz = () => { saveState(); telRender(); if (typeof dPlanRender === 'function') dPlanRender(); };
     if (co === 'godz') { if (/^\d\d:\d\d$/.test(w)) { u.godz = w; saveState(); } return; }
-    if (co === 'skupienie' && !u.skupienie) {
-        await odswiezZgody();
-        if (!zgody.skupienie) return showConfirm('Żeby minutnik mógł wyciszać telefon, włącz P.R.L. na liście „Nie przeszkadzać”, która się teraz otworzy, a potem wróć i włącz Skupienie jeszcze raz.', () => cicho(Telefon.ustawienia({ ktore: 'skupienie' })));
+    if (co === 'skupienie' ? !u.skupienie : co === 'blokada' && !u.blokada && u.skupienie) {
+        try { zgody = await Telefon.stan(); } catch (e) {}
+        const brak = ZGODY_SKUPIENIA.filter(([k]) => !zgody[k] && (k === 'skupienie' || co === 'blokada' || u.blokada))[0];
+        if (brak) {
+            const idz = () => { wlaczanie = co === 'skupienie' ? brak[0] : null; if (co === 'blokada') { u.blokada = true; zapisz(); } cicho(Telefon.ustawienia({ ktore: brak[0] })); };
+            const tekst = `Skupienie potrzebuje zgody „${brak[1]}”, ${brak[2]}.\n\nNa liście, która się otworzy, włącz P.R.L. i wróć tutaj.`;
+            if (brak[0] === 'skupienie' || co === 'blokada') return showConfirm(tekst, idz);
+            return showChoice(tekst + '\n\nJeśli przełącznik jest szary: Ustawienia, Aplikacje, P.R.L., trzy kropki, „Zezwól na ustawienia z ograniczeniami”.', 'Bez blokady', () => { u.blokada = false; u.skupienie = true; zapisz(); }, 'Otwórz', idz);
+        }
     }
-    if (['syrena', 'nawyki', 'skupienie', 'tykanie'].includes(co)) { u[co] = !u[co]; return zapisz(); }
+    if (['syrena', 'nawyki', 'skupienie', 'tykaj', 'blokada'].includes(co)) { u[co] = !u[co]; return zapisz(); }
     if (co === 'z-powiadomienia') { await window.requestFCMToken(); return odswiezZgody(); }
     if (co.startsWith('z-')) return cicho(Telefon.ustawienia({ ktore: co.slice(2) }));
     if (co.startsWith('w-')) { const r = await Telefon.dodajWidzet({ ktory: co.slice(2) }).catch(() => ({})); if (!r.ok) showAlert('Przytrzymaj palec na pustym miejscu ekranu głównego, wybierz „Widżety”, a potem P.R.L.'); return; }
@@ -223,7 +241,7 @@ window.prlTelefon = async (co, w) => {
 WB_IKONY.telefon = '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>';
 WB_MENU[WB_MENU.length - 1][1].unshift(['telefon', 'Telefon']); WB_POZ.push(['telefon', 'Telefon']); WB_NAZWY.telefon = 'Telefon';
 { const el = document.createElement('div'); el.dataset.w = 'telefon'; el.id = 'tel-box'; document.querySelector('[data-w="kopie"]').before(el); }
-new MutationObserver(() => { if (document.body.dataset.widok === 'telefon') odswiezZgody(); }).observe(document.body, { attributes: true, attributeFilter: ['data-widok'] });
+new MutationObserver(() => { if (document.body.dataset.widok === 'telefon') { odswiezZgody(); wczytajPodglady(); } }).observe(document.body, { attributes: true, attributeFilter: ['data-widok'] });
 
 // ---------- START ----------
 gotowe.then(async () => {

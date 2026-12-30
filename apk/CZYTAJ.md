@@ -7,7 +7,8 @@ tak jak zawsze: w `index.html`, `dodatki.js` i `moduly.js`. Tutaj jest tylko to,
 |---|---|
 | Składanie strony w paczkę bez internetu | `zloz.mjs` |
 | Mostek strona – telefon, strona „Telefon” | `web/natywne.js`, `web/natywne.css` |
-| Minutnik, skupienie, dzwonek | `android/.../Minutnik.java` |
+| Minutnik, alarm, wyciszenie | `android/.../Minutnik.java` |
+| Pełne skupienie: tykanie i blokada innych aplikacji | `android/.../Skupienie.java` |
 | Widżety | `android/.../Widzet*.java`, `res/layout/widzet_*.xml` |
 | Próby na emulatorze | `proby/proba.mjs` |
 

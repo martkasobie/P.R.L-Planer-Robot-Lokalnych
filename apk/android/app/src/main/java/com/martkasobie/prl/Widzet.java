@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.RemoteViews;
@@ -43,7 +44,7 @@ abstract class Widzet extends AppWidgetProvider {
         }
     }
 
-    /** nazwa w danych ze strony: meldunek, jadlospis, dyscyplina */
+    /** nazwa w danych ze strony: meldunek, dyscyplina */
     abstract String nazwa();
 
     /** dokąd prowadzi dotknięcie */
@@ -98,9 +99,32 @@ abstract class Widzet extends AppWidgetProvider {
     static void odswiezWszystkie(Context c) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         if (m == null) return;
-        for (Widzet w : new Widzet[] { new WidzetMeldunek(), new WidzetJadlospis(), new WidzetDyscyplina() }) {
+        for (Widzet w : new Widzet[] { new WidzetMeldunek(), new WidzetDyscyplina() }) {
             int[] ids = m.getAppWidgetIds(new ComponentName(c, w.getClass()));
             if (ids.length > 0) w.onUpdate(c, m, ids);
+        }
+    }
+
+    /** Obrazek do wyboru wyglądu w aplikacji: ten sam rysunek i te same dane co na ekranie głównym. */
+    static Bitmap podglad(Context c, String ktory, String styl) {
+        Tresc t = ("dyscyplina".equals(ktory) ? new WidzetDyscyplina() : new WidzetMeldunek()).tresc(c, styl, dane(c));
+        if (t.tyka) t.cyfry = t.cyfry.length() > 5 ? "1:25:00" : "25:00";
+        return Rysownik.maluj(c, styl, t.klucz, 2.5f, t.napisy, t.cyfry);
+    }
+
+    /** Nawyk zaliczony przez minutnik przy zamkniętej aplikacji: widżet ma to wiedzieć od razu. */
+    static void zaliczony(Context c, String id) {
+        if (id == null || id.isEmpty()) return;
+        try {
+            JSONObject d = dane(c), log = d.optJSONObject("log");
+            if (log == null) d.put("log", log = new JSONObject());
+            JSONArray l = log.optJSONArray(klucz(new Date()));
+            if (l == null) log.put(klucz(new Date()), l = new JSONArray());
+            for (int i = 0; i < l.length(); i++) if (id.equals(l.optString(i))) return;
+            l.put(id);
+            c.getSharedPreferences("widzety", Context.MODE_PRIVATE).edit().putString("dane", d.toString()).apply();
+        } catch (Exception e) {
+            // poprawi to strona przy najbliższym otwarciu
         }
     }
 

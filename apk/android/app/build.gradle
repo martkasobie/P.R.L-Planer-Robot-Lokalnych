@@ -15,15 +15,11 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1000 + ((System.getenv("PRL_NUMER") ?: "1") as Integer) // wyżej niż dotychczasowe wydania w sklepie
         versionName "2.0"
-        resValue "string", "skroty_pakiet", pakiet
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
-    }
-    buildFeatures {
-        resValues = true
     }
     signingConfigs {
         // próbna aplikacja obok właściwej: klucz jest jawny i służy tylko do prób
@@ -47,7 +43,6 @@ android {
         debug {
             applicationIdSuffix ".proba"
             versionNameSuffix " próba"
-            resValue "string", "skroty_pakiet", "com.martkasobie.prl.proba"
             signingConfig signingConfigs.proba
         }
         release {

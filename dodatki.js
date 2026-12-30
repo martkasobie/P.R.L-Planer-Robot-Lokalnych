@@ -20,12 +20,15 @@ function fmtLong(d) { return d.getDate() + ' ' + MIESIACE_DOPELNIACZ[d.getMonth(
 function daysInMonth(y, m) { return new Date(y, m + 1, 0).getDate(); }
 function credits() { const c = Number(state.credits); return Number.isFinite(c) && c > 0 ? Math.floor(c) : 0; }
 
-let toastTimer = null;
+let toastTimer = null, toastDo = 0;
+function hideToast() { clearTimeout(toastTimer); toastDo = 0; const el = document.getElementById('prl-toast'); if (el) el.classList.remove('show'); }
+// uśpiona aplikacja wstrzymuje zegary, więc po powrocie i po zmianie widoku sprawdzamy, czy komunikat nie wisi za długo
+['visibilitychange', 'pageshow', 'resize'].forEach(z => window.addEventListener(z, () => { if (toastDo && Date.now() >= toastDo) hideToast(); }, true));
 function showToast(text) {
     let el = document.getElementById('prl-toast');
     if (!el) { el = document.createElement('div'); el.id = 'prl-toast'; document.body.appendChild(el); }
     el.innerText = forma(text); el.classList.add('show');
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 4000);
+    clearTimeout(toastTimer); toastDo = Date.now() + 3500; toastTimer = setTimeout(hideToast, 3500);
 }
 
 // ---------- FORMA ZWRACANIA SIĘ (Obywatelko / Obywatelu) ----------

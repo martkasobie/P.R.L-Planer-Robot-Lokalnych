@@ -9,6 +9,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.media.AudioAttributes;
+import android.media.Ringtone;
+import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Build;
 import androidx.core.app.NotificationCompat;
@@ -17,15 +19,19 @@ import java.util.Date;
 import java.util.Locale;
 
 /**
- * Minutnik nie trzyma aplikacji przy życiu. Odliczanie rysuje system (chronometr w powiadomieniu), a o końcu
+ * Zwykły minutnik nie trzyma aplikacji przy życiu (robi to tylko pełne skupienie, zob. Skupienie). Odliczanie rysuje system (chronometr w powiadomieniu), a o końcu
  * przypomina budzik systemowy. Dzięki temu dzwoni i wyłącza skupienie także wtedy, gdy aplikacja jest zamknięta.
  */
 final class Minutnik {
 
     static final String AKCJA_KONIEC = "com.martkasobie.prl.MINUTNIK_KONIEC";
     static final String AKCJA_ODSWIEZ = "com.martkasobie.prl.ODSWIEZ_WIDZETY";
+    static final String AKCJA_CISZA = "com.martkasobie.prl.ALARM_CISZA";
     private static final String KANAL_BIEG = "minutnik", KANAL_KONIEC = "minutnik_koniec";
-    private static final int ID_BIEG = 900001, ID_KONIEC = 900002;
+    static final int ID_BIEG = 900001;
+    private static final int ID_KONIEC = 900002;
+    /** Tak długo dzwoni alarm, jeśli nikt go nie wyłączy. */
+    private static final long ALARM_MS = 60000;
 
     private Minutnik() {}
 
@@ -37,52 +43,78 @@ final class Minutnik {
         return stan(c).getLong("koniec", 0) > System.currentTimeMillis();
     }
 
-    static void start(Context c, String tytul, long start, long koniec, boolean skupienie) {
+    static void start(Context c, String id, String tytul, long start, long koniec, boolean skupienie, boolean tykanie, boolean blokada) {
         SharedPreferences s = stan(c);
         // strona po każdym otwarciu przypomina o minutniku; po dzwonku nie ma już czego włączać
         if (koniec <= System.currentTimeMillis()) {
             if (s.getLong("koniec", 0) != 0) koniec(c);
             return;
         }
-        s.edit().putString("tytul", tytul).putLong("start", start).putLong("koniec", koniec).putBoolean("chceSkupienie", skupienie).apply();
+        s.edit().putString("id", id).putBoolean("tykanie", tykanie).putBoolean("blokada", blokada).putString("tytul", tytul).putLong("start", start).putLong("koniec", koniec).putBoolean("chceSkupienie", skupienie).apply();
         menedzer(c).cancel(ID_KONIEC);
         if (skupienie) wlaczSkupienie(c); else wylaczSkupienie(c);
         ustawBudzik(c, koniec);
         pokaz(c);
+        if (skupienie) Skupienie.wlacz(c, false); else Skupienie.wylacz(c);
         Widzet.odswiezWszystkie(c);
     }
 
     static void stop(Context c) {
         SharedPreferences s = stan(c);
+        long koniec = s.getLong("koniec", 0);
+        if (koniec == 0) return; // czas już minął: alarm może jeszcze dzwonić i nie wolno go tu uciszyć
+        if (koniec <= System.currentTimeMillis()) {
+            koniec(c);
+            return;
+        }
+        Skupienie.wylacz(c);
         wylaczSkupienie(c);
-        if (s.getLong("koniec", 0) != 0) budziki(c).cancel(zamiarKonca(c));
+        budziki(c).cancel(zamiarKonca(c));
         s.edit().remove("koniec").remove("start").apply();
         menedzer(c).cancel(ID_BIEG);
-        menedzer(c).cancel(ID_KONIEC);
+        cisza(c);
         Widzet.odswiezWszystkie(c);
     }
 
-    /** Norma wybiła: najpierw głos wraca, potem dzwonek. Minuty dalej liczy strona, aż do naciśnięcia Stop. */
+    static void cisza(Context c) {
+        menedzer(c).cancel(ID_KONIEC);
+    }
+
+    /** Czas minął: głos wraca, blokada znika, dzwoni alarm, a nawyk jest zaliczony. W aktach zapisze go strona przy otwarciu. */
     static void koniec(Context c) {
         SharedPreferences s = stan(c);
-        if (s.getLong("koniec", 0) == 0) return;
-        wylaczSkupienie(c);
-        long min = Math.max(1, Math.round((s.getLong("koniec", 0) - s.getLong("start", 0)) / 60000.0));
+        long koniec = s.getLong("koniec", 0);
+        if (koniec == 0) return;
+        long min = Math.max(1, Math.round((koniec - s.getLong("start", 0)) / 60000.0));
         s.edit().remove("koniec").apply();
+        budziki(c).cancel(zamiarKonca(c));
+        Skupienie.wylacz(c);
+        wylaczSkupienie(c);
         menedzer(c).cancel(ID_BIEG);
         kanaly(c);
         Notification n = new NotificationCompat.Builder(c, KANAL_KONIEC)
             .setSmallIcon(R.drawable.ic_powiadomienie)
             .setColor(c.getColor(R.color.prl_czerwony))
-            .setContentTitle("NORMA WYKONANA • " + s.getString("tytul", ""))
-            .setContentText(min + " min za Tobą. Zapisz wynik albo pracuj dalej.")
+            .setContentTitle("CZAS MINĄŁ • " + s.getString("tytul", ""))
+            .setContentText(min + " min zaliczone.")
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setAutoCancel(true)
+            .setTimeoutAfter(ALARM_MS)
             .setContentIntent(otworz(c, "dyscyplina"))
-            .addAction(0, "Zapisz i zakończ", otworz(c, "stop"))
+            .addAction(0, "Wyłącz alarm", PendingIntent.getBroadcast(c, 3, new Intent(c, Zdarzenia.class).setAction(AKCJA_CISZA), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE))
             .build();
-        zglos(c, ID_KONIEC, n);
+        n.flags |= Notification.FLAG_INSISTENT; // dzwoni w kółko, aż ktoś wyłączy
+        if (menedzer(c).areNotificationsEnabled()) {
+            zglos(c, ID_KONIEC, n);
+        } else {
+            Ringtone r = RingtoneManager.getRingtone(c, dzwonek(c)); // bez zgody na powiadomienia chociaż raz zadzwoni
+            if (r != null) {
+                r.setAudioAttributes(ALARM);
+                r.play();
+            }
+        }
+        Widzet.zaliczony(c, s.getString("id", ""));
         Widzet.odswiezWszystkie(c);
     }
 
@@ -96,19 +128,24 @@ final class Minutnik {
         } else {
             ustawBudzik(c, koniec);
             pokaz(c);
+            if (stan(c).getBoolean("chceSkupienie", false)) Skupienie.wlacz(c, true);
         }
     }
 
     private static void pokaz(Context c) {
+        zglos(c, ID_BIEG, powiadomienie(c));
+    }
+
+    static Notification powiadomienie(Context c) {
         kanaly(c);
         SharedPreferences s = stan(c);
         long koniec = s.getLong("koniec", 0);
         String doKiedy = new SimpleDateFormat("HH:mm", Locale.ROOT).format(new Date(koniec));
-        Notification n = new NotificationCompat.Builder(c, KANAL_BIEG)
+        return new NotificationCompat.Builder(c, KANAL_BIEG)
             .setSmallIcon(R.drawable.ic_powiadomienie)
             .setColor(c.getColor(R.color.prl_czerwony))
             .setContentTitle(s.getString("tytul", ""))
-            .setContentText("Dzwonek o " + doKiedy + (s.getBoolean("skupienie", false) ? " • skupienie: telefon wyciszony" : ""))
+            .setContentText("Alarm o " + doKiedy + (s.getBoolean("chceSkupienie", false) ? " • pełne skupienie" : ""))
             .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
             .setOngoing(true)
             .setSilent(true)
@@ -119,8 +156,8 @@ final class Minutnik {
             .setTimeoutAfter(Math.max(1000, koniec - System.currentTimeMillis() + 60000))
             .setContentIntent(otworz(c, "dyscyplina"))
             .addAction(0, "Zakończ", otworz(c, "stop"))
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .build();
-        zglos(c, ID_BIEG, n);
     }
 
     private static void zglos(Context c, int id, Notification n) {
@@ -178,13 +215,19 @@ final class Minutnik {
         return PendingIntent.getActivity(c, 0, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
+    private static final AudioAttributes ALARM = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build();
+
+    private static Uri dzwonek(Context c) {
+        return Uri.parse("android.resource://" + c.getPackageName() + "/" + R.raw.dzwonek);
+    }
+
     private static void kanaly(Context c) {
         NotificationChannel b = new NotificationChannel(KANAL_BIEG, "Minutnik – odliczanie", NotificationManager.IMPORTANCE_LOW);
         b.setShowBadge(false);
-        NotificationChannel k = new NotificationChannel(KANAL_KONIEC, "Minutnik – dzwonek", NotificationManager.IMPORTANCE_HIGH);
+        NotificationChannel k = new NotificationChannel(KANAL_KONIEC, "Minutnik – alarm", NotificationManager.IMPORTANCE_HIGH);
         k.setSound(
-            Uri.parse("android.resource://" + c.getPackageName() + "/" + R.raw.dzwonek),
-            new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+            dzwonek(c),
+            ALARM
         );
         k.enableVibration(true);
         k.setVibrationPattern(new long[] { 0, 400, 200, 400, 200, 800 });

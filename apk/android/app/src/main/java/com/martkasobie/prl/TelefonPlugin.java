@@ -6,11 +6,19 @@ import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ShortcutInfo;
+import android.content.pm.ShortcutManager;
+import android.graphics.Bitmap;
+import android.graphics.drawable.Icon;
 import android.net.Uri;
 import android.os.Build;
 import android.os.PowerManager;
 import android.provider.Settings;
+import android.util.Base64;
+import android.webkit.WebView;
 import androidx.core.app.NotificationManagerCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -22,13 +30,33 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 public class TelefonPlugin extends Plugin {
 
     /** Podnieść razem z INTERFEJS w zloz.mjs, gdy dochodzi coś, czego strona będzie wymagać. */
-    static final int INTERFEJS = 2;
+    static final int INTERFEJS = 3;
 
     private JSObject odebrane = null;
 
     @Override
     public void load() {
         przyjmij(getActivity().getIntent());
+        skroty();
+    }
+
+    /** Skróty po przytrzymaniu ikony. Otwierają aplikację tak samo jak widżety, bez zamykania tego, co już działa. */
+    private void skroty() {
+        Context c = getContext();
+        String[] cele = { "zadanie", "notatka", "kuchnia" };
+        int[] nazwy = { R.string.skrot_zadanie, R.string.skrot_notatka, R.string.skrot_kuchnia }, ikony = { R.drawable.skrot_zadanie, R.drawable.skrot_notatka, R.drawable.skrot_kuchnia };
+        java.util.List<ShortcutInfo> l = new java.util.ArrayList<>();
+        for (int i = 0; i < cele.length; i++) {
+            Intent z = new Intent(Intent.ACTION_VIEW, Uri.parse("prl://otworz/" + cele[i]), c, MainActivity.class).addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP
+            );
+            l.add(new ShortcutInfo.Builder(c, "skrot-" + cele[i]).setShortLabel(c.getString(nazwy[i])).setIcon(Icon.createWithResource(c, ikony[i])).setIntent(z).setRank(i).build());
+        }
+        try {
+            c.getSystemService(ShortcutManager.class).setDynamicShortcuts(l);
+        } catch (Exception e) {
+            // ekran główny bez skrótów
+        }
     }
 
     @Override
@@ -79,6 +107,8 @@ public class TelefonPlugin extends Plugin {
         o.put("powiadomienia", NotificationManagerCompat.from(c).areNotificationsEnabled());
         o.put("skupienie", c.getSystemService(NotificationManager.class).isNotificationPolicyAccessGranted());
         o.put("budziki", Build.VERSION.SDK_INT < 31 || c.getSystemService(AlarmManager.class).canScheduleExactAlarms());
+        o.put("wglad", Skupienie.wglad(c));
+        o.put("nakladka", Skupienie.nakladka(c));
         o.put("bateria", c.getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(c.getPackageName()));
         call.resolve(o);
     }
@@ -95,11 +125,18 @@ public class TelefonPlugin extends Plugin {
     public void ustawienia(PluginCall call) {
         String k = call.getString("ktore", ""), p = getContext().getPackageName();
         Uri pakiet = Uri.parse("package:" + p);
+        Skupienie.przepustka();
         boolean ok;
         if ("skupienie".equals(k)) {
             ok =
                 otworz(new Intent("android.settings.NOTIFICATION_POLICY_ACCESS_DETAIL_SETTINGS", pakiet)) ||
                 otworz(new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS));
+        } else if ("wglad".equals(k)) {
+            ok = otworz(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, pakiet)) || otworz(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS));
+        } else if ("nakladka".equals(k)) {
+            ok = otworz(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pakiet));
+        } else if ("aplikacja".equals(k)) {
+            ok = false; // strona informacji o aplikacji
         } else if ("powiadomienia".equals(k)) {
             ok = otworz(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, p));
         } else if ("budziki".equals(k)) {
@@ -127,7 +164,16 @@ public class TelefonPlugin extends Plugin {
             call.reject("Brak czasu minutnika");
             return;
         }
-        Minutnik.start(getContext(), call.getString("tytul", ""), start, koniec, Boolean.TRUE.equals(call.getBoolean("skupienie", false)));
+        Minutnik.start(
+            getContext(),
+            call.getString("id", ""),
+            call.getString("tytul", ""),
+            start,
+            koniec,
+            Boolean.TRUE.equals(call.getBoolean("skupienie", false)),
+            !Boolean.FALSE.equals(call.getBoolean("tykanie", true)),
+            !Boolean.FALSE.equals(call.getBoolean("blokada", true))
+        );
         call.resolve();
     }
 
@@ -135,6 +181,36 @@ public class TelefonPlugin extends Plugin {
     public void minutnikStop(PluginCall call) {
         Minutnik.stop(getContext());
         call.resolve();
+    }
+
+    @PluginMethod
+    public void cisza(PluginCall call) {
+        Minutnik.cisza(getContext());
+        call.resolve();
+    }
+
+    /** Samo zaznaczenie pola nie wysuwa klawiatury, jeśli nikt nie dotknął strony (wejście ze skrótu). */
+    @PluginMethod
+    public void klawiatura(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            WebView w = getBridge().getWebView();
+            w.requestFocus();
+            WindowCompat.getInsetsController(getActivity().getWindow(), w).show(WindowInsetsCompat.Type.ime());
+        });
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void podgladWidzetu(PluginCall call) {
+        try {
+            java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream();
+            Widzet.podglad(getContext(), call.getString("ktory", ""), call.getString("styl", "maszynopis")).compress(Bitmap.CompressFormat.PNG, 100, b);
+            JSObject o = new JSObject();
+            o.put("obraz", "data:image/png;base64," + Base64.encodeToString(b.toByteArray(), Base64.NO_WRAP));
+            call.resolve(o);
+        } catch (Exception e) {
+            call.reject("Brak podglądu: " + e.getMessage());
+        }
     }
 
     @PluginMethod
@@ -147,7 +223,7 @@ public class TelefonPlugin extends Plugin {
     @PluginMethod
     public void dodajWidzet(PluginCall call) {
         String k = call.getString("ktory", "");
-        Class<?> kl = "jadlospis".equals(k) ? WidzetJadlospis.class : "dyscyplina".equals(k) ? WidzetDyscyplina.class : WidzetMeldunek.class;
+        Class<?> kl = "dyscyplina".equals(k) ? WidzetDyscyplina.class : WidzetMeldunek.class;
         AppWidgetManager m = AppWidgetManager.getInstance(getContext());
         JSObject o = new JSObject();
         o.put("ok", m.isRequestPinAppWidgetSupported() && m.requestPinAppWidget(new ComponentName(getContext(), kl), null, null));

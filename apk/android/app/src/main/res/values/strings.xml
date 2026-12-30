@@ -8,6 +8,5 @@
     <string name="skrot_zadanie">Nowe zadanie</string>
     <string name="skrot_kuchnia">Kuchnia</string>
     <string name="opis_meldunek">Zadania, obiad i nawyki na dziś</string>
-    <string name="opis_jadlospis">Tablica z obiadami na cały tydzień</string>
     <string name="opis_dyscyplina">Dzisiejsze nawyki i minutnik</string>
 </resources>

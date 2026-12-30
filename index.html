@@ -433,8 +433,8 @@
         .k-tab .t { text-align: center; color: #f1ebdd; font-family: 'Oswald', sans-serif; font-weight: 700; letter-spacing: 4px; font-size: 16px; margin-bottom: 6px; }
         .k-tab .w { display: flex; gap: 8px; align-items: center; width: 100%; padding: 3px 0; cursor: text; }
         .k-tab .w b { width: 26px; flex: none; color: #e8d9a8; font-weight: 400; font-size: 13px; font-family: 'Courier Prime', monospace; }
-        .k-tab .w input, body.night-mode .paper-sheet .k-tab .w input { flex: 1; min-width: 0; width: 100%; background: rgba(241,235,221,.12) !important; color: #f1ebdd !important; border: none; outline: none; border-radius: 0; padding: 4px 8px; font-family: Arial, 'Liberation Sans', sans-serif; font-size: 16px; text-transform: uppercase; letter-spacing: 1px; }
-        .k-tab .w input::placeholder { color: rgba(241,235,221,.4); text-transform: none; letter-spacing: 0; font-size: 13px; }
+        .k-tab .w input, body.night-mode .paper-sheet .k-tab .w input { flex: 1; min-width: 0; width: 100%; background: rgba(241,235,221,.12) !important; color: #f1ebdd !important; border: none; outline: none; border-radius: 0; padding: 4px 8px; font-family: Arial, 'Liberation Sans', sans-serif; font-size: 16px; text-transform: none; letter-spacing: .3px; }
+        .k-tab .w input::placeholder { color: rgba(241,235,221,.4); letter-spacing: 0; font-size: 13px; }
         .k-tab .w input:focus { box-shadow: 0 0 0 1px #e8d9a8; }
         .k-tab .w input::-webkit-calendar-picker-indicator { display: none !important; }
         .k-tab .w.zj:not(:focus-within) { opacity: .5; }
@@ -620,8 +620,8 @@
         .kz-hist li { padding: 1px 0; }
 
         /* ---- KOMUNIKAT NA DOLE EKRANU ---- */
-        #prl-toast { position: fixed; left: 50%; bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 200%); background: #1a1a1a; color: #dcd0c0; border: 2px solid #8c1c1c; padding: 10px 14px; font-family: 'Courier Prime', monospace; font-size: 12px; font-weight: bold; z-index: 100001; width: max-content; max-width: 90%; text-align: center; transition: transform 0.3s; box-shadow: 4px 4px 0 rgba(0,0,0,0.5); pointer-events: none; }
-        #prl-toast.show { transform: translate(-50%, 0); }
+        #prl-toast { position: fixed; left: 50%; bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 1.5rem); opacity: 0; visibility: hidden; background: #1a1a1a; color: #dcd0c0; border: 2px solid #8c1c1c; padding: 10px 14px; font-family: 'Courier Prime', monospace; font-size: 12px; font-weight: bold; z-index: 100001; width: max-content; max-width: 90%; text-align: center; transition: transform 0.25s, opacity 0.25s, visibility 0s 0.25s; box-shadow: 4px 4px 0 rgba(0,0,0,0.5); pointer-events: none; }
+        #prl-toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; transition: transform 0.25s, opacity 0.25s, visibility 0s; }
 
         /* ---- TRYB NOCNY (GODZINA MILICYJNA) ---- */
         /* Okna, archiwum i podgląd notatki: ciepła, ciemna szarość (filtr) */
@@ -1680,7 +1680,7 @@
             if (!pt && !ct && ed.querySelectorAll('img').length === 0) return showAlert("Obywatelu! Pustych akt nie archiwizujemy.");
             const t = ct || (pt ? pt.split('\n')[0].substring(0, 25) + (pt.length > 25 ? '...' : '') : 'Dokument ze zdjęciem'); 
             const dObj = new Date(), dys = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'], dStr = dObj.getFullYear() + "-" + String(dObj.getMonth()+1).padStart(2,'0') + "-" + String(dObj.getDate()).padStart(2,'0') + " | [" + dys[dObj.getDay()] + "]";
-            if (state.activeNoteId) { const i = state.notes.findIndex(x => x.id === state.activeNoteId); if (i !== -1) { state.notes[i].content = c; state.notes[i].title = t; state.notes[i].tags = tg; state.notes[i].folderId = fId; } showAlert("Dokument zaktualizowany."); } else { if(!state.notes) state.notes = []; state.notes.unshift({ id: Date.now(), title: t, content: c, date: dStr, tags: tg, folderId: fId }); showAlert("Dokument przyjęto do Składnicy Akt."); }
+            if (state.activeNoteId) { const i = state.notes.findIndex(x => x.id === state.activeNoteId); if (i !== -1) { state.notes[i].content = c; state.notes[i].title = t; state.notes[i].tags = tg; state.notes[i].folderId = fId; } } else { if(!state.notes) state.notes = []; state.notes.unshift({ id: Date.now(), title: t, content: c, date: dStr, tags: tg, folderId: fId }); }
             ed.innerHTML = '<div><br></div>'; if(tI) tI.value = ''; if(tgI) tgI.value = ''; state.scratchpad = ""; state.scratchpadTitle = ""; state.scratchpadTags = ""; state.activeNoteId = null; saveState(); renderArchiveNotes(); renderPinnedNote(); if (window.innerWidth < 768 && modalStack[modalStack.length - 1] === 'archive-pane-editor') { zamknijWarstwe('archive-pane-editor'); navUstal(); } else { switchArchivePane('list', false); }
         }
         function deleteMarkedNotes() { const b = document.querySelectorAll('.note-checkbox:checked'); if (b.length === 0) return showAlert("Obywatelu! Nie wybrano akt do zniszczenia."); const msg = b.length === 1 ? "Wysłać 1 teczkę do niszczarki?" : "Wysłać " + b.length + " szt. teczek do niszczarki?"; showConfirm(msg, () => { const ids = Array.from(b).map(x => parseInt(x.value)); state.notes = state.notes.filter(x => !ids.includes(x.id)); if (ids.includes(state.activeNoteId)) clearEditor(); if (state.pinnedNoteIds) { state.pinnedNoteIds = state.pinnedNoteIds.filter(pid => !ids.includes(pid)); } saveState(); renderArchiveNotes(); renderPinnedNote(); }); }

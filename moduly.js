@@ -54,11 +54,10 @@ function dDzisiejsze() {
     const t = mDzienTyg(new Date());
     return dStan().nawyki.filter(n => n.dni.includes(t)).sort((a, b) => (a.godz || '99').localeCompare(b.godz || '99'));
 }
-function dZapisz(id, minuty) {
-    const s = dStan(), d = todayYmd(); s.log[d] = s.log[d] || {};
+function dZapisz(id, minuty, kiedy = new Date()) {
+    const s = dStan(), d = ymd(kiedy); s.log[d] = s.log[d] || {};
     const n = s.nawyki.find(x => x.id === id); if (!n) return;
-    const teraz = new Date();
-    s.log[d][id] = { min: Math.max(1, Math.round(minuty)), godz: String(teraz.getHours()).padStart(2, '0') + ':' + String(teraz.getMinutes()).padStart(2, '0'), zly: dZly() };
+    s.log[d][id] = { min: Math.max(1, Math.round(minuty)), godz: String(kiedy.getHours()).padStart(2, '0') + ':' + String(kiedy.getMinutes()).padStart(2, '0'), zly: s.zly === d };
     if (typeof dodajGrosze === 'function') dodajGrosze(20);
     saveState(); try { playSound('stamp'); } catch (e) {}
 }
@@ -75,14 +74,36 @@ function dCofnij(id) {
 function dStart(id) {
     const s = dStan(), inny = s.timer && s.timer.id !== id ? s.nawyki.find(x => x.id === s.timer.id) : null;
     if (inny) return showAlert(`Minutnik już liczy: ${inny.robie}. Najpierw naciśnij przy nim Stop.`);
-    s.timer = { id, start: Date.now() }; saveState(); dRender();
+    s.timer = { id, start: Date.now(), cel: dNorma(s.nawyki.find(x => x.id === id) || { min: 1, czas: 1 }) }; saveState(); dRender();
+}
+// minutnik liczy tylko do ustawionego czasu: wtedy sam się wyłącza, dzwoni i zalicza nawyk, także po powrocie do aplikacji
+const dCel = (t, n) => t.cel || dNorma(n);
+function dKoniecCzasu() {
+    const s = state && state.dysc, t = s && s.timer; if (!t) return false;
+    const n = s.nawyki.find(x => x.id === t.id); if (!n) { s.timer = null; saveState(); return false; }
+    const koniec = t.start + dCel(t, n) * 60000; if (Date.now() < koniec) return false;
+    s.timer = null; if (!dWpis(ymd(new Date(koniec)), n.id)) dZapisz(n.id, dCel(t, n), new Date(koniec)); else saveState();
+    // w aplikacji dzwoni telefon, w przeglądarce sama strona
+    if (typeof PRL_NATYWNA === 'undefined' && Date.now() - koniec < 60000) dAlarm();
+    dRender(); return true;
+}
+function dAlarm() {
+    try {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        for (let i = 0; i < 24; i++) {
+            const o = audioCtx.createOscillator(), g = audioCtx.createGain(), c = audioCtx.currentTime + Math.floor(i / 4) * 1.1 + (i % 4) * 0.16;
+            o.type = 'triangle'; o.frequency.value = i % 2 ? 1760 : 2093; g.gain.setValueAtTime(0.0001, c); g.gain.exponentialRampToValueAtTime(0.35, c + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, c + 0.14);
+            o.connect(g); g.connect(audioCtx.destination); o.start(c); o.stop(c + 0.15);
+        }
+    } catch (e) {}
 }
 function dStop() {
+    if (dKoniecCzasu()) return;
     const s = dStan(), t = s.timer; if (!t) return;
     const n = s.nawyki.find(x => x.id === t.id); s.timer = null;
     const min = (Date.now() - t.start) / 60000;
-    if (n && min >= Math.max(1, Math.min(n.min, dNorma(n)))) dZapisz(n.id, min);
-    else { saveState(); if (n) showAlert(`Zapisano za mało czasu. Minimum to ${n.min} minut, wróć do zadania, kiedy możesz.`); }
+    if (n && min >= Math.max(1, Math.min(n.min, dCel(t, n)))) dZapisz(n.id, min);
+    else saveState();
     dRender();
 }
 function dZlyPrzelacz() { const s = dStan(); s.zly = dZly() ? null : todayYmd(); saveState(); dRender(); }
@@ -166,8 +187,8 @@ function dKarta(n, nowy) {
     let h = `<div class="d-zad d-big${w ? ' done' : ''}${nowy ? ' nowy' : ''}"><span class="g">${mEsc(n.godz || '–')}</span><span class="o"><b>${mEsc(n.gdy)} – ${mEsc(n.robie)}</b><br>${w ? `wykonane dziś o ${w.godz} • ${w.min}'` : opis}<br><button class="d-cof" onclick="dEdytuj('${n.id}')" aria-label="Zmień nawyk ${mEsc(n.robie)}">zmień</button></span>
         <span class="d-akcje">${w ? `<button class="d-btn j" onclick="dCofnij('${n.id}')">Cofnij</button>` : `${t ? '' : `<button class="d-btn j" onclick="dStart('${n.id}')">Minutnik</button>`}<button class="d-btn r" onclick="dWykonano('${n.id}')">Wykonano</button>`}</span></div>`;
     if (t && !w) {
-        const sek = (Date.now() - s.timer.start) / 1000, cel = norma * 60;
-        h += `<div class="d-licz" id="d-licz">${dBebenki(sek)}<div class="o">${mEsc(n.robie)} • z ${norma}'<br><span id="d-zost">${sek >= cel ? 'norma wykonana' : 'zostało ' + Math.floor((cel - sek) / 60) + ':' + String(Math.floor((cel - sek) % 60)).padStart(2, '0')}</span></div><button class="d-btn r" onclick="dStop()">Stop</button></div>`;
+        const nt = dCel(s.timer, n), cel = nt * 60, sek = Math.min(cel, (Date.now() - s.timer.start) / 1000);
+        h += `<div class="d-licz" id="d-licz">${dBebenki(sek)}<div class="o">${mEsc(n.robie)} • z ${nt}'<br><span id="d-zost">${sek >= cel ? 'czas minął' : 'zostało ' + Math.floor((cel - sek) / 60) + ':' + String(Math.floor((cel - sek) % 60)).padStart(2, '0')}</span></div><button class="d-btn r" onclick="dStop()">Stop</button></div>`;
     }
     return h;
 }
@@ -215,11 +236,12 @@ function dUsun(id) {
 // minutnik: odświeżanie bębenków co sekundę
 setInterval(() => {
     const s = state && state.dysc; if (!s || !s.timer) return;
+    if (dKoniecCzasu()) return;
     const box = document.getElementById('d-licz'); if (!box) return;
     const n = s.nawyki.find(x => x.id === s.timer.id); if (!n) return;
-    const sek = (Date.now() - s.timer.start) / 1000, cel = dNorma(n) * 60;
+    const cel = dCel(s.timer, n) * 60, sek = Math.min(cel, (Date.now() - s.timer.start) / 1000);
     const b = box.querySelector('.d-beb'); if (b) b.outerHTML = dBebenki(sek);
-    const z = document.getElementById('d-zost'); if (z) z.textContent = sek >= cel ? 'norma wykonana' : 'zostało ' + Math.floor((cel - sek) / 60) + ':' + String(Math.floor((cel - sek) % 60)).padStart(2, '0');
+    const z = document.getElementById('d-zost'); if (z) z.textContent = sek >= cel ? 'czas minął' : 'zostało ' + Math.floor((cel - sek) / 60) + ':' + String(Math.floor((cel - sek) % 60)).padStart(2, '0');
 }, 1000);
 // przypomnienia o godzinach nawyków, gdy aplikacja jest otwarta
 let dOstatniBudzik = '';
@@ -245,11 +267,8 @@ const K_SLOWA = [[/gulasz|bigos|wołow|goląb|gołąb|kotlet|mięs|sos/i, '#7a4a
 function kKolor(nazwa) { for (const [r, k] of K_SLOWA) if (r.test(nazwa)) return k; let h = 0; for (const c of String(nazwa).toLowerCase()) h = (h * 31 + c.charCodeAt(0)) >>> 0; return K_KOLORY[h % K_KOLORY.length]; }
 // tablica pokazuje bieżący albo przyszły tydzień, zawsze od poniedziałku do niedzieli
 let kNast = false;
-const kWeekend = () => mDzienTyg(new Date()) >= 5;
 function kKlucz(nast) { const d = mPoczatekTyg(); if (nast) d.setDate(d.getDate() + 7); return ymd(d); }
 function kPlan(nast) { const k = kStan(), t = kKlucz(nast); k.plan[t] = k.plan[t] || {}; return k.plan[t]; }
-// tydzień, na który gotuje się teraz: w weekend przyszły (jeśli jest zaplanowany), inaczej bieżący
-function kPlanGotowania() { const n = kPlan(true); return kWeekend() && Object.keys(n).length ? n : kPlan(false); }
 function kPrzepis(nazwa) { return kStan().przepisy.find(p => p.nazwa.toLowerCase() === String(nazwa || '').toLowerCase()); }
 // składniki z przepisów: od dziś do końca przyszłego tygodnia, bez pozycji usuniętych ręcznie
 function kListaAuto() {
@@ -285,7 +304,7 @@ function kTablicaRender() {
     const el = document.getElementById('k-tablica'), plan = kPlan(kNast), dz = kNast ? -1 : mDzienTyg(new Date());
     el.innerHTML = `<div class="k-tab"><div class="t">JADŁOSPIS</div>
         <div class="tyg"><button class="${kNast ? '' : 'akt'}" onclick="kNast=false; kTablicaRender()">ten tydzień</button><button class="${kNast ? 'akt' : ''}" onclick="kNast=true; kTablicaRender()">przyszły tydzień</button></div>
-        ${DNI_KR.map((d, i) => `<label class="w${i < dz ? ' zj' : i === dz ? ' dz' : ' nx'}"><b>${d}</b><input data-i="${i}" list="k-dania" autocomplete="off" enterkeyhint="next" maxlength="60" value="${mEsc(plan[i] || '')}" placeholder="wpisz obiad" aria-label="Obiad, ${d}" oninput="kDanie(this)" onchange="kDanieKoniec()" onkeydown="kDanieEnter(event, this)"></label>`).join('')}</div>`;
+        ${DNI_KR.map((d, i) => `<label class="w${i < dz ? ' zj' : i === dz ? ' dz' : ' nx'}"><b>${d}</b><input data-i="${i}" list="k-dania" autocomplete="off" autocapitalize="sentences" enterkeyhint="next" maxlength="60" value="${mEsc(plan[i] || '')}" placeholder="wpisz obiad" aria-label="Obiad, ${d}" oninput="kDanie(this)" onchange="kDanieKoniec()" onkeydown="kDanieEnter(event, this)"></label>`).join('')}</div>`;
 }
 function kDanie(el) { const plan = kPlan(kNast), v = el.value.trim(); if (v) plan[el.dataset.i] = v; else delete plan[el.dataset.i]; scheduleSave(); }
 function kDanieKoniec() { saveState(); kDaniaRender(); kListaRender(); kResztaRender(); }
@@ -331,27 +350,10 @@ function kZakUsun(ktore) {
     Object.keys(k.pominiete).forEach(t => { if (t < kKlucz(false)) delete k.pominiete[t]; });
     k.zakupy = k.zakupy.filter((z, i) => !idx.includes(i)); saveState(); kListaRender();
 }
-// ---- niedzielne gotowanie i zeszyt z przepisami
-const K_KROKI = [['zakupy', 'Zakupy'], ['gotowanie', 'Gotowanie'], ['pakowanie', 'Pakowanie do słoików']];
+// ---- zeszyt z przepisami
 function kResztaRender() {
-    const el = document.getElementById('k-reszta'), k = kStan(), nd = k.niedziela[mKluczTyg()] || {}, ile = Object.keys(kPlanGotowania()).length;
-    const otw = [...el.querySelectorAll('details')].map(d => d.open);
-    el.innerHTML = `<details class="d-plan"${otw[0] ? ' open' : ''}><summary>Gotowanie na tydzień <span>${K_KROKI.filter(x => nd[x[0]]).length} z 3</span></summary>
-        ${K_KROKI.map(([id, t]) => `<label class="m-chk"><input type="checkbox" ${nd[id] ? 'checked' : ''} onchange="kKrok('${id}', this.checked)"> <span>${t}</span></label>`).join('')}
-        <p class="m-op">${ile ? `Po zaznaczeniu pakowania na półkę trafią nowe słoiki z obiadami z jadłospisu (${ile}).` : 'Wpisz obiady na tablicy, a po zaznaczeniu pakowania słoiki same trafią na półkę.'}</p></details>
-        <details class="d-plan"${otw[1] ? ' open' : ''}><summary>Zeszyt z przepisami <span>${k.przepisy.length}</span></summary>${k.przepisy.map(p => `<button class="d-pl" onclick="kPrzepisOkno('${p.id}')"><b>${mEsc(p.nazwa)}</b><span>${p.skladniki.length} składników</span></button>${kLinkHtml(p.link, 'k-zlink')}`).join('')}<button class="d-btn" onclick="kPrzepisOkno()">+ Przepis</button></details>`;
-}
-function kKrok(id, tak) {
-    const k = kStan(), t = mKluczTyg(), nd = k.niedziela[t] = k.niedziela[t] || {}; nd[id] = tak;
-    if (id === 'pakowanie' && tak && !nd.spakowane) {
-        const pl = kPlanGotowania(), dania = Object.keys(pl).sort().map(i => pl[i]);
-        if (dania.length) {
-            nd.spakowane = true;
-            dania.forEach(n => k.sloiki.push({ id: mId(), danie: n, kolor: kKolor(n), zj: false, data: todayYmd() }));
-            try { playSound('stamp'); } catch (e) {} showToast(`Na półce stanęło nowych słoików: ${dania.length}.`);
-        }
-    }
-    saveState(); kPolkaRender(); kResztaRender();
+    const el = document.getElementById('k-reszta'), k = kStan(), otw = el.querySelector('details');
+    el.innerHTML = `<details class="d-plan"${otw && otw.open ? ' open' : ''}><summary>Zeszyt z przepisami <span>${k.przepisy.length}</span></summary>${k.przepisy.map(p => `<button class="d-pl" onclick="kPrzepisOkno('${p.id}')"><b>${mEsc(p.nazwa)}</b><span>${p.skladniki.length} składników</span></button>${kLinkHtml(p.link, 'k-zlink')}`).join('')}<button class="d-btn" onclick="kPrzepisOkno()">+ Przepis</button></details>`;
 }
 function kPrzepisOkno(id) {
     const p = kStan().przepisy.find(x => x.id === id) || { nazwa: '', skladniki: [], link: '', opis: '' };
