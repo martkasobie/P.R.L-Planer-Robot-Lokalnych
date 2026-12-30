@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, natywna]
-    paths: ['index.html', 'dodatki.js', 'moduly.js', 'sw.js', '*.png', '*.mp3', 'apk/**', '.github/workflows/aplikacja.yml']
+    paths: ['index.html', 'dodatki.js', 'moduly.js', 'wyglady.css', 'grafika/**', 'sw.js', '*.png', '*.mp3', 'apk/**', '.github/workflows/aplikacja.yml']
 
 permissions: {}
 

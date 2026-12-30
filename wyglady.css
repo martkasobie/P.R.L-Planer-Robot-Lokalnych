@@ -1,0 +1,39 @@
+/* ===== WYGLĄDY wybrane 29–30.12.2026: grafika leży w katalogu grafika/ ===== */
+
+/* ---- KALENDARZ: wydzieranka z porą roku ---- */
+#calendar-swipe-zone { margin: 8px 2px 4px; background: #eadcb9 url(grafika/papier.webp) 0 0/300px; background-blend-mode: multiply; border: 1px solid #a08a5c; box-shadow: 0 2px 6px rgba(50,35,15,.4); }
+#calendar-swipe-zone::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 26px rgba(130,88,40,.36); z-index: 2; }
+.kal-tas { position: absolute; top: -7px; width: 58px; height: 19px; z-index: 6; background: rgba(214,178,98,.8); border: solid rgba(150,110,50,.25); border-width: 0 1px; box-shadow: 0 1px 2px rgba(50,35,15,.3); pointer-events: none; }
+.kal-tas.l { left: -17px; transform: rotate(-38deg); } .kal-tas.p { right: -17px; transform: rotate(38deg); }
+#kal-obraz { position: relative; cursor: pointer; aspect-ratio: 370 / 220; overflow: hidden; } #kal-obraz .kal-tlo { display: block; width: 100%; height: 100%; }
+.kal-kart { position: absolute; aspect-ratio: 122 / 80; display: flex; align-items: center; justify-content: center; background: url(grafika/kal-karteczka.webp) center/100% 100% no-repeat; }
+.kal-licz { display: flex; height: 92%; } .kal-licz img { height: 100%; width: auto; } .kal-licz img + img { margin-left: -4%; }
+#kal-dzis { display: flex; justify-content: center; gap: 8px; font: 500 19px/36px 'Oswald', sans-serif; color: #1c1917; } #kal-dzis b { color: #8c1c1c; font-weight: 500; }
+.kal-pasek { display: flex; align-items: center; justify-content: space-between; background: #9a3f2b; color: #f3eee2; position: relative; z-index: 3; }
+.kal-pasek button { width: 54px; height: 36px; font: 700 24px/32px 'Oswald', sans-serif; color: inherit; } .kal-pasek h3 { flex: 1; text-align: center; cursor: pointer; font: 500 19px/36px 'Oswald', sans-serif; letter-spacing: 1px; color: inherit; }
+.kal-pasek button:active, .kal-pasek h3:active { background: rgba(0,0,0,.2); }
+#calendar-grid { gap: 0; padding: 0 6px 6px; }
+#calendar-grid .cal-header { background: none !important; color: #1c1917 !important; font: 500 13px/20px 'Oswald', sans-serif; border-bottom: 1.5px solid #1c1917; padding: 4px 0; }
+#calendar-grid .cal-header:nth-child(6), #calendar-grid .cal-header:nth-child(7) { color: #8c1c1c !important; }
+#calendar-grid .calendar-cell { aspect-ratio: auto; height: auto; min-height: 50px; padding: 2px 1px 3px; border: none; border-bottom: 1px solid #c2ab7c; background: none !important; color: #1c1917; overflow: hidden; }
+#calendar-grid .calendar-cell.empty { border-bottom: none; }
+#calendar-grid .calendar-cell.today { overflow: visible; z-index: 3; }
+#calendar-grid .calendar-cell > span:first-child { font: 500 16px/20px 'Oswald', sans-serif !important; margin-left: 4px !important; }
+#calendar-grid .calendar-cell.weekend > span:first-child { color: #8c1c1c; }
+#calendar-grid .calendar-cell:active { background: rgba(140,28,28,.08) !important; }
+#calendar-grid .event-marker { display: none; }
+#calendar-grid .cal-event-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 1px 1px 0; padding: 1px; border: none !important; background: #dcbd7c !important; color: #6d1512 !important; font: 500 8.5px/10px 'Oswald', sans-serif; text-align: center; white-space: normal; overflow-wrap: anywhere; }
+#calendar-grid .cal-event-text.user-event { background: #d1d5db !important; color: #1c1917 !important; }
+#calendar-grid .kal-marker { position: absolute; left: -3px; top: -3px; width: 36px; height: 29px; overflow: visible; pointer-events: none; color: #3b3a38; }
+#kal-info { display: grid; grid-template-columns: 1fr 1fr; background: rgba(214,190,130,.45); border-top: 1px solid #a08a5c; font: 700 14px/18px 'Courier Prime', monospace; color: #1c1917; text-align: center; }
+#kal-info p { min-width: 0; padding: 6px 6px 7px; border-top: 1px solid #a08a5c; overflow-wrap: anywhere; } #kal-info p:nth-child(-n+2) { border-top: none; } #kal-info p:nth-child(2n) { border-left: 1px solid #a08a5c; }
+#kal-info small { display: block; font: 400 11.5px/15px 'Courier Prime', monospace; color: #4a3d2a; } #kal-info .r { grid-column: 1 / -1; padding: 5px; font: 400 12px/14px 'Courier Prime', monospace; }
+@media (min-width: 640px) { #calendar-grid .calendar-cell { min-height: 60px; } #calendar-grid .cal-event-text { font-size: 10.5px; line-height: 12.5px; } }
+/* noc */
+body.night-mode #calendar-swipe-zone { background: #2f2b28; border-color: #57504a; } body.night-mode #kal-obraz, body.night-mode .kal-tas { filter: brightness(.68) saturate(.92); }
+body.night-mode #kal-dzis { color: #ddd5c9; } body.night-mode #kal-dzis b { color: #c9694f; } body.night-mode .kal-pasek { background: #6d2c1f; color: #eadcc0; }
+body.night-mode .paper-sheet #calendar-grid .cal-header { color: #ddd5c9 !important; border-color: #ddd5c9; } body.night-mode .paper-sheet #calendar-grid .calendar-cell { border-color: #4a4540; color: #ddd5c9; }
+body.night-mode .paper-sheet #calendar-grid .cal-header:nth-child(6), body.night-mode .paper-sheet #calendar-grid .cal-header:nth-child(7), body.night-mode .paper-sheet #calendar-grid .calendar-cell.weekend > span:first-child { color: #c9694f !important; }
+body.night-mode .paper-sheet #calendar-grid .cal-event-text { background: #6e5a34 !important; color: #f0dfb8 !important; } body.night-mode .paper-sheet #calendar-grid .cal-event-text.user-event { background: #5f5a55 !important; color: #f1ede6 !important; }
+body.night-mode #calendar-grid .kal-marker { color: #cfc6b8; }
+body.night-mode #kal-info { background: #3a3530; border-color: #57504a; color: #eadfcb; } body.night-mode #kal-info p { border-color: #57504a; } body.night-mode #kal-info small, body.night-mode #kal-info .r { color: #b9ad9a; }

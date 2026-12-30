@@ -50,7 +50,8 @@ zamien(/<script src="moduly\.js"><\/script>/, '<script src="moduly.js"></script>
 zamien(/<\/head>/, '<link rel="stylesheet" href="tw.css"><link rel="stylesheet" href="natywne.css">\n</head>');
 writeFileSync(join(WWW, 'index.html'), html);
 cpSync(join(NM, 'html2canvas/dist/html2canvas.min.js'), join(WWW, 'html2canvas.min.js'));
-for (const f of ['dodatki.js', 'moduly.js']) cpSync(join(GLOWNY, f), join(WWW, f));
+for (const f of ['dodatki.js', 'moduly.js', 'wyglady.css']) cpSync(join(GLOWNY, f), join(WWW, f));
+cpSync(join(GLOWNY, 'grafika'), join(WWW, 'grafika'), { recursive: true });
 const tresc = ['index.html', 'dodatki.js', 'moduly.js'].map(f => readFileSync(join(GLOWNY, f), 'utf8')).join('');
 for (const f of readdirSync(GLOWNY)) if (/\.(png|jpe?g|webp|svg|mp3)$/i.test(f) && tresc.includes(f)) cpSync(join(GLOWNY, f), join(WWW, f));
 if (/(?:src|href)="https?:\/\/[^"]+\.(?:js|css)/.test(html)) throw new Error('Paczka wciąż wczytuje coś z sieci.');
