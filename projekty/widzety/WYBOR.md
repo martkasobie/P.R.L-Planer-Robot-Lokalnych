@@ -63,9 +63,9 @@ jeden przycisk START -> STOP, pod nim zwykła lista BEZ kratek. Po pełnym czasi
 pokazuje „wykonane GG:MM” i do minutnika wskakuje następny. Stuknięcie w nazwę wybiera nawyk; „Zmień” i „Usuń” schowane.
 Nowy nawyk po zatwierdzeniu wniosku = zwykły wiersz, od razu wybrany. Formularz „Wniosek o nawyk” zostaje bez zmian.
 Zły dzień, budzik, cofanie i opcja skupienia muszą zostać.
-DO USTALENIA z właścicielką:
-1. STOP przed czasem, ale po minimum: zaliczać (jak dotąd) czy tylko pełny czas? (propozycja: zaliczać)
-2. „Zaliczam bez minutnika” schowane przy „Zmień” i „Usuń”: tak czy nie? (propozycja: tak)
+USTALONE 30.12.2026 (zaakceptowane przez właścicielkę):
+1. STOP przed czasem, ale po wpisanym minimum: nawyk się zalicza (z faktyczną liczbą minut).
+2. „Zaliczam bez minutnika” schowane po stuknięciu w nazwę, obok „Zmień” i „Usuń”.
 
 ## Następne kroki
 
