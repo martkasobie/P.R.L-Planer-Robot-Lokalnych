@@ -1,6 +1,21 @@
 {
   "wydania": [
     {
+      "data": "2026-12-31",
+      "wydrukowano": "2026-12-30T23:22:07.368Z",
+      "artykuly": [
+        {
+          "id": "cd2b7a0a7617",
+          "tytul": "Wirusolog: na przełomie stycznia i lutego czeka nas kumulacja zachorowań na COVID-19 i grypę",
+          "wstep": "Z danych Centrum e-Zdrowia i Głównego Inspektoratu Sanitarnego wynika, że między 14 a 20 grudnia zapadalność na koronawirusa wyniosła 115,5 na 100 tys. mieszkańców. Tydzień wcześniej wskaźnik ten wynosił 64,9, co oznacza wzrost o blisko 80 proc.",
+          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116629%2Cwirusolog-na-przelomie-stycznia-i-lutego-czeka-nas-kumulacja-zachorowan-na",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-30T11:40:00.000Z"
+        }
+      ]
+    },
+    {
       "data": "2026-12-30",
       "wydrukowano": "2026-12-30T11:58:40.099Z",
       "artykuly": [
