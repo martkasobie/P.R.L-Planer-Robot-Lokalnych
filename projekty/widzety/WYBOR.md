@@ -93,7 +93,7 @@ Zastępuje wyrywaną kartkę (zdzierak); wszystkie funkcje zostają: wezwania dz
 - LATO WYBRANE: L2, pranie między dwoma słonecznikami, słoneczniki BEZ buzi, sam środek z pestek (`kalend7.py`, funkcja `l2n`).
 - WIOSNA WYBRANA: B5, bociany w jeziorku, pałki wodne i żabka na liściu (`kalend8.py`, funkcja `b5`).
 - CAŁOŚĆ w aplikacji (dzień i noc): `kalapp.py`, wstawia obrazek, dzień tygodnia z datą, pasek miesiąca, siatkę i pola z informacjami pod spodem do prawdziwego `#calendar-swipe-zone`; wpis jako etykieta #d1d5db (nie całe pole), w nocy szara, święta w dwóch linijkach, taśma w rogach.
-- JESIEŃ (J1/J2, `kalend6.py`): czeka na wybór.
+- JESIEŃ WYBRANA: J1, jeżyk z jabłkiem, muchomory i spadające liście (`kalend6.py`, funkcja `j1`); przyjęta razem z całością 30.12.
 
 ## Następne kroki
 
