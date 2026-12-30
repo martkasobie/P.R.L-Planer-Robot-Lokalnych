@@ -95,6 +95,14 @@ Zastępuje wyrywaną kartkę (zdzierak); wszystkie funkcje zostają: wezwania dz
 - CAŁOŚĆ w aplikacji (dzień i noc): `kalapp.py`, wstawia obrazek, dzień tygodnia z datą, pasek miesiąca, siatkę i pola z informacjami pod spodem do prawdziwego `#calendar-swipe-zone`; wpis jako etykieta #d1d5db (nie całe pole), w nocy szara, święta w dwóch linijkach, taśma w rogach.
 - JESIEŃ WYBRANA: J1, jeżyk z jabłkiem, muchomory i spadające liście (`kalend6.py`, funkcja `j1`); przyjęta razem z całością 30.12.
 
+## Widżety kalendarza (wybrane 30.12.2026, jeszcze NIE wbudowane)
+
+Wszystkie TRZY, z wydzieranką zmieniającą się z porą roku. Obrazek zawsze CAŁY, bez ucinania (cały bałwanek z sankami, oba bociany).
+- KW1 Dzisiaj, 2x2 (`kalwid2.py`, `kw1b`): obrazek, pod nim liczba dnia, dzień tygodnia, liczba wezwań i pierwsze z nich.
+- KW2 Najbliższe dni, 4x2 (`kalwid2.py`, `kw2b`): po lewej obrazek i data, po prawej trzy najbliższe wpisy i święta, wschód, zachód.
+- KW3 Cały miesiąc, 4x4 (`kalwid.py`, `kw3`): obrazek, data, miesiąc z wpisami, świętami i ołówkowym kółkiem; strzałki zmieniają miesiąc.
+Stuknięcie otwiera kalendarz, w KW3 stuknięcie w dzień otwiera ten dzień. Zmiana daty i obrazka sama po północy. Tryb nocny jak w aplikacji.
+
 ## Następne kroki
 
 Właścicielka wraca z dalszymi poprawkami wizualnymi. Potem wbudować wszystko z tego pliku naraz (strona + widżety), sprawdzić, nowa próbna aplikacja.
