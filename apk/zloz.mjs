@@ -18,7 +18,7 @@ const zamien = (wzor, na) => { const n = html.match(new RegExp(wzor.source, wzor
 
 // --- czcionki
 let css = '';
-for (const [rodzina, kat, grubosci] of [['Courier Prime', 'courier-prime', [400, 700]], ['Oswald', 'oswald', [500, 700]], ['Special Elite', 'special-elite', [400]], ['Rye', 'rye', [400]], ['VT323', 'vt323', [400]], ['Abril Fatface', 'abril-fatface', [400]], ['Old Standard TT', 'old-standard-tt', [400, 700]], ['Cedarville Cursive', 'cedarville-cursive', [400]]])
+for (const [rodzina, kat, grubosci] of [['Courier Prime', 'courier-prime', [400, 700]], ['Oswald', 'oswald', [500, 700]], ['Special Elite', 'special-elite', [400]], ['Rye', 'rye', [400]], ['VT323', 'vt323', [400]], ['Abril Fatface', 'abril-fatface', [400]], ['Old Standard TT', 'old-standard-tt', [400, 700]], ['Caveat', 'caveat', [700]]])
     for (const g of grubosci) for (const [zb, zakres] of [['latin-ext', 'U+0100-02FF,U+1E00-1EFF,U+2C60-2C7F'], ['latin', 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215']]) {
         const plik = `${kat}-${zb}-${g}-normal.woff2`, zr = join(NM, '@fontsource', kat, 'files', plik);
         if (!existsSync(zr)) continue;
