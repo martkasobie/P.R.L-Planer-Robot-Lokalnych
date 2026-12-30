@@ -825,6 +825,10 @@ async function openGazeta() {
 function artykulPrzeczytany(a) { return !!(a && gazetaStan().przeczytane[a.id]); }
 function artykulDostepny(a, i) { return i < GAZETA_DARMOWE || !!gazetaStan().kupione[a.id]; }
 function gazetaNr(data) { const d = new Date(data + 'T12:00:00'); return Math.round((d - new Date(d.getFullYear(), 0, 1)) / 864e5) + 1; }
+// artykuły przychodzą bez zdjęć, więc drukarnia dobiera rycinę do tematu
+const GAZETA_RYCINY = [['kosmos', /kosmo|planet|gwiazd|galakt|satelit|orbit|astro|księżyc|marsj|teleskop|rakiet/i], ['archeologia', /archeolog|wykopalis|starożytn|grobow|osad[aęy]|neolit|epoki brązu|cmentarzysk/i], ['jedzenie', /jedzen|diet|żywno|kuchni|chleb|piernik|przypraw|potraw|smak|obżar|przejedz|owoc|warzyw|kaw[aęy]|herbat/i], ['zdrowie', /zdrow|chorob|lek(?:i|ów|arz|arst|arz)|pacjent|nowotw|rak(?:a|iem|u)?\b|szczep|wirus|bakter|serc|medyc|zakaże|sen\b|snu\b|organizm/i], ['zwierzeta', /zwierz|ptak|ryb[aęy]|owad|pszcz|wilk|niedźw|żubr|nietoper|ssak|gatun|koty|kot[aów]*\b|ps(?:y|ów|a)\b/i], ['rosliny', /roślin|drzew|las(?:y|ów|u|ach)|grzyb|kwiat|nasion|upraw|rolni|gleb/i], ['pogoda', /pogod|klimat|temperatur|susz|powod|lodow|morz|bałty|rzek|atmosfer|smog|powietrz|zim[aęy]\b/i], ['technika', /robot|sztuczn|algorytm|komputer|technolog|bater|energi|silnik|dron|inżynier|materiał|druk 3d/i], ['fizyka', /fizy|atom|kwant|cząst|laser|matematy|foton|cern|nobel/i], ['historia', /histor|wiek[uów]|średniow|język|książ|literat|powstan|wojn|król|zabyt|muze|archiw|kultur/i], ['ludzie', /psycholog|społecz|ludzi|człowiek|dzieci|nastolat|emocj|relacj|zachowa|szef|prac[aęuy]|bliski|rodzin|badan[iy]/i]];
+const gazetaRycina = a => { const t = a.tytul + ' ', w = t + (a.wstep || ''); return ((GAZETA_RYCINY.find(r => r[1].test(t)) || GAZETA_RYCINY.find(r => r[1].test(w))) || ['nauka'])[0]; };
+function gazetaDo(i) { const k = i - gazetaIdx; if (k) { gazetaStrona(k); const g = document.querySelector('#gz-tresc .gz-gazeta'); if (g) g.scrollIntoView({ block: 'nearest' }); } }
 function renderGazeta() {
     renderPortfel();
     const box = document.getElementById('gz-tresc'), pager = document.getElementById('gz-pager'); if (!box) return;
@@ -839,14 +843,21 @@ function renderGazeta() {
     const dzienTyg = d.toLocaleDateString('pl-PL', { weekday: 'long' }).toUpperCase();
     const stara = w.data !== todayYmd() ? `<div class="gz-stare">Wydanie z ${esc(fmtShort(w.data))} – dzisiejsze jeszcze w drukarni</div>` : '';
     const jezyk = a.jezyk === 'en' ? ' • po angielsku' : '';
-    const wstep = a.wstep ? esc(a.wstep) : 'Pełny tekst na stronie źródła.';
+    const wstep = a.wstep ? esc(a.wstep.replace(/([a-ząćęłńóśźż][.!?])(?=[A-ZĄĆĘŁŃÓŚŹŻ])/g, '$1 ')) : 'Pełny tekst na stronie źródła.', tytul = a.tytul.replace(/^([\p{L} ]{3,24})\/ /u, '$1: ');
+    // pierwsze zdanie nad ryciną, reszta pod nią
+    const zd = wstep.match(/^[\s\S]{40,190}?[a-ząćęłńóśźż”"][.!?](?=\s+[A-ZĄĆĘŁŃÓŚŹŻ„"])/), pocz = zd ? zd[0] : wstep, dalej = zd ? wstep.slice(zd[0].length).trim() : '';
+    const rok = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][d.getFullYear() - 2026] || String(d.getFullYear()), zad = state.tasks || [], zrob = zad.filter(t => t.done).length;
+    const inne = w.artykuly.map((x, i) => [x, i]).filter(x => x[1] !== gazetaIdx).slice(0, 2), wielkosc = tytul.length > 95 ? ' s3' : tytul.length > 60 ? ' s2' : '';
     box.innerHTML = `${stara}<div class="gz-gazeta${dostep ? '' : ' zamknieta'}${przecz ? ' przeczytany' : ''}">
         <div class="gz-tresc-g">
-          <div class="gz-gora"><span>NR ${gazetaNr(w.data)}</span><span>${esc(dzienTyg)}, ${d.getDate()} ${MIESIACE_DOPELNIACZ[d.getMonth()].toUpperCase()} ${d.getFullYear()}</span><span>CENA 1 ZŁ</span></div>
-          <div class="gz-tytul"><span>P</span>rzegląd <span>P</span>oranny</div>
-          <div class="gz-linia"><span>ARTYKUŁ ${gazetaIdx + 1} Z ${w.artykuly.length}${gazetaIdx < GAZETA_DARMOWE ? ' • BEZPŁATNY' : ''}</span><span>${esc(a.zrodlo || '')}${jezyk}</span></div>
-          <h3 class="gz-naglowek">${esc(a.tytul)}</h3>
-          <div class="gz-lead${wstep.length > 170 ? ' dlugi' : ''}">${wstep}</div>
+          <div class="gz-tytul">PRZEGLĄD PORANNY</div>
+          <div class="gz-gora"><span>ROK ${rok} • NR ${gazetaNr(w.data)}</span><span>${esc(dzienTyg)}, ${d.getDate()} ${MIESIACE_DOPELNIACZ[d.getMonth()].toUpperCase()} ${d.getFullYear()}</span><span>CENA 1 ZŁ</span></div>
+          <h3 class="gz-naglowek${wielkosc}">${esc(tytul)}</h3>
+          <div class="gz-linia"><span>Artykuł ${gazetaIdx + 1} z ${w.artykuly.length}${gazetaIdx < GAZETA_DARMOWE ? ', bezpłatny' : ''}${jezyk}</span></div>
+          <div class="gz-kol"><div class="gz-lead"><p>${pocz}</p><img class="gz-ryc" src="grafika/gaz-${gazetaRycina(a)}.png" alt="" width="520" height="354"><small>Rys. redakcja</small>${dalej ? `<p>${dalej}</p>` : ''}</div>
+            <div class="gz-bok"><div class="gz-has"><i>HASŁO DNIA</i>${esc(forma(quotes[gazetaNr(w.data) % quotes.length]))}</div>
+              <div class="gz-ram"><b>PLAN DNIA</b>wykonano<strong>${zrob} z ${zad.length}</strong>zadań</div>
+              ${inne.length ? `<div class="gz-ram"><b>W NUMERZE</b>${inne.map(([x, i]) => `<button onclick="gazetaDo(${i})">${esc(x.tytul.length > 46 ? x.tytul.slice(0, 44).replace(/\s\S*$/, '') + '…' : x.tytul)}${artykulDostepny(x, i) ? '' : ' <u>1 zł</u>'}</button>`).join('')}</div>` : ''}</div></div>
           <div class="gz-stopka"><span>Źródło: ${esc(a.zrodlo || '')}</span>${dostep ? `<button class="gz-btn${przecz ? ' jasny' : ''}" onclick="czytajArtykul()">${przecz ? 'Czytaj ponownie' : 'Czytaj całość'}</button>` : ''}</div>
           ${kupiony ? `<div class="gz-stempel">ZAPŁACONO<small>1,00 ZŁ</small></div>` : ''}
           ${przecz ? '<div class="gz-ucho"></div>' : ''}
@@ -878,7 +889,7 @@ function renderGazetaSkrot() {
     } else { nag = 'Pierwsze wydanie jeszcze w drukarni'; info = 'Gazeta przychodzi codziennie rano'; }
     const wszystko = w && w.artykuly.length && w.artykuly.every(artykulPrzeczytany);
     el.classList.toggle('gs-przeczytana', !!wszystko);
-    el.innerHTML = `${wszystko ? '<div class="gz-ucho"></div>' : ''}<div class="gs-gora"><span class="gs-tytul"><span>P</span>rzegląd <span>P</span>oranny</span><span class="gs-data">${esc(data)}<br>cena 1 zł</span></div>
+    el.innerHTML = `${wszystko ? '<div class="gz-ucho"></div>' : ''}<div class="gs-gora"><span class="gs-tytul">PRZEGLĄD PORANNY</span><span class="gs-data">${esc(data)}<br>cena 1 zł</span></div>
         <div class="gs-nag">${nag}</div><div class="gs-info">${info}</div>
         <div class="gs-dol"><span class="gs-portfel"><img src="moneta-1zl.png" alt="">Portfel: <b class="gz-saldo">${zl(portfel())}</b></span><span class="gz-btn">Czytaj gazetę</span></div>`;
 }
