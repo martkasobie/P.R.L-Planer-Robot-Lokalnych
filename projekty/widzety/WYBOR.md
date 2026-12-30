@@ -91,7 +91,7 @@ Zastępuje wyrywaną kartkę (zdzierak); wszystkie funkcje zostają: wezwania dz
 - Nazwa miesiąca i dni tygodnia zwykłą prostą czcionką (Oswald, jak w reszcie aplikacji).
 - Święta na miodowym tle, bez różu; wpisy #d1d5db.
 - LATO WYBRANE: L2, pranie między dwoma słonecznikami, słoneczniki BEZ buzi, sam środek z pestek (`kalend7.py`, funkcja `l2n`).
-- WIOSNA: mają być bociany; pokazane B1 (gniazdo, `b1`) i B2 (łąka, `b2`), czeka na wybór.
+- WIOSNA: mają być bociany; gniazdo tak, ale bez drzewa; pokazane B3 (gniazdo i chata), B4 (gniazdo i drugi w locie), B5 (jeziorko), `kalend8.py`, czeka na wybór.
 - JESIEŃ (J1/J2, `kalend6.py`): czeka na wybór.
 
 ## Następne kroki
