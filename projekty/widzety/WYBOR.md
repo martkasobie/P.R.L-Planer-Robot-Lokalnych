@@ -67,6 +67,13 @@ USTALONE 30.12.2026 (zaakceptowane przez właścicielkę):
 1. STOP przed czasem, ale po wpisanym minimum: nawyk się zalicza (z faktyczną liczbą minut).
 2. „Zaliczam bez minutnika” schowane po stuknięciu w nazwę, obok „Zmień” i „Usuń”.
 
+## Strona Dziś: przycisk „Notatnik archiwalny” (wybrane 30.12.2026, jeszcze NIE wbudowane)
+
+6B z literami (`notat3.py`, funkcja `b`): wysunięta metalowa szuflada (stary cynk, długi uchwyt), na froncie dotychczasowa tabliczka
+wycięta z czarnego tła (`no_wyc.webp`), z szuflady wystają teczki A–B, C–F, G–K, L–N, O–R, S–Ś, T–Ż oraz luźne kartki i spinacz.
+Kolory teczek z aplikacji: miodowy, brąz, bordo, czerwony, grafit. BEZ zieleni. W nocy całość lekko przyciemniona.
+Cały obrazek jest przyciskiem i otwiera notatnik jak dotąd. Bez odpowiedzi: ruch akt po naciśnięciu.
+
 ## Następne kroki
 
 Właścicielka wraca z dalszymi poprawkami wizualnymi. Potem wbudować wszystko z tego pliku naraz (strona + widżety), sprawdzić, nowa próbna aplikacja.
