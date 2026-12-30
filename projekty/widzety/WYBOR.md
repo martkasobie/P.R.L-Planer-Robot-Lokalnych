@@ -101,7 +101,14 @@ Wszystkie TRZY, z wydzieranką zmieniającą się z porą roku. Obrazek zawsze C
 - KW1 Dzisiaj, 2x2 (`kalwid2.py`, `kw1b`): obrazek, pod nim liczba dnia, dzień tygodnia, liczba wezwań i pierwsze z nich.
 - KW2 Najbliższe dni, 4x2 (`kalwid2.py`, `kw2b`): po lewej obrazek i data, po prawej trzy najbliższe wpisy i święta, wschód, zachód.
 - KW3 Cały miesiąc, 4x4 (`kalwid.py`, `kw3`): obrazek, data, miesiąc z wpisami, świętami i ołówkowym kółkiem; strzałki zmieniają miesiąc.
-Stuknięcie otwiera kalendarz, w KW3 stuknięcie w dzień otwiera ten dzień. Zmiana daty i obrazka sama po północy. Tryb nocny jak w aplikacji.
+Stuknięcie otwiera kalendarz, w KW3 stuknięcie w dzień otwiera ten dzień. Zmiana daty i obrazka sama po północy.
+
+## Poprawki działania z 30.12.2026 (wbudowane na gałęzi natywna, wydanie v177)
+
+- Widżety BEZ trybu nocnego. Widżet Jadłospis usunięty. Wybór wyglądu z podglądem wszystkich i dużym podglądem.
+- Pełne skupienie: blokada innych aplikacji, tykanie wskazówek także przy zgaszonym ekranie, po czasie alarm i samo zaliczenie nawyku.
+- Bez okien „zapisano notatkę” i „za mało czasu”. Gotowanie na tydzień usunięte. Jadłospis bez wymuszonych wielkich liter.
+- Ikona w całości z ramką, bez ikony przy otwieraniu, skróty po przytrzymaniu ikony, naprawiony pasek komunikatów na dole.
 
 ## Następne kroki
 
