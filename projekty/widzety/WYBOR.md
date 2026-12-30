@@ -82,6 +82,16 @@ P1 Zeszyt w kratkę (`przepisy.py`: b1 otwarty przepis, c1 zapisywanie): przepis
 OKŁADKA WYBRANA: 3B (`okladki2.py`, funkcja `r2`): haft krzyżykowy na lnie, brązowy grzbiet z lewej, naklejka „Zeszyt z przepisami” pisana ciemnym długopisem (Cedarville Cursive), „zupy, obiady, ciasta”.
 Bez odpowiedzi: przeliczanie porcji. Istniejące przepisy muszą przejść do nowego układu.
 
+## Kalendarz: 20F Wydzieranka ze skrawków (zima wybrana 30.12)
+
+Zastępuje wyrywaną kartkę (zdzierak); wszystkie funkcje zostają: wezwania dziś, najbliższe święto, wschód i zachód, dzień roku, strzałki, przesuwanie, wpisy, ołówkowe kółko na dziś.
+- Obrazek nad kalendarzem zmienia się sam z porą roku: zima XII–II, wiosna III–V, lato VI–VIII, jesień IX–XI (zakres miesięcy to moja propozycja).
+- ZIMA WYBRANA: bałwanek i sanki (`kalend6.py`, funkcja `zima`, rysunek bez zmian z `kalend5.py` rF).
+- Liczba dnia ułożona z dużych kawałków papieru (`cyfry`, po jednym papierku na odcinek), na gładkiej karteczce. Nie z drobnych skrawków ani kredki.
+- Nazwa miesiąca i dni tygodnia zwykłą prostą czcionką (Oswald, jak w reszcie aplikacji).
+- Święta na miodowym tle, bez różu; wpisy #d1d5db.
+- WIOSNA (W1/W2), LATO (L1/L2), JESIEŃ (J1/J2): pokazane po dwa warianty, czekają na wybór.
+
 ## Następne kroki
 
 Właścicielka wraca z dalszymi poprawkami wizualnymi. Potem wbudować wszystko z tego pliku naraz (strona + widżety), sprawdzić, nowa próbna aplikacja.
