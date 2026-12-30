@@ -9,4 +9,7 @@
     <string name="skrot_kuchnia">Kuchnia</string>
     <string name="opis_meldunek">Zadania, obiad i nawyki na dziś</string>
     <string name="opis_dyscyplina">Dzisiejsze nawyki i minutnik</string>
+    <string name="opis_dzis">Obrazek z porą roku, dzień i dzisiejsze wezwania</string>
+    <string name="opis_dni">Trzy najbliższe wpisy i święta, wschód i zachód słońca</string>
+    <string name="opis_miesiac">Miesiąc z wpisami i świętami, strzałki zmieniają kartkę</string>
 </resources>

@@ -8,7 +8,7 @@ import { build } from 'esbuild';
 
 const TU = dirname(fileURLToPath(import.meta.url)), GLOWNY = join(TU, '..'), WWW = join(TU, 'www'), NM = join(TU, 'node_modules');
 const SIEC = 'https://martkasobie.github.io/P.R.L-Planer-Robot-Lokalnych/';
-export const INTERFEJS = 3; // podnieść razem z TelefonPlugin.INTERFEJS, gdy strona zaczyna wymagać nowego kodu natywnego
+export const INTERFEJS = 4; // podnieść razem z TelefonPlugin.INTERFEJS, gdy strona zaczyna wymagać nowego kodu natywnego
 const numer = Number(process.env.PRL_NUMER || 0);
 const wydanie = readFileSync(join(GLOWNY, 'sw.js'), 'utf8').match(/SW_VERSION = '([^']+)'/)[1];
 

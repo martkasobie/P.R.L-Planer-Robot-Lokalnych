@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- jak widzet.xml: obraz ma dokładną wielkość w pikselach, a reszta trzyma się jego krawędzi -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/tlo" android:layout_width="match_parent" android:layout_height="match_parent">
+    <RelativeLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center">
+        <ImageView android:id="@+id/obraz" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="P.R.L." />
+        <FrameLayout android:id="@+id/ramka_cyfry" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignStart="@id/obraz" android:layout_alignTop="@id/obraz" android:layout_alignEnd="@id/obraz" android:layout_alignBottom="@id/obraz">
+            <Chronometer android:id="@+id/odlicza" android:layout_width="match_parent" android:layout_height="160dp" android:gravity="center_horizontal|top" android:includeFontPadding="false" android:fontFamily="sans-serif" android:textStyle="bold" android:letterSpacing="0.015" android:maxLines="1" android:textSize="28sp" android:textColor="#D3F58A" android:shadowColor="#B0B4F05A" android:shadowDx="0" android:shadowDy="0" android:shadowRadius="18" android:visibility="gone" />
+            <TextClock android:id="@+id/godzina" android:layout_width="match_parent" android:layout_height="160dp" android:gravity="center_horizontal|top" android:includeFontPadding="false" android:fontFamily="sans-serif" android:textStyle="bold" android:letterSpacing="0.015" android:maxLines="1" android:textSize="28sp" android:textColor="#D3F58A" android:shadowColor="#B0B4F05A" android:shadowDx="0" android:shadowDy="0" android:shadowRadius="18" android:format12Hour="H:mm" android:format24Hour="H:mm" android:visibility="gone" />
+        </FrameLayout>
+        <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignStart="@id/obraz" android:layout_alignTop="@id/obraz" android:layout_alignEnd="@id/obraz" android:layout_alignBottom="@id/obraz" android:scaleType="fitXY" android:src="@drawable/w_b5_n" android:importantForAccessibility="no" />
+        <FrameLayout android:id="@+id/ramka_start" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignStart="@id/obraz" android:layout_alignTop="@id/obraz" android:layout_alignEnd="@id/obraz" android:layout_alignBottom="@id/obraz">
+            <TextView android:id="@+id/start" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="Start" />
+        </FrameLayout>
+        <FrameLayout android:id="@+id/ramka_stop" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignStart="@id/obraz" android:layout_alignTop="@id/obraz" android:layout_alignEnd="@id/obraz" android:layout_alignBottom="@id/obraz">
+            <TextView android:id="@+id/stop" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="Stop" />
+        </FrameLayout>
+    </RelativeLayout>
+</FrameLayout>

@@ -30,7 +30,7 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 public class TelefonPlugin extends Plugin {
 
     /** Podnieść razem z INTERFEJS w zloz.mjs, gdy dochodzi coś, czego strona będzie wymagać. */
-    static final int INTERFEJS = 3;
+    static final int INTERFEJS = 4;
 
     private JSObject odebrane = null;
 
@@ -223,7 +223,7 @@ public class TelefonPlugin extends Plugin {
     @PluginMethod
     public void dodajWidzet(PluginCall call) {
         String k = call.getString("ktory", "");
-        Class<?> kl = "dyscyplina".equals(k) ? WidzetDyscyplina.class : WidzetMeldunek.class;
+        Class<?> kl = Widzet.ktory(k).getClass();
         AppWidgetManager m = AppWidgetManager.getInstance(getContext());
         JSObject o = new JSObject();
         o.put("ok", m.isRequestPinAppWidgetSupported() && m.requestPinAppWidget(new ComponentName(getContext(), kl), null, null));
