@@ -10,6 +10,10 @@ public class Zdarzenia extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent i) {
         String a = i.getAction();
+        if (Minutnik.AKCJA_TARCZA.equals(a)) {
+            Widzet.odswiezTarcze(c);
+            return;
+        }
         if (Minutnik.AKCJA_KONIEC.equals(a)) {
             Minutnik.koniec(c);
         } else if (Minutnik.AKCJA_CISZA.equals(a)) {

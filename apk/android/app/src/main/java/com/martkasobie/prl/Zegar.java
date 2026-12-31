@@ -53,22 +53,24 @@ final class Zegar {
         v.setChronometer(R.id.odlicza, t.tyka ? teraz + Minutnik.stan(c).getLong("koniec", 0) - System.currentTimeMillis() : teraz, null, t.tyka);
     }
 
+    static final long KROK = 15000;
+
     /**
-     * Podziałka z minutami i skala radia same się nie ruszą: budzimy je co minutę albo co 10 minut,
-     * ale tylko gdy telefon i tak nie śpi. Po północy zmienia się data i obrazek pory roku.
+     * Podziałka z minutami i skala radia same się nie ruszą: przesuwamy je co 15 sekund albo co 10 minut,
+     * ale tylko gdy telefon i tak nie śpi. Gdy działa usługa minutnika, podziałkę przesuwa ona.
+     * Po północy zmienia się data i obrazek pory roku.
      */
     static void nastepnaZmiana(Context c, String styl, Widzet.Tresc t) {
         long teraz = System.currentTimeMillis();
         if (t.tyka && ("k2".equals(styl) || "k4".equals(styl))) {
-            long koniec = Minutnik.stan(c).getLong("koniec", 0);
-            obudz(c, 4, koniec - (t.minuty - 1) * 60000L + 200);
+            if (!Skupienie.dziala()) obudz(c, 4, teraz + KROK);
         } else if ("b2".equals(styl)) obudz(c, 4, teraz + 600000);
         obudz(c, 5, java.time.LocalDate.now().plusDays(1).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() + 1500);
     }
 
     private static void obudz(Context c, int kod, long kiedy) {
         AlarmManager a = c.getSystemService(AlarmManager.class);
-        PendingIntent p = PendingIntent.getBroadcast(c, kod, new Intent(c, Zdarzenia.class).setAction(Minutnik.AKCJA_ODSWIEZ), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent p = PendingIntent.getBroadcast(c, kod, new Intent(c, Zdarzenia.class).setAction(kod == 4 ? Minutnik.AKCJA_TARCZA : Minutnik.AKCJA_ODSWIEZ), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         if (kiedy <= System.currentTimeMillis()) return;
         if (Build.VERSION.SDK_INT < 31 || a.canScheduleExactAlarms()) a.setExact(AlarmManager.RTC, kiedy, p);
         else a.set(AlarmManager.RTC, kiedy, p);

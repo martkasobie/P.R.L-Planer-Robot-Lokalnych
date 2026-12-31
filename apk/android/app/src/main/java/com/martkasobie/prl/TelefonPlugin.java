@@ -30,7 +30,7 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 public class TelefonPlugin extends Plugin {
 
     /** Podnieść razem z INTERFEJS w zloz.mjs, gdy dochodzi coś, czego strona będzie wymagać. */
-    static final int INTERFEJS = 4;
+    static final int INTERFEJS = 5;
 
     private JSObject odebrane = null;
 

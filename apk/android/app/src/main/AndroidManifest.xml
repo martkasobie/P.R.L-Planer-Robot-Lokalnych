@@ -5,6 +5,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- alarm na czas u kogoś, kto nie dał żadnych zgód -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- dzwonek minutnika i przypomnienia równo o czasie; zgodę daje użytkownik (strona „Telefon”) -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <!-- skupienie: „Nie przeszkadzać” na czas minutnika -->
@@ -82,7 +84,7 @@
         </receiver>
 
         <service android:name=".Skupienie" android:exported="false" android:foregroundServiceType="specialUse|mediaPlayback">
-            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Focus timer started by the user: until the time is up it returns the user from other apps to the planner. Calls and alarms always work." />
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Countdown timer started by the user: it rings when the time is up. If the user also turned on focus mode, until then it returns the user from other apps to the planner. Calls and alarms always work." />
         </service>
 
         <provider

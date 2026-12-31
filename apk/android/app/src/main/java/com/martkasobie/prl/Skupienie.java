@@ -16,6 +16,7 @@ import android.media.AudioAttributes;
 import android.media.AudioFormat;
 import android.media.AudioManager;
 import android.media.AudioTrack;
+import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
@@ -23,6 +24,8 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
 import android.os.Process;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.provider.AlarmClock;
 import android.provider.Settings;
 import android.telecom.TelecomManager;
@@ -41,6 +44,7 @@ import java.util.Set;
 /**
  * Pełne skupienie na czas minutnika: tyka zegar (także przy zgaszonym ekranie), a otwarcie innej aplikacji zawraca do planera.
  * Zawsze wolno zadzwonić, odebrać rozmowę i wyłączyć budzik. Kończy się samo razem z minutnikiem albo po naciśnięciu Stop.
+ * Ta sama usługa pilnuje zwykłego minutnika, gdy ktoś nie dał telefonowi żadnych zgód: wtedy nie tyka i niczego nie blokuje, tylko dzwoni na koniec.
  */
 public class Skupienie extends Service {
 
@@ -54,9 +58,11 @@ public class Skupienie extends Service {
     private final Runnable powrot = () -> otworz(new Intent(this, MainActivity.class).setAction(Intent.ACTION_MAIN).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
     private final Set<String> wolno = new HashSet<>();
     private AudioTrack zegar;
+    private MediaPlayer alarm;
+    private PowerManager.WakeLock czuwanie;
     private View zaslona;
     private TextView zostalo;
-    private long zaslonaOd = 0, czytaneDo = 0;
+    private long tarczaOd = 0, zaslonaOd = 0, czytaneDo = 0;
     private String wierzch = "";
 
     // ---- włączanie i wyłączanie
@@ -71,6 +77,46 @@ public class Skupienie extends Service {
     static void wylacz(Context c) {
         // usługi, która dopiero wstaje, nie wolno zatrzymać z zewnątrz; ta sama sprawdzi, że minutnik już nie biegnie
         if (dziala != null) dziala.stopSelf();
+    }
+
+    /** Alarm bez powiadomienia: dzwoni w kółko przez minutę albo do dotknięcia aplikacji. Zwraca false, gdy usługa nie działa. */
+    static boolean dzwon() {
+        Skupienie s = dziala;
+        if (s == null) return false;
+        s.petla.removeCallbacksAndMessages(null);
+        s.schowaj();
+        s.ucisz();
+        if (s.alarm != null) return true;
+        try {
+            s.alarm = MediaPlayer.create(s, R.raw.dzwonek, Minutnik.ALARM, s.getSystemService(AudioManager.class).generateAudioSessionId());
+            s.alarm.setLooping(true);
+            s.alarm.start();
+            s.getSystemService(Vibrator.class).vibrate(VibrationEffect.createWaveform(new long[] { 0, 400, 200, 400, 200, 800, 1000 }, 0), Minutnik.ALARM);
+        } catch (Exception e) {
+            Log.w(ZNAK, "Alarm nie zadzwonił: " + e);
+            if (s.alarm == null) return false;
+        }
+        s.petla.postDelayed(s::stopSelf, Minutnik.ALARM_MS);
+        return true;
+    }
+
+    static boolean dziala() {
+        return dziala != null && dziala.alarm == null;
+    }
+
+    static void milcz() {
+        if (dziala != null && dziala.alarm != null) dziala.stopSelf();
+    }
+
+    private void zamilknij() {
+        if (alarm == null) return;
+        try {
+            getSystemService(Vibrator.class).cancel();
+            alarm.release();
+        } catch (Exception e) {
+            // już zwolniony
+        }
+        alarm = null;
     }
 
     static void przepustka() {
@@ -94,7 +140,7 @@ public class Skupienie extends Service {
     @Override
     public int onStartCommand(Intent i, int flagi, int id) {
         SharedPreferences s = Minutnik.stan(this);
-        boolean rozruch = i != null && i.getBooleanExtra(ROZRUCH, false), tyka = s.getBoolean("tykanie", true) && !rozruch;
+        boolean rozruch = i != null && i.getBooleanExtra(ROZRUCH, false), pelne = s.getBoolean("chceSkupienie", false), tyka = pelne && s.getBoolean("tykanie", true) && !rozruch;
         int rodzaj = 0;
         if (Build.VERSION.SDK_INT >= 34) rodzaj = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE;
         if (Build.VERSION.SDK_INT >= 29 && tyka) rodzaj |= ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK;
@@ -110,11 +156,14 @@ public class Skupienie extends Service {
             return START_NOT_STICKY;
         }
         dziala = this;
+        zamilknij();
+        czuwaj(s.getLong("koniec", 0) - System.currentTimeMillis());
         if (tyka) tykaj();
         else ucisz();
         petla.removeCallbacksAndMessages(null);
         schowaj();
-        if (s.getBoolean("blokada", true) && wglad(this) && nakladka(this)) {
+        wolno.clear();
+        if (pelne && s.getBoolean("blokada", true) && wglad(this) && nakladka(this)) {
             zbierzWolno();
             wierzch = getPackageName();
             czytaneDo = System.currentTimeMillis();
@@ -129,8 +178,20 @@ public class Skupienie extends Service {
         petla.removeCallbacksAndMessages(null);
         schowaj();
         ucisz();
+        zamilknij();
+        if (czuwanie != null && czuwanie.isHeld()) czuwanie.release();
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE);
         super.onDestroy();
+    }
+
+    /** Bez dokładnych budzików uśpiony telefon spóźniłby się z alarmem, więc na czas minutnika nie zasypia do końca (ekran może być zgaszony). */
+    private void czuwaj(long ile) {
+        if (czuwanie != null && czuwanie.isHeld()) czuwanie.release();
+        czuwanie = null;
+        if (!Minutnik.bezZgod(this)) return;
+        czuwanie = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "prl:minutnik");
+        czuwanie.setReferenceCounted(false);
+        czuwanie.acquire(ile + Minutnik.ALARM_MS + 5000);
     }
 
     // ---- tykanie: dwie sekundy w pętli odtwarza sam układ dźwięku, więc aplikacja nie musi się budzić
@@ -170,8 +231,8 @@ public class Skupienie extends Service {
     // ---- blokada innych aplikacji
     private void obchod() {
         if (!Minutnik.biegnie(this)) {
-            Minutnik.koniec(this); // budzik systemowy zrobi to samo, tu tylko na wypadek spóźnienia
-            stopSelf();
+            Minutnik.koniec(this); // budzik systemowy zrobi to samo, tu na wypadek spóźnienia albo braku zgód
+            if (alarm == null) stopSelf();
             return;
         }
         long teraz = System.currentTimeMillis();
@@ -188,7 +249,12 @@ public class Skupienie extends Service {
             else if (zaslona != null && !obca && teraz - zaslonaOd > ma) schowaj();
             if (zostalo != null) zostalo.setText(ile());
         }
-        petla.postDelayed(this::obchod, CO_ILE);
+        if (teraz - tarczaOd >= Zegar.KROK - 500 && getSystemService(PowerManager.class).isInteractive()) {
+            tarczaOd = teraz;
+            Widzet.odswiezTarcze(this);
+        }
+        long doKonca = Minutnik.stan(this).getLong("koniec", 0) - System.currentTimeMillis();
+        petla.postDelayed(this::obchod, zegar == null && wolno.isEmpty() ? Math.max(20, Math.min(Zegar.KROK, doKonca + 20)) : CO_ILE);
     }
 
     private void czytajWierzch(long teraz) {

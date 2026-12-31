@@ -96,6 +96,23 @@ await proba('minutnik bez skupienia', async () => {
     await js(`document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))`); { const cicho = () => !sh('dumpsys notification --noredact').includes('CZAS MINĄŁ'); let c = false; for (let k = 0; k < 8 && !c; k++) { await spij(800); c = cicho(); } spr('dotknięcie aplikacji ucisza alarm', c, c ? '' : sh('dumpsys notification --noredact | grep -B12 "CZAS MIN" | head -40')); }
     await js(`dStart('b')`); await spij(1200); await js(`dStop()`); await spij(1200); spr('stop: bez okna i bez alarmu', !(await js('modalStack.length')) && !sh('dumpsys notification --noredact').includes('CZAS MINĄŁ')); await js(`prlTelefon('skupienie')`); await spij(500);
 });
+await proba('minutnik bez żadnych zgód', async () => {
+    const gra = () => { const uid = sh(`cmd package list packages -U ${P}`).match(/uid:(\d+)/)?.[1]; return sh('dumpsys audio').split('\n').some(l => /AudioPlaybackConfiguration/.test(l) && l.includes(`u/pid:${uid}/`) && /state:started/.test(l) && /USAGE_ALARM/.test(l)); };
+    await js(`dStan().timer=null; dStan().log[todayYmd()]={}; state.telefon.skupienie=false; saveState()`); await spij(1500);
+    sh(`pm revoke ${P} android.permission.POST_NOTIFICATIONS; cmd notification disallow_dnd ${P}; appops set ${P} SCHEDULE_EXACT_ALARM deny; appops set ${P} GET_USAGE_STATS deny; appops set ${P} SYSTEM_ALERT_WINDOW deny`); await spij(2500);
+    otworz(); await podlacz(); await spij(2500); const z = JSON.parse(await js('PRL_TELEFON.Telefon.stan().then(JSON.stringify)')); spr('nie ma żadnej zgody', !z.powiadomienia && !z.skupienie && !z.budziki && !z.wglad && !z.nakladka, z);
+    await js(`enterApp(); while(modalStack.length) closeModalUI(modalStack[modalStack.length-1]); wbUstaw('telefon')`); await spij(1500); zrzut('zgody-nieobowiazkowe'); await js(`wbUstaw('dyscyplina'); prlTelefon('skupienie')`); await spij(900); zrzut('pytanie-o-skupienie');
+    spr('Skupienie pyta i pozwala zostać przy minutniku', dotknij('Sam minutnik') && !(await js(`state.telefon.skupienie`))); await spij(700); spr('okno zamknięte', !(await js('modalStack.length')));
+    await js(`dStart('c')`); const t0 = Date.now(); await spij(1500); spr('bez zgód: nie tyka i nie wycisza', !tyka() && zen() === '0');
+    adb('shell', 'am', 'start', '-a', 'android.settings.SETTINGS'); await spij(3500); spr('bez zgód: inne aplikacje działają', !wierzch().includes(P), wierzch());
+    sh('input keyevent HOME; svc power stayon false; input keyevent SLEEP'); await spij(2000); console.log(sh('dumpsys battery unplug; dumpsys deviceidle force-idle; dumpsys deviceidle get deep'));
+    let po = 0; for (let i = 0; i < 80 && !po; i++) { await spij(700); if (gra()) po = Math.round((Date.now() - t0) / 1000); } spr('bez zgód: alarm na czas przy uśpionym telefonie', po > 55 && po < 70, po + ' s (miało być 60)');
+    await spij(8000); spr('bez zgód: alarm dzwoni w kółko', gra()); sh('dumpsys deviceidle unforce; dumpsys battery reset; svc power stayon true; input keyevent WAKEUP; wm dismiss-keyguard');
+    otworz(); await podlacz(); await spij(1500); const w = JSON.parse(await js(`JSON.stringify([state.dysc.timer,dWpis(todayYmd(),'c')])`)); spr('bez zgód: nawyk zaliczony', w[0] === null && w[1]?.min === 1, w);
+    await js(`document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))`); await spij(2500); spr('bez zgód: dotknięcie ucisza', !gra() && !usluga());
+    sh(`pm grant ${P} android.permission.POST_NOTIFICATIONS; cmd notification allow_dnd ${P}; appops set ${P} SCHEDULE_EXACT_ALARM allow; appops set ${P} GET_USAGE_STATS allow; appops set ${P} SYSTEM_ALERT_WINDOW allow`); await spij(1500); otworz(); await podlacz(); await spij(1500);
+    await js(`enterApp(); while(modalStack.length) closeModalUI(modalStack[modalStack.length-1]); state.telefon.skupienie=true; saveState()`); await spij(1000);
+});
 async function skrot(nazwa) { // jak palcem: lista aplikacji, przytrzymanie ikony, dotknięcie skrótu
     let m = null; for (let k = 0; k < 3 && !m; k++) { sh('input keyevent HOME'); await spij(1500); sh('input swipe 540 2000 540 500 250'); await spij(2500 + k * 1500); m = ekran().match(/(?:text|content-desc)="P\.R\.L\. próba"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/); } if (!m) return 'brak ikony';
     if (!skrot.raz) { skrot.raz = 1; zrzut('ikona-na-liscie'); } const x = (+m[1] + +m[3]) / 2, y = (+m[2] + +m[4]) / 2 - 10; sh(`input swipe ${x} ${y} ${x} ${y} 1300`); await spij(1800); zrzut('skroty'); return dotknij(nazwa) ? '' : 'brak skrótu ' + nazwa;
@@ -134,6 +151,10 @@ await proba('widżety', async () => {
         otworz(); await spij(900); await js(`prlTelefon('styl-meldunek','${m}'); prlTelefon('styl-dyscyplina','${d}'); state.dysc.timer=null; saveState()`); await spij(1800); await strony(`${d}-stoi`, d === 'b2' ? 5 : 3);
         otworz(); await spij(900); await js(`dStart('b')`); await spij(1500); await strony(`${d}-liczy`, 3);
     }
+    // podziałka jajka przesuwa się razem z czasem
+    otworz(); await spij(900); await js(`prlTelefon('styl-dyscyplina','k2'); state.dysc.timer=null; state.telefon.skupienie=false; saveState()`); await spij(1500); await js(`dStart('b')`); await spij(1500); sh('input keyevent HOME'); await spij(2200);
+    for (let k = 1; k <= 3; k++) { sh('input swipe 900 1300 100 1300 150'); await spij(1500); zrzut('jajko-' + k + 'a'); } sh('input keyevent HOME'); await spij(1500); sh('input swipe 900 1300 100 1300 150'); await spij(1500);
+    const pas = () => { const b = obraz(), l = []; for (let y = 700; y < 1450; y += 3) for (let x = 60; x < 480; x += 3) l.push(punkt(x, y, b)[0] >> 5); return l; }; const p1 = pas(); await spij(40000); const p2 = pas(), rozn = p1.filter((q, i) => q !== p2[i]).length; zrzut('jajko-po-40s'); spr('jajko kręci się z czasem', rozn > 25, rozn + ' zmienionych punktów w 40 s'); otworz(); await spij(700); await js(`state.telefon.skupienie=true; dStan().timer=null; saveState()`); await spij(1200);
     otworz(); await spij(800); await js(`state.dysc.timer=null; state.dysc.nawyki[1].czas=90; prlTelefon('styl-dyscyplina','b2')`); await spij(1500); await js(`dStart('b')`); await spij(1500); await strony('ponad-godzine', 3);
     for (const st of ['kwity', 'szafa', 'szuflada', 'maszynopis']) { otworz(); await spij(900); await js(`prlTelefon('styl-wszystkie','${st}'); state.dysc.timer=null; state.dysc.nawyki[1].czas=25; saveState(); dStart('b')`); await spij(1800); await strony('styl-' + st, 3); }
     // wejścia z przycisków i dni kalendarza
@@ -152,7 +173,7 @@ await proba('widżety', async () => {
 await proba('aktualizacja', async () => {
     const zip = readdirSync('wydanie').find(f => f.startsWith('strona-')); rmSync('nowa', { recursive: true, force: true }); execFileSync('unzip', ['-q', 'wydanie/' + zip, '-d', 'nowa']);
     writeFileSync('nowa/index.html', readFileSync('nowa/index.html', 'utf8').replace(/"wydanie":"[^"]+","numer":\d+/, '"wydanie":"v999","numer":999999').replace(/<title>[^<]*/, '<title>NOWA')); execFileSync('zip', ['-qr', '../nowa.zip', '.'], { cwd: 'nowa' });
-    const dane = readFileSync('nowa.zip'), info = JSON.stringify({ wydanie: 'v999', numer: 999999, interfejs: 4, plik: 'nowa.zip', sha256: createHash('sha256').update(dane).digest('hex') });
+    const dane = readFileSync('nowa.zip'), info = JSON.stringify({ wydanie: 'v999', numer: 999999, interfejs: 5, plik: 'nowa.zip', sha256: createHash('sha256').update(dane).digest('hex') });
     const srv = createServer((q, o) => { if (q.url.startsWith('/wersja.json')) { o.setHeader('content-type', 'application/octet-stream'); o.end(info); } else { o.setHeader('content-type', 'application/zip'); o.setHeader('content-length', dane.length); o.end(dane); } }).listen(8099); adb('reverse', 'tcp:8099', 'tcp:8099');
     await js(`window.PRL_WYDANIA='http://localhost:8099/'; wbUstaw('telefon'); prlTelefon('sprawdz')`); await spij(6000); zrzut('aktualizacja');
     sh(`am force-stop ${P}`); await spij(1000); otworz(); await podlacz(); await spij(3000); const t = await js(`JSON.stringify([document.title,PRL_NATYWNA.wydanie,state.tasks.length])`); spr('nowa wersja po ponownym otwarciu, akta na miejscu', t.includes('v999') && !t.endsWith(',0]'), t);

@@ -19,19 +19,21 @@ import java.util.Date;
 import java.util.Locale;
 
 /**
- * Zwykły minutnik nie trzyma aplikacji przy życiu (robi to tylko pełne skupienie, zob. Skupienie). Odliczanie rysuje system (chronometr w powiadomieniu), a o końcu
+ * Sam minutnik nie potrzebuje żadnej zgody: gdy brakuje budzików albo powiadomień, czasu pilnuje i dzwoni usługa (zob. Skupienie).
+ * Ze zgodami usługa działa tylko w czasie skupienia. Odliczanie rysuje system (chronometr w powiadomieniu), a o końcu
  * przypomina budzik systemowy. Dzięki temu dzwoni i wyłącza skupienie także wtedy, gdy aplikacja jest zamknięta.
  */
 final class Minutnik {
 
     static final String AKCJA_KONIEC = "com.martkasobie.prl.MINUTNIK_KONIEC";
     static final String AKCJA_ODSWIEZ = "com.martkasobie.prl.ODSWIEZ_WIDZETY";
+    static final String AKCJA_TARCZA = "com.martkasobie.prl.TARCZA";
     static final String AKCJA_CISZA = "com.martkasobie.prl.ALARM_CISZA";
     private static final String KANAL_BIEG = "minutnik", KANAL_KONIEC = "minutnik_koniec";
     static final int ID_BIEG = 900001;
     private static final int ID_KONIEC = 900002;
     /** Tak długo dzwoni alarm, jeśli nikt go nie wyłączy. */
-    private static final long ALARM_MS = 60000;
+    static final long ALARM_MS = 60000;
 
     private Minutnik() {}
 
@@ -55,7 +57,7 @@ final class Minutnik {
         if (skupienie) wlaczSkupienie(c); else wylaczSkupienie(c);
         ustawBudzik(c, koniec);
         pokaz(c);
-        if (skupienie) Skupienie.wlacz(c, false); else Skupienie.wylacz(c);
+        if (skupienie || bezZgod(c)) Skupienie.wlacz(c, false); else Skupienie.wylacz(c);
         Widzet.odswiezWszystkie(c);
     }
 
@@ -76,7 +78,13 @@ final class Minutnik {
         Widzet.odswiezWszystkie(c);
     }
 
+    /** Bez budzików co do sekundy alarm by się spóźnił, a bez powiadomień nie miałby jak dzwonić w kółko. */
+    static boolean bezZgod(Context c) {
+        return !menedzer(c).areNotificationsEnabled() || (Build.VERSION.SDK_INT >= 31 && !budziki(c).canScheduleExactAlarms());
+    }
+
     static void cisza(Context c) {
+        Skupienie.milcz();
         menedzer(c).cancel(ID_KONIEC);
     }
 
@@ -88,9 +96,10 @@ final class Minutnik {
         long min = Math.max(1, Math.round((koniec - s.getLong("start", 0)) / 60000.0));
         s.edit().remove("koniec").apply();
         budziki(c).cancel(zamiarKonca(c));
-        Skupienie.wylacz(c);
+        boolean sama = !menedzer(c).areNotificationsEnabled() && Skupienie.dzwon(); // bez powiadomień dzwoni usługa
+        if (!sama) Skupienie.wylacz(c);
         wylaczSkupienie(c);
-        menedzer(c).cancel(ID_BIEG);
+        if (!sama) menedzer(c).cancel(ID_BIEG);
         kanaly(c);
         Notification n = new NotificationCompat.Builder(c, KANAL_KONIEC)
             .setSmallIcon(R.drawable.ic_powiadomienie)
@@ -107,8 +116,8 @@ final class Minutnik {
         n.flags |= Notification.FLAG_INSISTENT; // dzwoni w kółko, aż ktoś wyłączy
         if (menedzer(c).areNotificationsEnabled()) {
             zglos(c, ID_KONIEC, n);
-        } else {
-            Ringtone r = RingtoneManager.getRingtone(c, dzwonek(c)); // bez zgody na powiadomienia chociaż raz zadzwoni
+        } else if (!sama) {
+            Ringtone r = RingtoneManager.getRingtone(c, dzwonek(c)); // usługa nie działa: niech chociaż raz zadzwoni
             if (r != null) {
                 r.setAudioAttributes(ALARM);
                 r.play();
@@ -128,7 +137,7 @@ final class Minutnik {
         } else {
             ustawBudzik(c, koniec);
             pokaz(c);
-            if (stan(c).getBoolean("chceSkupienie", false)) Skupienie.wlacz(c, true);
+            if (stan(c).getBoolean("chceSkupienie", false) || bezZgod(c)) Skupienie.wlacz(c, true);
         }
     }
 
@@ -215,7 +224,7 @@ final class Minutnik {
         return PendingIntent.getActivity(c, 0, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    private static final AudioAttributes ALARM = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build();
+    static final AudioAttributes ALARM = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build();
 
     private static Uri dzwonek(Context c) {
         return Uri.parse("android.resource://" + c.getPackageName() + "/" + R.raw.dzwonek);

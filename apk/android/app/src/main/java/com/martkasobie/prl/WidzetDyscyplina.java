@@ -37,7 +37,7 @@ public class WidzetDyscyplina extends Widzet {
             t.tyka = true;
             t.dluga = zostalo >= 3600000;
             if (!zegarowy) t.cyfry = t.dluga ? "       " : "     ";
-            t.minuty = (int) ((zostalo + 59999) / 60000);
+            t.minuty = zostalo / 60000f;
             for (Nawyk x : n) if (glowny == null && !x.zrobiony && x.nazwa.equals(nazwa)) glowny = x;
         } else {
             for (Nawyk x : n) if (glowny == null && !x.zrobiony) glowny = x;

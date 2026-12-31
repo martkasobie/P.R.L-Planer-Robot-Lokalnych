@@ -36,7 +36,8 @@ abstract class Widzet extends AppWidgetProvider {
         String klucz, cyfry;
         boolean tyka, zegar, dluga;
         /** ile minut zostało (podziałki) i godzina najbliższego nawyku (budzik), -1 gdy go nie ma */
-        int minuty, zrobione, ile;
+        float minuty;
+        int zrobione, ile;
         float alarm = -1;
         final List<float[]> punkty = new ArrayList<>();
         android.text.TextPaint licznik;
@@ -162,6 +163,13 @@ abstract class Widzet extends AppWidgetProvider {
     static Widzet ktory(String nazwa) {
         for (Widzet w : wszystkie()) if (w.nazwa().equals(nazwa)) return w;
         return new WidzetMeldunek();
+    }
+
+    /** Sama Dyscyplina: podziałka jajka i minutnika stołowego przesuwa się razem z czasem. */
+    static void odswiezTarcze(Context c) {
+        AppWidgetManager m = AppWidgetManager.getInstance(c);
+        int[] ids = m == null ? new int[0] : m.getAppWidgetIds(new ComponentName(c, WidzetDyscyplina.class));
+        if (ids.length > 0) new WidzetDyscyplina().onUpdate(c, m, ids);
     }
 
     static void odswiezWszystkie(Context c) {

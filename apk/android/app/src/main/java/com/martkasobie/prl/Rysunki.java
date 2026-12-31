@@ -46,8 +46,8 @@ final class Rysunki {
 
     static void maluj(Context c, Canvas k, JSONObject o, Widzet.Tresc t) {
         switch (o.optString("t")) {
-            case "pas": pas(c, k, o, Math.min(t.minuty, 59)); break;
-            case "luk": luk(k, o, Math.min(t.minuty, 60)); break;
+            case "pas": pas(c, k, o, Math.min(t.minuty, 59.5f)); break;
+            case "luk": luk(k, o, Math.min(t.minuty, 60f)); break;
             case "skala": skala(k, o, t); break;
             case "alarm": if (t.alarm >= 0) alarm(k, o, t.alarm); break;
             case "kropki": kropki(k, o, t); break;
@@ -66,11 +66,11 @@ final class Rysunki {
     }
 
     /** Minuty na obwodzie jajka: przy strzałce stoi tyle, ile zostało. */
-    private static void pas(Context c, Canvas k, JSONObject o, int v) {
+    private static void pas(Context c, Canvas k, JSONObject o, float v) {
         float cx = f(o, "cx"), rx = f(o, "rx"), dol = f(o, "cy") + f(o, "h");
         TextPaint p = pismo(Rysownik.kroj(c, true, true), f(o, "fs"), 0xFF241C14);
         for (int n = 0; n < 60; n++) {
-            float th = (Math.floorMod(n - v + 30, 60) - 30) * 6;
+            float th = ((n - v + 90) % 60 - 30) * 6;
             if (Math.abs(th) > 76) continue;
             float s = (float) Math.sin(Math.toRadians(th)), co = (float) Math.cos(Math.toRadians(th)), x = cx + rx * s, y = dol + 5 * co;
             boolean piec = n % 5 == 0;
@@ -86,7 +86,7 @@ final class Rysunki {
     }
 
     /** Minutnik stołowy: czerwone pole od zera do wskazówki. */
-    private static void luk(Canvas k, JSONObject o, int v) {
+    private static void luk(Canvas k, JSONObject o, float v) {
         float cx = f(o, "cx"), cy = f(o, "cy"), kat = -78 + v * 2.6f;
         if (v > 0) k.drawArc(new RectF(cx - 66, cy - 66, cx + 66, cy + 66), -168, v * 2.6f, false, kreska(0xFFA82A1E, 7));
         Path w = new Path();

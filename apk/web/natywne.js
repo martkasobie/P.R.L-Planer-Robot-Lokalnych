@@ -191,23 +191,23 @@ const WIDZETY = [
 const KALENDARZE = [['kal1', 'Dzisiaj', 'mały, 2 na 2 pola'], ['kal2', 'Najbliższe dni', 'średni, 4 na 2 pola'], ['kal3', 'Cały miesiąc', 'duży, 4 na 4 pola, strzałki zmieniają miesiąc']];
 const styleWid = w => (WIDZETY.find(x => x[0] === w) || [])[3] || [];
 const przel = (k, wl, opis) => `<div class="d-zly${wl ? ' on' : ''}"><button class="d-przel" onclick="prlTelefon('${k}')" role="switch" aria-checked="${wl}" aria-label="${opis}"><i></i></button>`;
-window.prlSkupienie = () => { const wl = !!ust().skupienie; return `<div class="t-skup">${przel('skupienie', wl, 'Skupienie')}<b>Skupienie</b><span>${!wl ? '– minutnik bez wyciszania' : ust().blokada ? '– cisza, tykanie i blokada innych aplikacji' : '– cisza i tykanie'}</span></div></div>`; };
+window.prlSkupienie = () => { const wl = !!ust().skupienie; return `<div class="t-skup">${przel('skupienie', wl, 'Skupienie')}<b>Skupienie</b><span>${!wl ? '– teraz sam minutnik: odlicza, dzwoni i zalicza' : ust().blokada ? '– cisza, tykanie i blokada innych aplikacji' : '– cisza i tykanie'}</span></div></div>`; };
 function telRender() {
     const el = document.getElementById('tel-box'); if (!el || typeof state === 'undefined' || !stateLoaded) return;
     const u = ust(), zg = (ok, nazwa, po, k) => `<li class="${ok ? 'ok' : ''}"><span><b>${nazwa}</b>${po}</span>${ok ? '<em>jest</em>' : `<button class="d-btn r" onclick="prlTelefon('${k}')">Zezwól</button>`}</li>`;
-    el.innerHTML = `<div class="d-druk t-kar"><div class="t">Zgody telefonu</div><ul class="t-zg">
-            ${zg(zgody.powiadomienia, 'Powiadomienia', 'syrena, nawyki i minutnik', 'z-powiadomienia')}
+    el.innerHTML = `<div class="d-druk t-kar"><div class="t">Zgody telefonu<small>żadna nie jest obowiązkowa</small></div><ul class="t-zg">
+            ${zg(zgody.powiadomienia, 'Powiadomienia', 'syrena i przypomnienia o nawykach', 'z-powiadomienia')}
             ${zg(zgody.skupienie, 'Nie przeszkadzać', 'cisza w czasie Skupienia', 'z-skupienie')}
-            ${zg(zgody.wglad, 'Dostęp do użycia', 'żeby Skupienie widziało, że otwierasz inną aplikację', 'z-wglad')}
-            ${zg(zgody.nakladka, 'Wyświetlanie nad innymi', 'żeby Skupienie mogło ją zasłonić', 'z-nakladka')}
+            ${zg(zgody.wglad, 'Dostęp do użycia', 'tylko do blokady: widzi, że otwierasz inną aplikację', 'z-wglad')}
+            ${zg(zgody.nakladka, 'Wyświetlanie nad innymi', 'tylko do blokady: zasłania inną aplikację', 'z-nakladka')}
             ${zg(zgody.budziki !== false, 'Budziki', 'dzwonek i syrena równo o czasie', 'z-budziki')}
-            ${zg(zgody.bateria, 'Praca bez oszczędzania', 'żeby telefon nie usypiał przypomnień', 'z-bateria')}</ul></div>
+            ${zg(zgody.bateria, 'Praca bez oszczędzania', 'żeby telefon nie usypiał przypomnień', 'z-bateria')}</ul><p class="m-op">Bez żadnej zgody minutnik też odlicza, dzwoni i zalicza nawyk.</p></div>
         <div class="d-druk t-kar"><div class="t">Syrena i przypomnienia</div>
             ${przel('syrena', u.syrena, 'Syrena')}<b>Syrena</b><span>codziennie o</span><input type="time" class="m-in t-godz" value="${u.godz}" onchange="prlTelefon('godz', this.value)" aria-label="Godzina syreny"></div>
             ${przel('nawyki', u.nawyki, 'Przypomnienia o nawykach')}<b>Nawyki</b><span>o godzinach z planu nawyków</span></div></div>
         <div class="d-druk t-kar"><div class="t">Pełne skupienie</div>
             ${przel('skupienie', u.skupienie, 'Skupienie')}<b>Skupienie</b><span>minutnik wycisza powiadomienia do końca czasu</span></div>
-            ${przel('blokada', u.blokada, 'Blokada innych aplikacji')}<b>Blokada</b><span>otwarcie innej aplikacji zawraca do planera</span></div>
+            ${przel('blokada', u.blokada, 'Blokada innych aplikacji')}<b>Blokada</b><span>w czasie Skupienia zawraca z innych aplikacji, wymaga dwóch zgód</span></div>
             ${przel('tykaj', u.tykaj, 'Tykanie')}<b>Tykanie</b><span>zegar tyka, także przy zgaszonym ekranie</span></div>
             <p class="m-op">Rozmowy telefoniczne i budzik działają zawsze. Skupienie kończy się samo z minutnikiem albo po naciśnięciu Stop.</p></div>
         <div class="d-druk t-kar"><div class="t">Widżety</div>
@@ -250,8 +250,10 @@ window.prlTelefon = async (co, w) => {
         const brak = ZGODY_SKUPIENIA.filter(([k]) => !zgody[k] && (k === 'skupienie' || co === 'blokada' || u.blokada))[0];
         if (brak) {
             const idz = () => { wlaczanie = co === 'skupienie' ? brak[0] : null; if (co === 'blokada') { u.blokada = true; zapisz(); } cicho(Telefon.ustawienia({ ktore: brak[0] })); };
+            // pierwsze pytanie: kto nie chce dawać zgód, zostaje przy samym minutniku
+            if (co === 'skupienie' && brak[0] === 'skupienie') return showChoice(`Skupienie wycisza powiadomienia, tyka jak zegar${u.blokada ? ' i nie wpuszcza do innych aplikacji' : ''}. Telefon poprosi o zgody.\n\nNie musisz ich dawać. Sam minutnik też odlicza, dzwoni i zalicza nawyk.`, 'Sam minutnik', () => {}, 'Daj zgody', idz);
             const tekst = `Skupienie potrzebuje zgody „${brak[1]}”, ${brak[2]}.\n\nNa liście, która się otworzy, włącz P.R.L. i wróć tutaj.`;
-            if (brak[0] === 'skupienie' || co === 'blokada') return showConfirm(tekst, idz);
+            if (co === 'blokada') return showConfirm(tekst, idz);
             return showChoice(tekst + '\n\nJeśli przełącznik jest szary: Ustawienia, Aplikacje, P.R.L., trzy kropki, „Zezwól na ustawienia z ograniczeniami”.', 'Bez blokady', () => { u.blokada = false; u.skupienie = true; zapisz(); }, 'Otwórz', idz);
         }
     }
