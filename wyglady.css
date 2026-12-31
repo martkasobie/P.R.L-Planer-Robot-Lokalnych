@@ -180,7 +180,7 @@ body.night-mode .paper-sheet .dok-druk { color: #cc6f54; border-color: #cc6f54; 
 
 /* ---- SAMOKRYTYKA: bez ramek ---- */
 .paper-sheet [data-w="samokrytyka"] { border: 0; background: none; box-shadow: none; padding: 0; } [data-w="samokrytyka"] h3 { font: 700 22px/1.3 'Oswald', sans-serif; border-bottom: 3px double currentColor; padding-bottom: 5px; margin-bottom: 12px; } [data-w="samokrytyka"] h3 + div { border: 0; background: none !important; padding: 0; } [data-w="samokrytyka"] .mt-4 { margin-top: 30px; } #sc-history-list { border: 0; padding-top: 0; }
-body.night-mode .paper-sheet [data-w="samokrytyka"], body.night-mode .paper-sheet [data-w="samokrytyka"] h3 + div, body.night-mode .paper-sheet [data-w="samokrytyka"] .sc-input { background-color: transparent !important; } body.night-mode .paper-sheet [data-w="samokrytyka"] option { background-color: #34302c; }
+body.night-mode .paper-sheet #uklad [data-w="samokrytyka"], body.night-mode .paper-sheet #uklad [data-w="samokrytyka"] h3 + div, body.night-mode .paper-sheet #uklad [data-w="samokrytyka"] .sc-input { background-color: transparent !important; } body.night-mode .paper-sheet #uklad [data-w="samokrytyka"] option { background-color: #34302c; }
 
 /* ---- KARTKA ZAOPATRZENIA: okno pod kartką, gładkie i ciemniejsze ---- */
 .kz-panel { background: #d9caa8; border: 1.5px solid #5a1a12; padding-top: 0; box-shadow: 2px 3px 6px rgba(45,28,10,.32); } .kz-balance { background: #5a1a12; color: #f3e2ba; margin: 0 -12px 10px; padding: 7px 12px; } .kz-balance b { color: #f3e2ba; }
