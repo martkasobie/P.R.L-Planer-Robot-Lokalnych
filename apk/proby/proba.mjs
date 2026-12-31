@@ -28,7 +28,7 @@ const ekran = () => { try { sh('rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.
 function dotknij(tekst) { const m = ekran().match(new RegExp(`text="(?:${tekst})"[^>]*?bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`, 'i')); if (!m) return false; sh(`input tap ${(+m[1] + +m[3]) / 2} ${(+m[2] + +m[4]) / 2}`); return true; }
 async function az(wyr, s = 20) { let w; for (let i = 0; i < s * 2; i++) { try { w = await js(wyr); if (w) return w; } catch (e) {} await spij(500); } return w; }
 async function rozwin() { sh('cmd statusbar collapse'); await spij(700); sh('cmd statusbar expand-notifications'); await spij(2500); }
-const wierzch = () => sh('dumpsys activity activities | grep -m1 topResumedActivity'), usluga = () => sh(`dumpsys activity services ${P} | grep -c "ServiceRecord.*Skupienie" || true`) !== '0';
+const wierzch = () => { for (let i = 0; i < 12; i++) { const w = sh('dumpsys activity activities | grep topResumedActivity | head -1; sleep 0.3'); if (w) return w; } return ''; }, usluga = () => sh(`dumpsys activity services ${P} | grep -c "ServiceRecord.*Skupienie" || true`) !== '0';
 // tykanie to jedyny odtwarzacz muzyki naszej aplikacji
 const tyka = () => { const uid = sh(`cmd package list packages -U ${P}`).match(/uid:(\d+)/)?.[1]; return sh('dumpsys audio').split('\n').some(l => /AudioPlaybackConfiguration/.test(l) && l.includes(`u/pid:${uid}/`) && /state:started/.test(l) && /USAGE_MEDIA/.test(l)); };
 const zen = () => sh('settings get global zen_mode');
@@ -72,12 +72,13 @@ await proba('pełne skupienie', async () => {
 });
 // strona wiadomości po lewej od ekranu głównego: planer ma wrócić i być widoczny
 const punkt = (x, y) => { const b = execFileSync('adb', ['exec-out', 'screencap'], { maxBuffer: 1 << 26 }), w = b.readUInt32LE(0), h = b.readUInt32LE(4), od = b.length - w * h * 4, i = od + (y * w + x) * 4; return [b[i], b[i + 1], b[i + 2]]; };
+const punktyZaslony = () => { const p = [punkt(200, 300), punkt(900, 2000)]; return p.every(x => x.every(v => v === 38)); };
 await proba('blokada z ekranu głównego', async () => {
-    otworz(); await spij(800); await js(`dStan().log[todayYmd()]={}; dStart('b')`); await spij(1500);
+    otworz(); await spij(800); await js(`while(modalStack.length) closeModalUI(modalStack[modalStack.length-1]); dStan().timer=null; dStan().log[todayYmd()]={}; dStart('b')`); await spij(1500);
     for (let r = 1; r <= 2; r++) {
-        sh('input keyevent HOME'); await spij(2000); sh('input swipe 100 1300 900 1300 150'); await spij(1500); zrzut('wiadomosci-' + r + 'a'); console.log('po przesunięciu:', wierzch()); if (r === 2) { sh('input swipe 100 1300 900 1300 150'); }
+        sh('input keyevent HOME'); await spij(2000); for (let k = 0; k < 4 && !punktyZaslony(); k++) { sh('input swipe 100 1300 900 1300 150'); await spij(1300); } zrzut('wiadomosci-' + r + 'a'); spr('zasłona widoczna ' + r, punktyZaslony());
         await spij(5000); zrzut('wiadomosci-' + r + 'b'); const g = punkt(540, 170), d = punkt(540, 1200); console.log(wierzch(), g, d, sh('dumpsys window | grep -E "mCurrentFocus|mFocusedApp" || true'), sh('dumpsys window windows | grep -E "Window #|isVisible=true|mViewVisibility" | head -60'), sh('dumpsys usagestats | grep -E "ACTIVITY_RESUMED|MOVE_TO_FOREGROUND" | tail -8 || true'), sh('logcat -d -t 400 | grep -iE "ActivityTaskManager|WindowManager|Transition|chromium|PRL-" | tail -40 || true'));
-        spr('planer widoczny po powrocie ' + r, g[0] > 60 || !wierzch().includes(P), [g, d].join(' | '));
+        spr('planer widoczny po powrocie ' + r, g[0] > 60 && wierzch().includes(P), [g, d].join(' | '));
         otworz(); await spij(3000); zrzut('wiadomosci-' + r + 'c'); spr('planer widoczny po otwarciu ' + r, punkt(540, 170)[0] > 60, punkt(540, 170).join());
     }
     await js(`dStop()`); await spij(1500);

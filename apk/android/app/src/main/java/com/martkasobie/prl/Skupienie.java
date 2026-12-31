@@ -178,11 +178,14 @@ public class Skupienie extends Service {
         int tryb = getSystemService(AudioManager.class).getMode();
         boolean rozmowa = tryb != AudioManager.MODE_NORMAL;
         if (zegar != null) zegar.setVolume(rozmowa ? 0f : 1f);
+        if (rozmowa) petla.removeCallbacks(powrot);
         if (!wolno.isEmpty() && getSystemService(PowerManager.class).isInteractive()) {
             czytajWierzch(teraz);
             boolean obca = !rozmowa && teraz > przepustkaDo && !dozwolona(wierzch);
-            if (obca && teraz - zaslonaOd > 2200) zawroc(teraz);
-            else if (zaslona != null && !obca && teraz - zaslonaOd > 3000) schowaj();
+            // zasłona czeka, aż planer naprawdę wróci; przy rozmowie znika od razu
+            long ma = rozmowa ? 0 : wierzch.equals(getPackageName()) ? 1800 : 6000;
+            if (obca && teraz - zaslonaOd > 3500) zawroc(teraz);
+            else if (zaslona != null && !obca && teraz - zaslonaOd > ma) schowaj();
             if (zostalo != null) zostalo.setText(ile());
         }
         petla.postDelayed(this::obchod, CO_ILE);
