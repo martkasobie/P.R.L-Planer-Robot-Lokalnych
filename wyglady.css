@@ -158,7 +158,8 @@ body.night-mode .nt { --np: #2b2724; --nk: #35302b; --nl: #4b443d; --nc: #ddd5c9
 /* ta sama kartka co przy czytaniu */
 .nt-arkusz { position: relative; flex: 1; min-height: 0; display: flex; margin: 12px 12px 14px; } .nt-arkusz::before { content: ''; position: absolute; inset: 0; border: 12px solid transparent; border-image: url(grafika/notatnik-kartka.webp) 24 fill / 12px stretch; box-shadow: 0 3px 8px rgba(0,0,0,.5); pointer-events: none; }
 body.night-mode .nt-arkusz::before { border: 0; background: #322d28; }
-#note-editor { position: relative; flex: 1; min-height: 0; overflow-y: auto; margin: 8px 6px; padding: 10px 13px; font: 400 17px/1.65 'Courier Prime', monospace; color: var(--nc); outline: none; } body.night-mode [contenteditable] { caret-color: #ddd5c9 !important; }
+#note-editor { position: relative; flex: 1; min-height: 0; overflow-y: auto; margin: 8px 6px; padding: 10px 13px; font: 400 17px/1.65 'Courier Prime', monospace; color: var(--nc); outline: none; } /* linie na kartce: 28 px, tak jak wiersze */ #note-editor { margin: 8px 0; padding: 10px 19px; line-height: 28px; background: repeating-linear-gradient(transparent 0 27px, #8d7a5a66 27px 28px) 0 5px local; } body.night-mode #note-editor { background-image: repeating-linear-gradient(transparent 0 27px, #ddd5c924 27px 28px); }
+body.night-mode [contenteditable] { caret-color: #ddd5c9 !important; }
 .nt-narz { display: flex; align-items: center; gap: 7px; padding: 10px 10px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--ng); flex-shrink: 0; } .nt-narz button { font-size: 12.5px; padding: 9px 9px; color: var(--ngt); border: 1px solid #8a7a62; } .nt-para { display: flex; } .nt-para button + button { border-left: 0; } .nt .nt-zapisz { margin-left: auto; background: #8c1c1c; color: #f6ecd4; border-color: #dcd0c0; font-size: 15px; font-weight: 700; padding: 7px 14px; }
 /* czytanie */
 #note-viewer-overlay { position: fixed; inset: 0; z-index: 99998; display: none; flex-direction: column; background: var(--ng); padding-top: env(safe-area-inset-top, 0px); } #note-viewer-overlay.active { display: flex; }
@@ -175,7 +176,9 @@ body.night-mode .viewer-paper::before, body.night-mode .viewer-paper::after { bo
 
 /* ---- DZIŚ: dopisek na dokumencie i radiowęzeł jako para ---- */
 .dok-prawo { display: flex; flex-direction: column; align-items: stretch; gap: 5px; } .dok-druk, .dok-zgody button { text-align: center; text-transform: uppercase; border: 1px solid #8c1c1c; border-radius: 1px; font: 500 9.5px/1 'Oswald', sans-serif; letter-spacing: .7px; white-space: nowrap; }
-.dok-druk { color: #8c1c1c; padding: 4px 7px 5px; } .dok-zgody { display: flex; gap: 5px; } .dok-zgody button { position: relative; flex: 1 1 auto; padding: 5px 7px 6px; background: #8c1c1c; color: #f6ecd4; } .dok-zgody button::after { content: ''; position: absolute; inset: -6px -2px -9px; } .dok-zgody button:active { filter: brightness(.8); } .dok-zgody .dok-radio { background: #2a2420; border-color: #2a2420; color: #efe6d2; }
+.dok-druk { color: #8c1c1c; padding: 4px 7px 5px; }
+/* pieczątka: przybita krzywo, tusz miejscami starty */ .dok-druk { align-self: center; margin-bottom: 7px; border-width: 1.5px; border-radius: 2px; font-weight: 600; transform: rotate(-4deg); -webkit-mask: url(grafika/pieczatka-starta.webp) center / 100% 100%; mask: url(grafika/pieczatka-starta.webp) center / 100% 100%; }
+ .dok-zgody { display: flex; gap: 5px; } .dok-zgody button { position: relative; flex: 1 1 auto; padding: 5px 7px 6px; background: #8c1c1c; color: #f6ecd4; } .dok-zgody button::after { content: ''; position: absolute; inset: -6px -2px -9px; } .dok-zgody button:active { filter: brightness(.8); } .dok-zgody .dok-radio { background: #2a2420; border-color: #2a2420; color: #efe6d2; }
 @media (min-width: 640px) { .dok-druk, .dok-zgody button { font-size: 12px; } }
 body.night-mode .paper-sheet .dok-druk { color: #cc6f54; border-color: #cc6f54; } body.night-mode .paper-sheet .dok-zgody button { background: #6b2421; border-color: #6b2421; } body.night-mode .paper-sheet .dok-zgody .dok-radio { background: #3b3632; color: #ddd5c9; border-color: #57534e; }
 
