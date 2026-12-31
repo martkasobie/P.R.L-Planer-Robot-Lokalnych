@@ -875,6 +875,18 @@ function renderGazeta() {
         + w.artykuly.map((x, i) => `<span class="gz-kropka${i === gazetaIdx ? ' akt' : ''}${artykulDostepny(x, i) ? '' : ' platny'}${artykulPrzeczytany(x) ? ' przecz' : ''}"></span>`).join('')
         + `<button class="gz-str" onclick="gazetaStrona(1)" ${gazetaIdx === w.artykuly.length - 1 ? 'disabled' : ''} aria-label="Następny artykuł">&gt;</button>`;
 }
+// krzyżówka wystająca spod gazety; hasła zmieniają się co dzień, to tylko ozdoba
+const GAZETA_HASLA = [['PLAN', 'CZAS'], ['ŻUREK', 'OBIAD'], ['PRACA', 'DOM'], ['NORMA', 'PIEC'], ['HERBATA', 'RANO'], ['SOBOTA', 'SPACER'], ['SYRENA', 'KIOSK']];
+function gazetaKrzyzowka(nr) {
+    const [h1, h2] = GAZETA_HASLA[nr % GAZETA_HASLA.length], b = 13.8, lit = {}, k1 = 1 + nr % 3, k2 = 9 + nr % 3; let kr = '', cz = '', tx = '';
+    [...h1].forEach((z, i) => { lit['1,' + (k1 + i)] = z; }); [...h2].forEach((z, i) => { lit['2,' + (k2 + i)] = z; });
+    const pelne = new Set([`1,${k1 + h1.length}`, `2,${k2 - 1}`, `2,${k2 + h2.length}`, '0,3', '0,9', '0,15', '1,18', '2,4', '2,20', '0,20']);
+    for (let w = 0; w < 3; w++) for (let q = 0; q < 22; q++) {
+        const k = w + ',' + q, p = `M${(1 + q * b).toFixed(1)} ${(1 + w * b).toFixed(1)}h${b}v${b}h-${b}z`; if (pelne.has(k) && !lit[k]) cz += p; else kr += p;
+        if (lit[k]) tx += `<text x="${(8 + q * b).toFixed(1)}" y="${(12.3 + w * b).toFixed(1)}">${lit[k]}</text>`;
+    }
+    return `<svg class="gs-krzyz" viewBox="0 0 305.6 43.4"><path d="${kr}"/><path class="cz" d="${cz}"/>${tx}</svg>`;
+}
 function renderGazetaSkrot() {
     const el = document.getElementById('gazeta-skrot'); if (!el) return;
     const g0 = gazetaStan(), w = wydanieNaDzis([...(g0.wydania || []), g0.ostatnie]);
@@ -888,10 +900,20 @@ function renderGazetaSkrot() {
             + `${w.data !== todayYmd() ? ' • wydanie z ' + esc(fmtShort(w.data)) : ''}`;
     } else { nag = 'Pierwsze wydanie jeszcze w drukarni'; info = 'Gazeta przychodzi codziennie rano'; }
     const wszystko = w && w.artykuly.length && w.artykuly.every(artykulPrzeczytany);
-    el.classList.toggle('gs-przeczytana', !!wszystko);
-    el.innerHTML = `${wszystko ? '<div class="gz-ucho"></div>' : ''}<div class="gs-gora"><span class="gs-tytul">PRZEGLĄD PORANNY</span><span class="gs-data">${esc(data)}<br>cena 1 zł</span></div>
-        <div class="gs-nag">${nag}</div><div class="gs-info">${info}</div>
-        <div class="gs-dol"><span class="gs-portfel"><img src="moneta-1zl.png" alt="">Portfel: <b class="gz-saldo">${zl(portfel())}</b></span><span class="gz-btn">Czytaj gazetę</span></div>`;
+    const a1 = w && w.artykuly.length ? w.artykuly.find((x, i) => artykulDostepny(x, i) && !artykulPrzeczytany(x)) || w.artykuly.find(x => !artykulPrzeczytany(x)) || w.artykuly[0] : null;
+    if (a1) nag = esc(a1.tytul.replace(/^([\p{L} ]{3,24})\/ /u, '$1: '));
+    // drobny druk w łamach to wstępy z ostatnich wydań, wystarczy go zawsze na trzy kolumny
+    let druk = [w, ...(g0.wydania || [])].filter(Boolean).flatMap(x => x.artykuly.map(a => a.wstep || '')).join(' ').replace(/\s+/g, ' ').trim() || 'Gazeta przychodzi codziennie rano, prosto z drukarni. Pierwsze wydanie jest już składane.';
+    while (druk.length < 1300) druk += ' ' + druk;
+    const lam = [0, 330, 660].map(k => `<p>${esc(druk.slice(k ? druk.indexOf(' ', k) + 1 : 0, k + 620))}</p>`).join('');
+    const nr = gazetaNr(w ? w.data : todayYmd()), rok = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][d.getFullYear() - 2026] || String(d.getFullYear()), dl = nag.length;
+    el.innerHTML = `<div class="gs-gazeta"><div class="gs-kartka gs-spod" aria-hidden="true">${gazetaKrzyzowka(nr)}</div><div class="gs-kartka"></div><div class="gs-kartka"></div>
+        <div class="gs-przod"><div class="gs-tytul">PRZEGLĄD PORANNY</div><div class="gs-gora"><span>ROK ${rok} • NR ${nr}</span><span>${esc(data.toUpperCase())}</span><span>CENA 1 ZŁ</span></div>
+          <div class="gs-kol"><div><h3 class="gs-nag${dl > 125 ? ' s3' : dl > 85 ? ' s2' : ''}">${nag}</h3><svg class="gs-kreska" viewBox="0 0 190 9" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5.500Q80 1 188 2.500Q116 3.500 56 8"/></svg></div>
+            <div class="gs-ryc"><img src="grafika/gaz-${a1 ? gazetaRycina(a1) : 'technika'}.png" alt=""><small>Rys. redakcja</small>${wszystko ? '<span class="gs-stempel">PRZECZYTANE</span>' : ''}</div></div>
+          <div class="gs-lam" aria-hidden="true">${lam}</div></div>
+        <svg class="gs-rog" viewBox="0 0 35 35" aria-hidden="true"><defs><linearGradient id="gs-rg" x1="1" y1="0" x2="0" y2="1"><stop offset=".48" stop-color="#8f7d5b"/><stop offset=".62" stop-color="#d3c6a6"/><stop offset="1" stop-color="#efe6d0"/></linearGradient></defs><path d="M0 0L35 35H7Q0 35 0 28Z" fill="url(#gs-rg)" stroke="#8d7b58" stroke-width=".6"/></svg></div>
+        <div class="gs-dol"><span class="gs-portfel"><img src="moneta-1zl.png" alt=""><span>Portfel: <b class="gz-saldo">${zl(portfel())}</b><small>${info}</small></span></span><span class="gz-btn">Czytaj gazetę</span></div>`;
 }
 function gazetaStrona(k) {
     const w = gazetaWydanie; if (!w || !w.artykuly.length) return;

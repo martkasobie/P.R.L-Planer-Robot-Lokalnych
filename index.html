@@ -248,22 +248,6 @@
         .gz-portfel b { font-family: 'Oswald', sans-serif; font-size: 15px; }
         .gz-moneta { width: 30px; height: 30px; display: inline-block; flex-shrink: 0; filter: drop-shadow(1px 1px 1px rgba(0,0,0,0.35)); }
         /* GAZETA – skrót pod czynem społecznym */
-        .gz-skrot { position: relative; background: #e6dfcd; border: 1px solid #8f8778; padding: 8px 10px 10px; cursor: pointer; box-shadow: 2px 3px 0 rgba(0,0,0,0.15); transform: rotate(-0.4deg); }
-        .gz-skrot:active { transform: rotate(-0.4deg) translateY(1px); }
-        .gz-skrot .gs-gora { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 3px double #1c1917; padding-bottom: 5px; gap: 8px; }
-        .gz-skrot .gs-tytul { font-family: 'Oswald', sans-serif; font-weight: 700; color: #8c1c1c; font-size: 19px; letter-spacing: 0.3px; line-height: 1.3; white-space: nowrap; }
-        .gz-skrot .gs-data { font-size: 9px; text-transform: uppercase; text-align: right; }
-        .gz-skrot .gs-nag { font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 16px; line-height: 1.2; margin: 7px 0 4px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-        .gz-skrot .gs-info { font-size: 9.5px; color: #57534e; text-transform: uppercase; }
-        .gz-skrot .gs-dol { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; border-top: 1px solid #1c1917; padding-top: 7px; }
-        .gz-skrot .gs-portfel { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; }
-        .gz-skrot .gs-portfel b { font-family: 'Oswald', sans-serif; font-size: 14px; }
-        .gz-skrot .gs-portfel img { width: 30px; height: 30px; filter: drop-shadow(1px 1px 1px rgba(0,0,0,0.35)); }
-        body.night-mode .paper-sheet .gz-skrot { background: #3b3632; border-color: #57534e; color: #ddd5c9; }
-        body.night-mode .paper-sheet .gz-skrot .gs-tytul { color: #cc6f54; }
-        body.night-mode .paper-sheet .gz-skrot .gs-gora, body.night-mode .paper-sheet .gz-skrot .gs-dol { border-color: #aaa196; }
-        body.night-mode .paper-sheet .gz-skrot .gs-info { color: #aaa196; }
-        body.night-mode .paper-sheet .gz-skrot .gz-btn { background: #ddd5c9; color: #1c1917; }
         .gz-zasady { font-size: 9px; color: #57534e; }
         .gz-gazeta { position: relative; background: #e6dfcd; border: 1px solid #8f8778; padding: 10px 12px 12px; color: #1c1917; overflow: hidden; }
         .gz-gora { display: flex; justify-content: space-between; gap: 6px; font-size: 9px; border-bottom: 1px solid #1c1917; padding-bottom: 3px; }
@@ -307,13 +291,11 @@
         @keyframes gz-opor { 30% { transform: translateX(-6px); } 60% { transform: translateX(6px); } }
         @media (prefers-reduced-motion: reduce) { .gz-z-prawej, .gz-z-lewej, .gz-opor { animation: none; } }
         /* przeczytane: zagięty róg (ośle ucho) */
-        .gz-gazeta.przeczytany, .gz-skrot.gs-przeczytana { clip-path: polygon(0 0, calc(100% - 34px) 0, 100% 34px, 100% 100%, 0 100%); }
+        .gz-gazeta.przeczytany { clip-path: polygon(0 0, calc(100% - 34px) 0, 100% 34px, 100% 100%, 0 100%); }
         .gz-ucho { position: absolute; right: 0; top: 0; width: 34px; height: 34px; z-index: 2; pointer-events: none; background: linear-gradient(225deg, transparent 50%, #d9d0bc 50%, #c4b89f 100%); filter: drop-shadow(-2px 2px 2px rgba(0,0,0,0.3)); }
-        .gz-gazeta.przeczytany .gz-gora span:last-child, .gz-skrot.gs-przeczytana .gs-data { margin-right: 26px; }
-        body.night-mode .paper-sheet .gz-skrot .gz-ucho { background: linear-gradient(225deg, transparent 50%, #57524c 50%, #4a453f 100%); }
+        .gz-gazeta.przeczytany .gz-gora span:last-child { margin-right: 26px; }
         .gz-kropka.przecz:not(.akt) { background: linear-gradient(225deg, transparent 38%, #57534e 38%); border-color: #57534e; }
         .gz-kropka.przecz.akt { background: linear-gradient(225deg, transparent 38%, #1c1917 38%); }
-        .gz-skrot.gs-przeczytana .gs-nag, .gz-skrot.gs-przeczytana .gs-info { opacity: 0.6; }
         .gz-pager { display: flex; justify-content: center; align-items: center; gap: 7px; margin-top: 10px; }
         .gz-str { font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 16px; padding: 0 12px; border: 1px solid #1c1917; background: #e6dfcd; }
         .gz-str:disabled { opacity: 0.3; }

@@ -131,3 +131,7 @@ Czeka też pytanie o przeniesienie danych ze starej aplikacji do nowej przy pier
 ## Ikona aplikacji (decyzja z 31.12.2026)
 
 - Zwykła: wariant A, cała ikona z beżową ramką, wypełnia całe widoczne pole. Okrągła (`roundIcon`): wariant B, bez ramki. Skrypt: `projekty/ikona/ikona.py`.
+
+## Przegląd Poranny na stronie Dziś (decyzja z 31.12.2026)
+
+- Gazeta złożona na pół, uchylona, z zagiętym rogiem; pod spodem przygaszony pasek krzyżówki; nagłówek podkreślony czerwonym ołówkiem. Bez herbaty, śladu po szklance, kółka i klamry. Wbudowane w `renderGazetaSkrot` i `wyglady.css` (.gs-*). Po przeczytaniu czarny stempel PRZECZYTANE.
