@@ -51,6 +51,7 @@ public class Skupienie extends Service {
     private static volatile Skupienie dziala = null;
 
     private final Handler petla = new Handler(Looper.getMainLooper());
+    private final Runnable powrot = () -> otworz(new Intent(this, MainActivity.class).setAction(Intent.ACTION_MAIN).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
     private final Set<String> wolno = new HashSet<>();
     private AudioTrack zegar;
     private View zaslona;
@@ -180,8 +181,8 @@ public class Skupienie extends Service {
         if (!wolno.isEmpty() && getSystemService(PowerManager.class).isInteractive()) {
             czytajWierzch(teraz);
             boolean obca = !rozmowa && teraz > przepustkaDo && !dozwolona(wierzch);
-            if (obca && teraz - zaslonaOd > 1500) zawroc(teraz);
-            else if (zaslona != null && !obca && teraz - zaslonaOd > 2400) schowaj();
+            if (obca && teraz - zaslonaOd > 2200) zawroc(teraz);
+            else if (zaslona != null && !obca && teraz - zaslonaOd > 3000) schowaj();
             if (zostalo != null) zostalo.setText(ile());
         }
         petla.postDelayed(this::obchod, CO_ILE);
@@ -239,10 +240,18 @@ public class Skupienie extends Service {
             zaslona = null;
             zostalo = null;
         }
+        // Najpierw ekran główny, dopiero po chwili planer. Bezpośredni powrót ze strony wiadomości,
+        // którą niektóre ekrany główne mają po lewej, zostawiał planer całkiem czarny.
+        otworz(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        petla.removeCallbacks(powrot);
+        petla.postDelayed(powrot, 900);
+    }
+
+    private void otworz(Intent i) {
         try {
-            startActivity(new Intent(this, MainActivity.class).setAction(Intent.ACTION_MAIN).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+            startActivity(i);
         } catch (Exception e) {
-            Log.w(ZNAK, "Nie udało się wrócić do planera: " + e);
+            Log.w(ZNAK, "Nie udało się otworzyć: " + e);
         }
     }
 
