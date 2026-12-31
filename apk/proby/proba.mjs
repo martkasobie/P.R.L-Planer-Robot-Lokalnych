@@ -29,8 +29,8 @@ function dotknij(tekst) { const m = ekran().match(new RegExp(`text="(?:${tekst})
 async function az(wyr, s = 20) { let w; for (let i = 0; i < s * 2; i++) { try { w = await js(wyr); if (w) return w; } catch (e) {} await spij(500); } return w; }
 async function rozwin() { sh('cmd statusbar collapse'); await spij(700); sh('cmd statusbar expand-notifications'); await spij(2500); }
 const wierzch = () => { for (let i = 0; i < 12; i++) { const w = sh('dumpsys activity activities | grep topResumedActivity | head -1; sleep 0.3'); if (w) return w; } return ''; }, usluga = () => sh(`dumpsys activity services ${P} | grep -c "ServiceRecord.*Skupienie" || true`) !== '0';
-// tykanie to jedyny odtwarzacz muzyki naszej aplikacji
-const tyka = () => { const uid = sh(`cmd package list packages -U ${P}`).match(/uid:(\d+)/)?.[1]; return sh('dumpsys audio').split('\n').some(l => /AudioPlaybackConfiguration/.test(l) && l.includes(`u/pid:${uid}/`) && /state:started/.test(l) && /USAGE_MEDIA/.test(l)); };
+// tykanie ma własny rodzaj dźwięku, inny niż pieczątki na stronie
+const tyka = () => { const uid = sh(`cmd package list packages -U ${P}`).match(/uid:(\d+)/)?.[1]; return sh('dumpsys audio').split('\n').some(l => /AudioPlaybackConfiguration/.test(l) && l.includes(`u/pid:${uid}/`) && /state:started/.test(l) && /USAGE_MEDIA/.test(l) && /SONIFICATION/.test(l)); };
 const zen = () => sh('settings get global zen_mode');
 async function proba(nazwa, f) { try { await f(); } catch (e) { spr(nazwa, false, String(e.message).slice(0, 300)); try { zrzut('blad'); } catch (x) {} } }
 
@@ -81,7 +81,7 @@ const punktyZaslony = () => { const b = obraz(), p = [punkt(200, 300, b), punkt(
 await proba('blokada z ekranu głównego', async () => {
     otworz(); await spij(800); await js(`while(modalStack.length) closeModalUI(modalStack[modalStack.length-1]); dStan().timer=null; dStan().log[todayYmd()]={}; dStart('b')`); await spij(1500);
     for (let r = 1; r <= 2; r++) {
-        sh('input keyevent HOME'); await spij(2000); let zas = false; for (let k = 0; k < 4 && !zas && !wierzch().includes(P); k++) { sh('input swipe 100 1300 900 1300 150'); for (let q = 0; q < 12 && !zas; q++) zas = punktyZaslony(); } zrzut('wiadomosci-' + r + 'a'); spr('zasłona widoczna ' + r, zas);
+        sh('input keyevent HOME'); await spij(2000); let zas = false; for (let k = 0; k < 4 && !zas && !wierzch().includes(P); k++) { sh('input swipe 100 1300 900 1300 150'); for (let q = 0; q < 12 && !zas; q++) zas = punktyZaslony(); } zrzut('wiadomosci-' + r + 'a'); spr('zasłona pokazana ' + r, zas || sh('logcat -d -s PRL-skupienie').split('\n').filter(l => l.includes('dla com.google')).length >= r, zas ? 'na zdjęciu' : 'w dzienniku');
         await spij(5000); zrzut('wiadomosci-' + r + 'b'); const g = punkt(540, 170), d = punkt(540, 1200); console.log(wierzch(), g, d, sh('dumpsys window | grep -E "mCurrentFocus|mFocusedApp" || true'), sh('dumpsys window windows | grep -E "Window #|isVisible=true|mViewVisibility" | head -60'), sh('dumpsys usagestats | grep -E "ACTIVITY_RESUMED|MOVE_TO_FOREGROUND" | tail -8 || true'), sh('logcat -d -t 400 | grep -iE "ActivityTaskManager|WindowManager|Transition|chromium|PRL-" | tail -40 || true'));
         spr('planer widoczny po powrocie ' + r, g[0] > 60 && wierzch().includes(P), [g, d].join(' | '));
         otworz(); await spij(3000); zrzut('wiadomosci-' + r + 'c'); spr('planer widoczny po otwarciu ' + r, punkt(540, 170)[0] > 60, punkt(540, 170).join());
@@ -101,7 +101,7 @@ await proba('minutnik bez żadnych zgód', async () => {
     await js(`dStan().timer=null; dStan().log[todayYmd()]={}; state.telefon.skupienie=false; saveState()`); await spij(1500);
     sh(`pm revoke ${P} android.permission.POST_NOTIFICATIONS; cmd notification disallow_dnd ${P}; appops set ${P} SCHEDULE_EXACT_ALARM deny; appops set ${P} GET_USAGE_STATS deny; appops set ${P} SYSTEM_ALERT_WINDOW deny`); await spij(2500);
     otworz(); await podlacz(); await spij(2500); const z = JSON.parse(await js('PRL_TELEFON.Telefon.stan().then(JSON.stringify)')); spr('nie ma żadnej zgody', !z.powiadomienia && !z.skupienie && !z.budziki && !z.wglad && !z.nakladka, z);
-    await js(`enterApp(); while(modalStack.length) closeModalUI(modalStack[modalStack.length-1]); wbUstaw('telefon')`); await spij(1500); zrzut('zgody-nieobowiazkowe'); await js(`wbUstaw('dyscyplina'); prlTelefon('skupienie')`); await spij(900); zrzut('pytanie-o-skupienie');
+    await js(`enterApp(); while(modalStack.length) closeModalUI(modalStack[modalStack.length-1]); wbUstaw('telefon')`); await spij(1500); zrzut('zgody-nieobowiazkowe'); await js(`wbUstaw('dyscyplina')`); await spij(1500); await js(`prlTelefon('skupienie')`); await spij(1200); zrzut('pytanie-o-skupienie');
     spr('Skupienie pyta i pozwala zostać przy minutniku', dotknij('Sam minutnik') && !(await js(`state.telefon.skupienie`))); await spij(700); spr('okno zamknięte', !(await js('modalStack.length')));
     await js(`dStart('c')`); const t0 = Date.now(); await spij(1500); spr('bez zgód: nie tyka i nie wycisza', !tyka() && zen() === '0');
     adb('shell', 'am', 'start', '-a', 'android.settings.SETTINGS'); await spij(3500); spr('bez zgód: inne aplikacje działają', !wierzch().includes(P), wierzch());

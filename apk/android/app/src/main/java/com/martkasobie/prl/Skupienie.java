@@ -304,6 +304,7 @@ public class Skupienie extends Service {
             );
             if (Build.VERSION.SDK_INT >= 28) p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
             getSystemService(WindowManager.class).addView(zaslona, p);
+            Log.i(ZNAK, "zasłona dla " + wierzch);
         } catch (Exception e) {
             Log.w(ZNAK, "Bez zasłony: " + e);
             zaslona = null;

@@ -17,6 +17,10 @@ window.PRL_TELEFON = { Telefon, LocalNotifications, LiveUpdate }; // podgląd pr
 
 const ust = () => { const u = state.telefon = state.telefon || {}; return Object.assign(u, { syrena: true, godz: '17:00', nawyki: true, skupienie: false, tykaj: true, blokada: true, ...u, widzety: { meldunek: 'maszynopis', dyscyplina: 'maszynopis', ...(u.widzety || {}) } }); };
 
+// pieczątki mają dźwięk, ale poza tym strona nie trzyma otwartego głośnika; playSound sam go budzi
+const cichaStrona = () => { try { if (audioCtx.state === 'running') audioCtx.suspend(); } catch (e) {} };
+gotowe.then(() => setTimeout(cichaStrona, 1500)); document.addEventListener('visibilitychange', () => { if (document.hidden) cichaStrona(); });
+
 // ---------- MINUTNIK, SKUPIENIE ----------
 let minKlucz = null;
 async function minutnik() {
