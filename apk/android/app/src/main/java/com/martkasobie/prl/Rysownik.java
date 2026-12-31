@@ -158,7 +158,7 @@ final class Rysownik {
         for (int i = 0; p != null && i < p.length(); i++) {
             JSONObject f = p.optJSONObject(i);
             Napis n = t.napisy.get(f.optString("id"));
-            if (n != null && !n.tekst.isEmpty()) napis(c, k, f, n);
+            if (n != null && !n.tekst.isEmpty()) napis(c, k, wolne(o, p, f, t), n);
         }
         JSONObject cf = o.optJSONObject("cyf"), ta = o.optJSONObject("tarcza");
         if (podglad && ta != null) {
@@ -175,6 +175,27 @@ final class Rysownik {
         }
         if (podglad && o.has("nakl")) wklej(c, k, "w_" + styl + "_n", calosc);
         return b;
+    }
+
+    /** Zadanie nie może wejść na „i jeszcze 2” ani na przycisk plusa w tym samym wierszu: wtedy ma mniej miejsca. */
+    private static JSONObject wolne(JSONObject o, JSONArray pola, JSONObject f, Widzet.Tresc t) {
+        String id = f.optString("id");
+        if (!id.matches("z\\d") || !(f.optDouble("mx") > 0) || "klapki".equals(f.optString("f"))) return f;
+        double x = f.optDouble("x"), y = f.optDouble("y"), mx = f.optDouble("mx"), kon = x + mx;
+        Napis w = t.napisy.get("wiecej");
+        for (int i = 0; w != null && !w.tekst.isEmpty() && i < pola.length(); i++) {
+            JSONObject g = pola.optJSONObject(i);
+            if ("wiecej".equals(g.optString("id")) && Math.abs(g.optDouble("y") - y) < 8 && !"end".equals(g.optString("a"))) kon = Math.min(kon, (g.has("box") ? g.optJSONArray("box").optDouble(0) : g.optDouble("x")) - 8);
+        }
+        JSONArray q = o.optJSONArray("plus");
+        if (q != null && q.optDouble(0) > x && y > q.optDouble(1) && y - f.optDouble("fs") * .7 < q.optDouble(1) + q.optDouble(3)) kon = Math.min(kon, q.optDouble(0) - 8);
+        if (kon >= x + mx) return f;
+        if ("tasma".equals(f.optString("f"))) kon -= 9; // papier taśmy wystaje poza napis
+        try {
+            return new JSONObject(f.toString()).put("mx", kon - x);
+        } catch (Exception e) {
+            return f;
+        }
     }
 
     static int kolor(String s) {
