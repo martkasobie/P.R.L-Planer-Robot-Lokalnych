@@ -196,8 +196,8 @@ public class TelefonPlugin extends Plugin {
             WebView w = getBridge().getWebView();
             w.requestFocus();
             WindowCompat.getInsetsController(getActivity().getWindow(), w).show(WindowInsetsCompat.Type.ime());
+            call.resolve();
         });
-        call.resolve();
     }
 
     @PluginMethod

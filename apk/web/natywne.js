@@ -103,7 +103,10 @@ async function otworz(cel) {
     while (modalStack.length) { const przed = modalStack.length; const id = modalStack[przed - 1]; if (id === 'archive-fullscreen') exitArchive(); else closeModalUI(id); if (modalStack.length >= przed) break; }
     if (cel === 'notatka') { openModalUI('archive-fullscreen'); createNewNoteMobile(); return; }
     wbUstaw(['kuchnia', 'dyscyplina', 'gazeta', 'kalendarz'].includes(cel) ? cel : cel === 'stop' ? 'dyscyplina' : 'dzis');
-    if (cel === 'zadanie') { const t = document.getElementById('task-input'); const pole = () => { t.scrollIntoView({ block: 'center' }); t.focus(); cicho(Telefon.klawiatura()); }; pole(); setTimeout(pole, 450); }
+    if (cel === 'zadanie') { const t = document.getElementById('task-input'); let ile = 0;
+        // cofanie historii po zmianie działu zdejmuje zaznaczenie z opóźnieniem, więc przez chwilę pilnujemy pola
+        const pole = () => { if (wbWidok !== 'dzis' || modalStack.length) return; if (!ile || document.activeElement !== t) { t.scrollIntoView({ block: 'center' }); t.focus(); cicho(Telefon.klawiatura().then(() => { if (document.activeElement !== t) t.focus(); })); } if (++ile < 9) setTimeout(pole, 280); };
+        t.addEventListener('pointerdown', () => { ile = 99; }, { once: true }); pole(); }
     if (cel === 'stop' && state.dysc && state.dysc.timer) dStop();
 }
 async function odbierz() {

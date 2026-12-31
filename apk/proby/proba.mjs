@@ -70,8 +70,20 @@ await proba('pełne skupienie', async () => {
     const dot = dotknij('Wyłącz alarm|WYŁĄCZ ALARM'); await spij(1500); sh('cmd statusbar collapse'); spr('przycisk wyłącza alarm', dot && !sh('dumpsys notification --noredact').includes('CZAS MINĄŁ'), String(dot));
     otworz(); await podlacz(); await spij(1500); const w = await js(`JSON.stringify([state.dysc.timer,dWpis(todayYmd(),'p')])`); spr('nawyk zaliczony, czas już nie leci', JSON.parse(w)[0] === null && JSON.parse(w)[1]?.min <= 2, w); zrzut('po-czasie');
 });
+// strona wiadomości po lewej od ekranu głównego: planer ma wrócić i być widoczny
+const punkt = (x, y) => { const b = execFileSync('adb', ['exec-out', 'screencap'], { maxBuffer: 1 << 26 }), w = b.readUInt32LE(0), h = b.readUInt32LE(4), od = b.length - w * h * 4, i = od + (y * w + x) * 4; return [b[i], b[i + 1], b[i + 2]]; };
+await proba('blokada z ekranu głównego', async () => {
+    otworz(); await spij(800); await js(`dStan().log[todayYmd()]={}; dStart('b')`); await spij(1500);
+    for (let r = 1; r <= 2; r++) {
+        sh('input keyevent HOME'); await spij(2000); sh('input swipe 100 1300 900 1300 150'); await spij(1500); zrzut('wiadomosci-' + r + 'a'); console.log('po przesunięciu:', wierzch()); if (r === 2) { sh('input swipe 100 1300 900 1300 150'); }
+        await spij(5000); zrzut('wiadomosci-' + r + 'b'); const g = punkt(540, 170), d = punkt(540, 1200); console.log(wierzch(), g, d, sh('dumpsys window | grep -E "mCurrentFocus|mFocusedApp" || true'), sh('dumpsys window windows | grep -E "Window #|isVisible=true|mViewVisibility" | head -60'), sh('dumpsys usagestats | grep -E "ACTIVITY_RESUMED|MOVE_TO_FOREGROUND" | tail -8 || true'), sh('logcat -d -t 400 | grep -iE "ActivityTaskManager|WindowManager|Transition|chromium|PRL-" | tail -40 || true'));
+        spr('planer widoczny po powrocie ' + r, g[0] > 60 || !wierzch().includes(P), [g, d].join(' | '));
+        otworz(); await spij(3000); zrzut('wiadomosci-' + r + 'c'); spr('planer widoczny po otwarciu ' + r, punkt(540, 170)[0] > 60, punkt(540, 170).join());
+    }
+    await js(`dStop()`); await spij(1500);
+});
 await proba('minutnik bez skupienia', async () => {
-    await js(`prlTelefon('skupienie')`); await spij(500); await js(`dStart('c')`); await spij(1500); spr('bez skupienia: bez ciszy, blokady i tykania', zen() === '0' && !usluga() && !tyka());
+    await js(`prlTelefon('skupienie')`); await spij(500); await js(`dStart('c')`); await spij(1500); spr('bez skupienia: bez ciszy, blokady i tykania', zen() === '0' && !usluga() && !tyka(), [zen(), usluga(), tyka(), await js(`JSON.stringify([state.telefon.skupienie,state.dysc.timer])`)].join()); if (usluga()) { await spij(3000); console.log('usługa po 3 s:', usluga(), sh(`dumpsys activity services ${P} | head -40`)); }
     sh('input keyevent HOME'); await spij(1500); sh(`am kill ${P}`); await spij(1500); console.log('proces po zamknięciu:', (() => { try { return sh(`pidof ${P}`); } catch (e) { return ''; } })() || 'zamknięty');
     let po = false; for (let i = 0; i < 45 && !po; i++) { await spij(2000); po = sh('dumpsys notification --noredact').includes('CZAS MINĄŁ'); } spr('alarm przy zamkniętej aplikacji', po);
     otworz(); await podlacz(); await spij(2000); const w = await js(`JSON.stringify([state.dysc.timer,dWpis(todayYmd(),'c')])`); spr('zaliczone po otwarciu', JSON.parse(w)[0] === null && JSON.parse(w)[1]?.min === 1, w);
