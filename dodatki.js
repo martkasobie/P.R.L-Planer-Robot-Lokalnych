@@ -912,7 +912,7 @@ function renderGazetaSkrot() {
           <div class="gs-kol"><div><h3 class="gs-nag${dl > 125 ? ' s3' : dl > 85 ? ' s2' : ''}">${nag}</h3><svg class="gs-kreska" viewBox="0 0 190 9" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5.500Q80 1 188 2.500Q116 3.500 56 8"/></svg></div>
             <div class="gs-ryc"><img src="grafika/gaz-${a1 ? gazetaRycina(a1) : 'technika'}.png" alt=""><small>Rys. redakcja</small></div></div>
           <div class="gs-lam" aria-hidden="true">${lam}</div></div>
-        ${wszystko ? `<svg class="gs-rog" viewBox="0 0 35 35" aria-hidden="true"><defs><linearGradient id="gs-rg" x1="1" y1="0" x2="0" y2="1"><stop offset=".48" stop-color="#8f7d5b"/><stop offset=".62" stop-color="#d3c6a6"/><stop offset="1" stop-color="#efe6d0"/></linearGradient></defs><path d="M0 0L35 35H7Q0 35 0 28Z" fill="url(#gs-rg)" stroke="#8d7b58" stroke-width=".6"/></svg>` : ''}</div>
+        ${wszystko ? `<svg class="gs-rog" viewBox="0 0 35 35" aria-hidden="true"><defs><linearGradient id="gs-rg" x1="1" y1="0" x2="0" y2="1"><stop offset=".48" stop-color="#8f7d5b"/><stop offset=".62" stop-color="#d3c6a6"/><stop offset="1" stop-color="#efe6d0"/></linearGradient></defs><path d="M-2.500 2L34 38H4Q-3 38 -3 31Z" fill="#28190a" opacity=".22"/><path d="M-1.200 1L34.500 36.500H5.500Q-1.500 36.500 -1.500 29.500Z" fill="#28190a" opacity=".28"/><path d="M0 0L35 35H7Q0 35 0 28Z" fill="url(#gs-rg)" stroke="#8d7b58" stroke-width=".6"/></svg>` : ''}</div>
         <div class="gs-dol"><span class="gs-portfel"><img src="moneta-1zl.png" alt=""><span>Portfel: <b class="gz-saldo">${zl(portfel())}</b><small>${info}</small></span></span><span class="gz-btn">Czytaj gazetę</span></div>`;
 }
 function gazetaStrona(k) {
