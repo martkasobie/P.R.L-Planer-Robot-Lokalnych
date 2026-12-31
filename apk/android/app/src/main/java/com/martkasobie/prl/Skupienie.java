@@ -44,7 +44,7 @@ import java.util.Set;
 /**
  * Pełne skupienie na czas minutnika: tyka zegar (także przy zgaszonym ekranie), a otwarcie innej aplikacji zawraca do planera.
  * Zawsze wolno zadzwonić, odebrać rozmowę i wyłączyć budzik. Kończy się samo razem z minutnikiem albo po naciśnięciu Stop.
- * Ta sama usługa pilnuje zwykłego minutnika, gdy ktoś nie dał telefonowi żadnych zgód: wtedy nie tyka i niczego nie blokuje, tylko dzwoni na koniec.
+ * Ta sama usługa pilnuje zwykłego minutnika: wtedy nie tyka i niczego nie blokuje, tylko dzwoni na koniec.
  */
 public class Skupienie extends Service {
 
@@ -59,6 +59,8 @@ public class Skupienie extends Service {
     private final Set<String> wolno = new HashSet<>();
     private AudioTrack zegar;
     private MediaPlayer alarm;
+    /** Głośność budzika sprzed alarmu, -1 gdy jej nie ruszaliśmy. */
+    private int glosnosc = -1;
     private PowerManager.WakeLock czuwanie;
     private View zaslona;
     private TextView zostalo;
@@ -79,7 +81,10 @@ public class Skupienie extends Service {
         if (dziala != null) dziala.stopSelf();
     }
 
-    /** Alarm bez powiadomienia: dzwoni w kółko przez minutę albo do dotknięcia aplikacji. Zwraca false, gdy usługa nie działa. */
+    /**
+     * Alarm dzwoni w kółko przez minutę albo do wyłączenia. Gra jak budzik, więc słychać go także przy wyciszonym telefonie.
+     * Zwraca false, gdy usługa nie działa.
+     */
     static boolean dzwon() {
         Skupienie s = dziala;
         if (s == null) return false;
@@ -89,7 +94,9 @@ public class Skupienie extends Service {
         if (s.alarm != null) return true;
         try {
             s.alarm = MediaPlayer.create(s, R.raw.dzwonek, Minutnik.ALARM, s.getSystemService(AudioManager.class).generateAudioSessionId());
+            s.alarm.setWakeMode(s, PowerManager.PARTIAL_WAKE_LOCK);
             s.alarm.setLooping(true);
+            s.podglosnij();
             s.alarm.start();
             s.getSystemService(Vibrator.class).vibrate(VibrationEffect.createWaveform(new long[] { 0, 400, 200, 400, 200, 800, 1000 }, 0), Minutnik.ALARM);
         } catch (Exception e) {
@@ -108,7 +115,28 @@ public class Skupienie extends Service {
         if (dziala != null && dziala.alarm != null) dziala.stopSelf();
     }
 
+    /** Budzik ściszony do zera milczałby razem z telefonem: na czas alarmu głośniej, potem jak było. */
+    private void podglosnij() {
+        AudioManager a = getSystemService(AudioManager.class);
+        int jest = a.getStreamVolume(AudioManager.STREAM_ALARM), ma = Math.round(a.getStreamMaxVolume(AudioManager.STREAM_ALARM) * .7f);
+        if (jest >= ma) return;
+        try {
+            a.setStreamVolume(AudioManager.STREAM_ALARM, ma, 0);
+            glosnosc = jest;
+        } catch (SecurityException e) {
+            Log.w(ZNAK, "Głośność budzika bez zmian: " + e);
+        }
+    }
+
     private void zamilknij() {
+        if (glosnosc >= 0) {
+            try {
+                getSystemService(AudioManager.class).setStreamVolume(AudioManager.STREAM_ALARM, glosnosc, 0);
+            } catch (SecurityException e) {
+                // zostaje głośniej
+            }
+            glosnosc = -1;
+        }
         if (alarm == null) return;
         try {
             getSystemService(Vibrator.class).cancel();

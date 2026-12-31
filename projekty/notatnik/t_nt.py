@@ -1,0 +1,33 @@
+import sys; sys.path.insert(0,'/tmp')
+from nav import *; from arw import D
+from PIL import Image
+ok=lambda n,w,x='': print('OK ' if w else 'ZLE',n,x)
+with sync_playwright() as p:
+    b=p.chromium.launch(); O=dict(viewport={'width':393,'height':800},device_scale_factor=2,is_mobile=True,has_touch=True)
+    pg=strona(b,**O); wejdz(pg); pg.evaluate(D); pg.evaluate("state.notes.forEach((n,i)=>{n.waz=i==0||i==2}); renderPinnedNote(); renderArchiveFolders(); renderArchiveNotes(); saveState()")
+    pg.click('.szuflada'); pg.wait_for_timeout(700); pg.screenshot(path='/tmp/n1.png')
+    ok('zakładki tylko przy ważnych',pg.evaluate("document.querySelectorAll('#archive-notes-list .nt-zak').length")==2); ok('bez kwadracików',pg.locator('.note-checkbox').count()==0)
+    pg.click('.nt-kart'); pg.wait_for_timeout(600); pg.screenshot(path='/tmp/n2.png'); pg.click('text=PRZEPISY'); pg.wait_for_timeout(500); ok('teczka',pg.locator('.nt-w').count()==2)
+    pg.click('.nt-nowe'); pg.wait_for_timeout(400); ok('nowa w otwartej teczce',pg.evaluate("document.getElementById('note-folder-select').value")=='f2')
+    pg.fill('#note-title-input','Kompot z rabarbaru'); pg.fill('#note-tags-input','#lato'); pg.click('#note-editor'); pg.keyboard.type('Rabarbar pokroić, cukier, goździk.'); pg.keyboard.press('Enter'); pg.keyboard.type('Gotować kwadrans.'); pg.click('#note-waz'); pg.wait_for_timeout(300); pg.screenshot(path='/tmp/n3.png')
+    pg.click('.nt-zapisz'); pg.wait_for_timeout(600); n=pg.evaluate("state.notes[0]"); ok('zapisana i ważna',n['waz'] and n['folderId']=='f2' and n['title']=='Kompot z rabarbaru',n['date']); ok('edytor bez okna',pg.evaluate("modalStack.join()")=='archive-fullscreen,archive-folder',pg.evaluate("modalStack.join()"))
+    pg.click('.nt-w >> nth=0'); pg.wait_for_timeout(600); pg.screenshot(path='/tmp/n4.png'); ok('czytanie 1 z 3',pg.inner_text('#viewer-nr')=='1 z 3',pg.inner_text('#viewer-nr')); pg.click('#viewer-next'); pg.wait_for_timeout(300); ok('następna',pg.inner_text('#viewer-title').lower()=='sernik babci zosi',pg.inner_text('#viewer-title')); pg.screenshot(path='/tmp/n5.png')
+    pg.click('#viewer-waz-btn'); ok('zdjęcie zakładki',not pg.evaluate("state.notes.find(n=>n.id==1).waz") and pg.evaluate("document.getElementById('viewer-waz').hidden")); pg.click('#viewer-waz-btn')
+    pg.click('#viewer-pin'); ok('przypięta',pg.evaluate("state.pinnedNoteIds.includes(1)") and pg.inner_text('#viewer-pin').lower()=='odepnij')
+    pg.click('.nt-czyn button:nth-child(3)'); pg.wait_for_timeout(600); ok('edycja z czytania',pg.input_value('#note-title-input')=='Sernik babci Zosi' and pg.evaluate("document.getElementById('note-waz').classList.contains('on')"),pg.evaluate('modalStack.join()')); pg.screenshot(path='/tmp/n6.png')
+    pg.click('#btn-cancel-edit'); pg.wait_for_timeout(500); pg.fill('#note-title-input','') if pg.locator('#pane-editor.active-pane').count() else None
+    pg.evaluate("history.back()"); pg.wait_for_timeout(600); ok('wstecz: z teczki do wszystkich',pg.locator('.nt-w').count()==8,pg.locator('.nt-w').count())
+    pg.click('#nt-zniszcz'); pg.wait_for_timeout(200); ok('kwadraciki po Zniszcz',pg.locator('.note-checkbox').count()==8); pg.click('.nt-w >> nth=7'); pg.click('.nt-w >> nth=6'); ok('licznik',pg.inner_text('#nt-zniszcz').lower()=='zniszcz (2)',pg.inner_text('#nt-zniszcz')); pg.screenshot(path='/tmp/n7.png')
+    pg.click('#nt-zniszcz'); pg.wait_for_timeout(300); pg.click('#confirm-ok-btn'); pg.wait_for_timeout(500); ok('zniszczone',pg.evaluate('state.notes.length')==6 and pg.locator('.note-checkbox').count()==0)
+    pg.fill('#note-search','goździk'); pg.wait_for_timeout(300); ok('szukanie po treści',pg.locator('.nt-w').count()==1,pg.locator('.nt-w').count()); pg.fill('#note-search','')
+    pg.click('.nt-wyj'); pg.wait_for_timeout(500); pg.evaluate("document.querySelector('.pinned-paper').click()"); pg.wait_for_timeout(500); ok('z tablicy: kartki przypięte',pg.inner_text('#viewer-nr')=='1 z 2',pg.inner_text('#viewer-nr'))
+    pg.click('.nt-czyn button:nth-child(4)'); pg.wait_for_timeout(400); pg.click('#confirm-ok-btn'); pg.wait_for_timeout(500); ok('zniszczenie z czytania',pg.evaluate('state.notes.length')==5 and not pg.evaluate('modalStack.length'))
+    ok('bez błędów',not pg.errs,pg.errs); pg.context.close()
+    pg=strona(b,**O); wejdz(pg,noc=True); pg.evaluate(D); pg.evaluate("state.notes.forEach((n,i)=>{n.waz=i==0||i==2}); renderArchiveFolders(); renderArchiveNotes(); openModalUI('archive-fullscreen')"); pg.wait_for_timeout(600); pg.screenshot(path='/tmp/m1.png'); pg.evaluate("loadNoteForEdit(1)"); pg.wait_for_timeout(500); pg.screenshot(path='/tmp/m2.png'); pg.evaluate("goBackFromEditor();viewNoteInternal(1)"); pg.wait_for_timeout(500); pg.screenshot(path='/tmp/m3.png'); pg.context.close()
+    for noc in (0,1):
+        pg=strona(b,**O); wejdz(pg,noc=bool(noc)); from sk import DS; pg.evaluate(DS); pg.evaluate("renderSelfCriticismHistory();renderKartki()"); pg.screenshot(path=f'/tmp/q{noc}1.png')
+        for k,w in ((2,'samokrytyka'),(3,'kartka')): pg.evaluate(f"wbPokaz('{w}')"); pg.wait_for_timeout(500); pg.screenshot(path=f'/tmp/q{noc}{k}.png')
+        pg.context.close()
+    pg=strona(b,viewport={'width':1280,'height':800}); wejdz(pg); pg.evaluate(D); pg.evaluate("renderArchiveFolders(); renderArchiveNotes(); openModalUI('archive-fullscreen'); loadNoteForEdit(1)"); pg.wait_for_timeout(600); pg.screenshot(path='/tmp/w1.png'); b.close()
+def pl(fs,o): S=Image.new('RGB',(len(fs)*400,800)); [S.paste(Image.open(f'/tmp/{f}.png').convert('RGB').resize((393,800)),(i*400,0)) for i,f in enumerate(fs)]; S.save(o)
+pl(['n1','n2','n3','n4','n5'],'/tmp/A1.png'); pl(['n7','m1','m2','m3'],'/tmp/A2.png'); pl(['q01','q02','q03','q11','q12','q13'],'/tmp/A3.png')

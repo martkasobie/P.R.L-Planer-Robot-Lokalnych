@@ -5,11 +5,8 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.LinearGradient;
 import android.graphics.Paint;
-import android.graphics.Rect;
 import android.graphics.RectF;
-import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.text.TextPaint;
 import android.text.TextUtils;
@@ -27,9 +24,6 @@ import org.json.JSONObject;
  */
 final class Rysownik {
 
-    /** Szerokość jednego bębenka razem z przerwą. */
-    private static final float KROK = 19.5f;
-
     private static JSONObject opis;
     private static Typeface[] kroje;
     private static final Pattern RGB = Pattern.compile("rgba?\\((\\d+), (\\d+), (\\d+)");
@@ -45,7 +39,7 @@ final class Rysownik {
                 opis = new JSONObject(new String(o.toByteArray(), StandardCharsets.UTF_8));
             }
             JSONObject s = opis.optJSONObject(styl);
-            if (s == null) s = opis.getJSONObject("maszynopis");
+            if (s == null) throw new IllegalArgumentException("nie ma takiego wyglądu");
             return s.getJSONObject(klucz);
         } catch (Exception e) {
             throw new IllegalStateException("Brak opisu widżetu " + styl + "/" + klucz, e);
@@ -104,26 +98,6 @@ final class Rysownik {
         return p;
     }
 
-    /**
-     * Tykające cyfry rysuje ekran główny, a on zna tylko czcionki systemu. Bierzemy więc systemową o równej szerokości
-     * znaków: maszynową, a gdyby telefon jej nie miał, zwykłą. Stojące cyfry malujemy tą samą.
-     */
-    static boolean maszynowa() {
-        Paint p = new Paint();
-        p.setTypeface(Typeface.create("serif-monospace", Typeface.NORMAL));
-        p.setTextSize(100);
-        float a = p.measureText("0");
-        return Math.abs(a - p.measureText(":")) < .5f && Math.abs(a - p.measureText("1")) < .5f;
-    }
-
-    static Paint pismoZegara(float fs) {
-        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
-        p.setTypeface(Typeface.create(maszynowa() ? "serif-monospace" : "monospace", Typeface.NORMAL));
-        p.setFakeBoldText(true);
-        p.setTextSize(fs);
-        return p;
-    }
-
     /** Jeden napis: treść i znaczniki, których nie da się odczytać z opisu. */
     static final class Napis {
 
@@ -151,7 +125,6 @@ final class Rysownik {
         k.scale(skala, skala);
         RectF calosc = new RectF(0, 0, sz, wy);
         wklej(c, k, "w_" + styl + "_" + t.klucz, calosc);
-        if (t.cyfry != null && o.has("beb")) bebenki(k, o.optJSONArray("beb"), t.cyfry);
         JSONArray r = o.optJSONArray("rys");
         for (int i = 0; r != null && i < r.length(); i++) Rysunki.maluj(c, k, r.optJSONObject(i), t);
         JSONArray p = o.optJSONArray("pola");
@@ -211,9 +184,8 @@ final class Rysownik {
         p.setTextSize(fs);
         p.setLetterSpacing((float) f.optDouble("ls"));
         kreska(p, f);
-        p.setColor(n.zrobione ? 0xFF6D655A : "iksy".equals(forma) || "kres".equals(forma) || "kwn".equals(forma) ? 0xFF1F1B18 : kolor(f.optString("k")));
-        boolean kratka = ("kw".equals(forma) && !n.tekst.startsWith("\u0001")) || "kwn".equals(forma);
-        String t = n.tekst.startsWith("\u0001") ? n.tekst.substring(1) : n.tekst;
+        p.setColor(n.zrobione ? 0xFF6D655A : kolor(f.optString("k")));
+        String t = n.tekst;
         if (f.has("sw")) p.setShadowLayer(3, 0, 0, kolor(f.optString("sw")));
         if ("klapki".equals(forma)) {
             Rysunki.klapki(k, f, t.toUpperCase(Widzet.PL), p);
@@ -233,8 +205,7 @@ final class Rysownik {
         }
         if ("strz".equals(forma)) Rysunki.strzalka(k, (float) f.optDouble("x") - 14, (float) f.optDouble("y") - 10, p.getColor());
         if ("tasma".equals(forma)) t = t.toUpperCase(Widzet.PL);
-        float odst = kratka ? fs * 1.22f : 0;
-        if (mx > 0) t = TextUtils.ellipsize(t, p, mx - odst, TextUtils.TruncateAt.END).toString();
+        if (mx > 0) t = TextUtils.ellipsize(t, p, mx, TextUtils.TruncateAt.END).toString();
         float szer = p.measureText(t);
         if ("tasma".equals(forma)) {
             JSONArray q = f.optJSONArray("box");
@@ -251,75 +222,11 @@ final class Rysownik {
         k.rotate((float) f.optDouble("r"));
         String wyr = f.optString("a");
         float x = sr > 0 ? (sr - szer) / 2 : "middle".equals(wyr) ? -szer / 2 : "end".equals(wyr) ? -szer : 0;
-        if (kratka) {
-            float a = fs * .72f;
-            Paint r = new Paint(Paint.ANTI_ALIAS_FLAG);
-            r.setStyle(Paint.Style.STROKE);
-            r.setStrokeWidth(1.4f);
-            r.setColor(p.getColor());
-            k.drawRect(.7f, -a + .7f, a - .7f, -.7f, r);
-            if (n.zrobione) {
-                r.setColor(0xFFA32020);
-                r.setStrokeWidth(1.8f);
-                k.drawLine(2.2f, -a + 2.2f, a - 2.2f, -2.2f, r);
-                k.drawLine(2.2f, -2.2f, a - 2.2f, -a + 2.2f, r);
-            }
-            x += odst;
-        }
         k.drawText(t, x, 0, p);
-        if (n.zrobione && "iksy".equals(forma)) {
-            p.setTypeface(kroj(c, false, true));
-            p.setColor(0xFF1F1B18);
-            StringBuilder iks = new StringBuilder();
-            for (int i = 0; i < t.length(); i++) iks.append('x');
-            k.drawText(iks.toString(), x, .5f, p);
-        } else if (n.zrobione && !"bez".equals(forma)) {
+        if (n.zrobione) {
             p.setStrokeWidth(1.1f);
             k.drawLine(x, -fs * .24f, x + szer, -fs * .24f, p);
         }
         k.restore();
-    }
-
-    /** Wymiary bębenków: x, y pierwszej cyfry, krok, szerokość i wysokość, wielkość pisma, linia pisma. */
-    static float[] uklad(JSONArray q, int ile) {
-        float x = (float) (q.optDouble(0) + q.optDouble(4, 0)), y = (float) q.optDouble(1), h = (float) q.optDouble(3);
-        float krok = 5 * KROK / ile;
-        Paint p = pismoZegara(1000);
-        float fs = krok / p.measureText("0") * 1000; // cyfry zajmują dokładnie jeden bębenek
-        Rect r = new Rect();
-        p.getTextBounds("0", 0, 1, r);
-        return new float[] { x + 3, y + 3, krok, krok - 1.5f, h, fs, y + 3 + h / 2 - (r.top + r.bottom) / 2f * fs / 1000 };
-    }
-
-    private static void bebenki(Canvas k, JSONArray q, String cyfry) {
-        int ile = cyfry.length();
-        float[] u = uklad(q, ile);
-        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        RectF r = new RectF(u[0] - 3, u[1] - 3, u[0] + ile * u[2] + 1.5f, u[1] + u[4] + 3);
-        p.setColor(0xFF1C1917);
-        p.setShadowLayer(2.5f, 0, 1, 0x80000000);
-        k.drawRoundRect(r, 3, 3, p);
-        p.clearShadowLayer();
-        p.setStyle(Paint.Style.STROKE);
-        p.setColor(0xFF57524C);
-        r.inset(.5f, .5f);
-        k.drawRoundRect(r, 3, 3, p);
-        p.setStyle(Paint.Style.FILL);
-        float[] gdzie = { 0, .32f, .5f, .68f, 1 };
-        int[][] barwy = {
-            { 0xFF8D8675, 0xFFF7F1E3, 0xFFFFFAF0, 0xFFEFE7D4, 0xFF8D8675 },
-            { 0xFF5F594C, 0xFFC9C1AE, 0xFFD6CEBB, 0xFFBEB59F, 0xFF5F594C },
-            { 0xFF470D0D, 0xFF94211F, 0xFFA32826, 0xFF8C1C1C, 0xFF470D0D }
-        };
-        Paint pt = pismoZegara(u[5]);
-        for (int i = 0; i < ile; i++) {
-            int rodz = i >= ile - 2 ? 2 : (ile - i) % 3 == 0 ? 1 : 0; // dwukropki stoją co trzecie miejsce od końca
-            float x = u[0] + i * u[2];
-            p.setShader(new LinearGradient(0, u[1], 0, u[1] + u[4], barwy[rodz], gdzie, Shader.TileMode.CLAMP));
-            k.drawRoundRect(x, u[1], x + u[3], u[1] + u[4], 1, 1, p);
-            String z = String.valueOf(cyfry.charAt(i));
-            pt.setColor(rodz == 2 ? 0xFFF7F1E3 : 0xFF1C1917);
-            if (!" ".equals(z)) k.drawText(z, x + (u[3] - pt.measureText(z)) / 2, u[6], pt);
-        }
     }
 }

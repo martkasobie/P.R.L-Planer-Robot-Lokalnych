@@ -15,7 +15,7 @@ const cicho = p => p.catch(e => console.warn('telefon:', e && e.message || e));
 const gotowe = new Promise(r => { const t = setInterval(() => { if (typeof stateLoaded !== 'undefined' && stateLoaded) { clearInterval(t); r(); } }, 50); });
 window.PRL_TELEFON = { Telefon, LocalNotifications, LiveUpdate }; // podgląd przy szukaniu usterek
 
-const ust = () => { const u = state.telefon = state.telefon || {}; return Object.assign(u, { syrena: true, godz: '17:00', nawyki: true, skupienie: false, tykaj: true, blokada: true, ...u, widzety: { meldunek: 'maszynopis', dyscyplina: 'maszynopis', ...(u.widzety || {}) } }); };
+const ust = () => { const u = state.telefon = state.telefon || {}; return Object.assign(u, { syrena: true, godz: '17:00', nawyki: true, skupienie: false, tykaj: true, blokada: true, ...u, widzety: { meldunek: 'kwity', dyscyplina: 'n2', ...(u.widzety || {}) } }); };
 
 // pieczątki mają dźwięk, ale poza tym strona nie trzyma otwartego głośnika; playSound sam go budzi
 const cichaStrona = () => { try { if (audioCtx.state === 'running') audioCtx.suspend(); } catch (e) {} };
@@ -186,14 +186,15 @@ async function nowosci(recznie) {
 // ---------- STRONA "TELEFON" W USTAWIENIACH ----------
 let zgody = {}, wlaczanie = null; // zgoda, po którą właśnie poszliśmy do ustawień
 const ZGODY_SKUPIENIA = [['skupienie', 'Nie przeszkadzać', 'żeby w czasie Skupienia nie przychodziły powiadomienia'], ['wglad', 'Dostęp do danych o użyciu', 'żeby Skupienie wiedziało, że otwierasz inną aplikację'], ['nakladka', 'Wyświetlanie nad innymi aplikacjami', 'żeby Skupienie mogło ją zasłonić i wrócić do planera']];
-const STYLE = [['maszynopis', 'Maszynopis z kalką'], ['kwity', 'Telegram i bilety'], ['szafa', 'Szafa kartotekowa'], ['szuflada', 'Drewniana szuflada']];
 const WIDZETY = [
-    ['meldunek', 'Meldunek dnia', 'zadania, obiad i nawyki na dziś', [...STYLE, ['d3', 'Tablica odjazdów'], ['d4b', 'Telewizor']]],
-    ['dyscyplina', 'Dyscyplina', 'nawyki i minutnik', [...STYLE, ['b2', 'Radiobudzik'], ['b5', 'Świecące cyfry'], ['k2', 'Minutnik jajko'], ['k4', 'Minutnik stołowy'], ['n2', 'Zegarek w etui']]]
+    ['meldunek', 'Meldunek dnia', 'zadania, obiad i nawyki na dziś', [['kwity', 'Telegram'], ['d3', 'Tablica odjazdów'], ['d4b', 'Telewizor']]],
+    ['dyscyplina', 'Dyscyplina', 'nawyki i minutnik', [['b2', 'Radiobudzik'], ['b5', 'Świecące cyfry'], ['k2', 'Minutnik jajko'], ['k4', 'Minutnik stołowy'], ['n2', 'Zegarek w etui']]]
 ];
 // kalendarz ma jeden wygląd w trzech wielkościach, każda to osobny widżet
 const KALENDARZE = [['kal1', 'Dzisiaj', 'mały, 2 na 2 pola'], ['kal2', 'Najbliższe dni', 'średni, 4 na 2 pola'], ['kal3', 'Cały miesiąc', 'duży, 4 na 4 pola, strzałki zmieniają miesiąc']];
 const styleWid = w => (WIDZETY.find(x => x[0] === w) || [])[3] || [];
+// wygląd, którego już nie ma, zamienia się na domyślny
+gotowe.then(() => { const w = ust().widzety; for (const [k, d] of [['meldunek', 'kwity'], ['dyscyplina', 'n2']]) if (!styleWid(k).some(s => s[0] === w[k])) w[k] = d; });
 const przel = (k, wl, opis) => `<div class="d-zly${wl ? ' on' : ''}"><button class="d-przel" onclick="prlTelefon('${k}')" role="switch" aria-checked="${wl}" aria-label="${opis}"><i></i></button>`;
 window.prlSkupienie = () => { const wl = !!ust().skupienie; return `<div class="t-skup">${przel('skupienie', wl, 'Skupienie')}<b>Skupienie</b><span>${!wl ? '– teraz sam minutnik: odlicza, dzwoni i zalicza' : ust().blokada ? '– cisza, tykanie i blokada innych aplikacji' : '– cisza i tykanie'}</span></div></div>`; };
 function telRender() {
@@ -270,7 +271,7 @@ window.prlTelefon = async (co, w) => {
     if (co === 'wlacz') { await saveState(); return LiveUpdate.reload(); }
 };
 WB_IKONY.telefon = '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>';
-WB_MENU[WB_MENU.length - 1][1].unshift(['telefon', 'Telefon']); WB_POZ.push(['telefon', 'Telefon']); WB_NAZWY.telefon = 'Telefon';
+WB_MENU[WB_MENU.length - 1][1].unshift(['telefon', 'Ustawienia i widżety']); WB_POZ.push(['telefon', 'Ustawienia i widżety']); WB_NAZWY.telefon = 'Ustawienia i widżety';
 { const el = document.createElement('div'); el.dataset.w = 'telefon'; el.id = 'tel-box'; document.querySelector('[data-w="kopie"]').before(el); }
 new MutationObserver(() => { if (document.body.dataset.widok === 'telefon') { odswiezZgody(); wczytajPodglady(); } }).observe(document.body, { attributes: true, attributeFilter: ['data-widok'] });
 

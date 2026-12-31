@@ -29,7 +29,7 @@ final class Minutnik {
     static final String AKCJA_ODSWIEZ = "com.martkasobie.prl.ODSWIEZ_WIDZETY";
     static final String AKCJA_TARCZA = "com.martkasobie.prl.TARCZA";
     static final String AKCJA_CISZA = "com.martkasobie.prl.ALARM_CISZA";
-    private static final String KANAL_BIEG = "minutnik", KANAL_KONIEC = "minutnik_koniec";
+    private static final String KANAL_BIEG = "minutnik", KANAL_KONIEC = "minutnik_koniec", KANAL_CICHY = "minutnik_koniec_cichy";
     static final int ID_BIEG = 900001;
     private static final int ID_KONIEC = 900002;
     /** Tak długo dzwoni alarm, jeśli nikt go nie wyłączy. */
@@ -57,7 +57,7 @@ final class Minutnik {
         if (skupienie) wlaczSkupienie(c); else wylaczSkupienie(c);
         ustawBudzik(c, koniec);
         pokaz(c);
-        if (skupienie || bezZgod(c)) Skupienie.wlacz(c, false); else Skupienie.wylacz(c);
+        Skupienie.wlacz(c, false); // także zwykłego minutnika pilnuje usługa: tylko ona zadzwoni przy wyciszonym telefonie
         Widzet.odswiezWszystkie(c);
     }
 
@@ -96,12 +96,13 @@ final class Minutnik {
         long min = Math.max(1, Math.round((koniec - s.getLong("start", 0)) / 60000.0));
         s.edit().remove("koniec").apply();
         budziki(c).cancel(zamiarKonca(c));
-        boolean sama = !menedzer(c).areNotificationsEnabled() && Skupienie.dzwon(); // bez powiadomień dzwoni usługa
+        boolean sama = Skupienie.dzwon(); // powiadomienie dzwoni samo tylko wtedy, gdy telefon zamknął usługę
         if (!sama) Skupienie.wylacz(c);
         wylaczSkupienie(c);
         if (!sama) menedzer(c).cancel(ID_BIEG);
         kanaly(c);
-        Notification n = new NotificationCompat.Builder(c, KANAL_KONIEC)
+        PendingIntent cichy = PendingIntent.getBroadcast(c, 3, new Intent(c, Zdarzenia.class).setAction(AKCJA_CISZA), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        Notification n = new NotificationCompat.Builder(c, sama ? KANAL_CICHY : KANAL_KONIEC)
             .setSmallIcon(R.drawable.ic_powiadomienie)
             .setColor(c.getColor(R.color.prl_czerwony))
             .setContentTitle("CZAS MINĄŁ • " + s.getString("tytul", ""))
@@ -111,11 +112,12 @@ final class Minutnik {
             .setAutoCancel(true)
             .setTimeoutAfter(ALARM_MS)
             .setContentIntent(otworz(c, "dyscyplina"))
-            .addAction(0, "Wyłącz alarm", PendingIntent.getBroadcast(c, 3, new Intent(c, Zdarzenia.class).setAction(AKCJA_CISZA), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE))
+            .setDeleteIntent(cichy)
+            .addAction(0, "Wyłącz alarm", cichy)
             .build();
-        n.flags |= Notification.FLAG_INSISTENT; // dzwoni w kółko, aż ktoś wyłączy
+        if (!sama) n.flags |= Notification.FLAG_INSISTENT; // dzwoni w kółko, aż ktoś wyłączy
         if (menedzer(c).areNotificationsEnabled()) {
-            zglos(c, ID_KONIEC, n);
+            zglos(c, sama ? ID_BIEG : ID_KONIEC, n); // powiadomienie usługi zmienia się z odliczania w alarm
         } else if (!sama) {
             Ringtone r = RingtoneManager.getRingtone(c, dzwonek(c)); // usługa nie działa: niech chociaż raz zadzwoni
             if (r != null) {
@@ -137,7 +139,7 @@ final class Minutnik {
         } else {
             ustawBudzik(c, koniec);
             pokaz(c);
-            if (stan(c).getBoolean("chceSkupienie", false) || bezZgod(c)) Skupienie.wlacz(c, true);
+            Skupienie.wlacz(c, true);
         }
     }
 
@@ -241,8 +243,14 @@ final class Minutnik {
         k.enableVibration(true);
         k.setVibrationPattern(new long[] { 0, 400, 200, 400, 200, 800 });
         k.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        // samo okienko alarmu, dźwięk i wibracje daje usługa
+        NotificationChannel q = new NotificationChannel(KANAL_CICHY, "Minutnik – okienko alarmu", NotificationManager.IMPORTANCE_HIGH);
+        q.setSound(null, null);
+        q.enableVibration(false);
+        q.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         menedzer(c).createNotificationChannel(b);
         menedzer(c).createNotificationChannel(k);
+        menedzer(c).createNotificationChannel(q);
     }
 
     private static NotificationManager menedzer(Context c) {

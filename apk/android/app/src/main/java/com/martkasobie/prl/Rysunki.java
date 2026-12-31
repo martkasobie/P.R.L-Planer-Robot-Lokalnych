@@ -49,10 +49,8 @@ final class Rysunki {
             case "pas": pas(c, k, o, Math.min(t.minuty, 59.5f)); break;
             case "luk": luk(k, o, Math.min(t.minuty, 60f)); break;
             case "skala": skala(k, o, t); break;
-            case "alarm": if (t.alarm >= 0) alarm(k, o, t.alarm); break;
             case "kropki": kropki(k, o, t); break;
             case "liczba": liczba(c, k, o, t.dzien.getDayOfMonth()); break;
-            case "dziurki": if (t.skasowane[o.optInt("nr")]) dziurki(k, f(o, "cx"), f(o, "cy")); break;
             case "siatka": siatka(c, k, o, t); break;
             default: break;
         }
@@ -116,25 +114,6 @@ final class Rysunki {
         java.time.LocalTime g = java.time.LocalTime.now();
         float w = x + naSkali(g.getHour() + g.getMinute() / 60f);
         k.drawLine(w, y + 1, w, y + 37, kreska(0xFFD02418, 2));
-    }
-
-    /** Czerwona wskazówka budzika na godzinie najbliższego nawyku. */
-    private static void alarm(Canvas k, JSONObject o, float godz) {
-        float r = f(o, "R");
-        Path w = new Path();
-        w.moveTo(-1.1f, 4);
-        w.lineTo(-1.1f, -r * .42f);
-        w.lineTo(-3.2f, -r * .47f);
-        w.lineTo(0, -r * .57f);
-        w.lineTo(3.2f, -r * .47f);
-        w.lineTo(1.1f, -r * .42f);
-        w.lineTo(1.1f, 4);
-        w.close();
-        k.save();
-        k.translate(f(o, "cx"), f(o, "cy"));
-        k.rotate(godz % 12 * 30);
-        k.drawPath(w, farba(0xFFB02418));
-        k.restore();
     }
 
     /** Lampki wykonanych nawyków i napis za ostatnią z nich. */
@@ -221,17 +200,6 @@ final class Rysunki {
         }
         k.drawText(t, x + 7, y + 13, p);
         k.restore();
-    }
-
-    /** Ślad kasownika: prawdziwe dziury, przez które widać tapetę. */
-    private static void dziurki(Canvas k, float x, float y) {
-        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG), brzeg = kreska(0x663A2614, .7f);
-        p.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.CLEAR));
-        float[] d = { -10, -10, 0, -10, 10, -4, -5, 0, 5, 7, -10, 10 };
-        for (int i = 0; i < d.length; i += 2) {
-            k.drawCircle(x + d[i], y + d[i + 1], 2.6f, p);
-            k.drawCircle(x + d[i], y + d[i + 1], 2.8f, brzeg);
-        }
     }
 
     /** Liczba dnia ułożona z dużych kawałków papieru, na karteczce z tła. */

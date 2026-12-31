@@ -142,3 +142,10 @@ Czeka też pytanie o przeniesienie danych ze starej aplikacji do nowej przy pier
 - Przycisku szuflady na stronie Dziś NIE ruszać; zmienia się tylko wygląd Notatnika po wejściu (`archiwum.py`, 5 pomysłów).
 - Notatnik: 5 pomysłów z `archiwum2.py` odrzucone jako zbyt wymyślne. Ma zostać układ taki jak jest; 3 proste wersje kolorów i papieru w `projekty/notatnik/arv.py` (A ciepły papier, B druk urzędowy, C karton teczki).
 - 31.12: Notatnik = wydanie 3 (`projekty/notatnik/arx.py`), kolory A: podgląd treści pod tytułem, czerwona zakładka TYLKO przy ważnych (bez zarysu przy reszcie). Do wyboru: papier do pisania i wygląd czytania (`ary.py`).
+- 31.12 (późny wieczór), wbudowane:
+  - Widżety usunięte: maszynopis z kalką, szafa kartotekowa i drewniana szuflada (Meldunek i Dyscyplina) oraz kwity i bilety w Dyscyplinie. Zostają: Meldunek telegram, tablica odjazdów, telewizor; Dyscyplina radiobudzik, świecące cyfry, jajko, minutnik stołowy, zegarek w etui. Kto miał usunięty wygląd, dostaje telegram albo zegarek.
+  - Menu „Telefon” nazywa się „Ustawienia i widżety”.
+  - Alarm minutnika dzwoni zawsze z usługi na głośności budzika, najmniej 70%, także przy wyciszonym telefonie; po alarmie głośność wraca.
+  - Notatnik: spis z podglądem treści i czerwoną zakładką tylko przy ważnych, pisanie na grubej czerpanej kartce (papier 4, wybór domyślny Claude), czytanie jako PLIK KARTEK (E) ze strzałkami. Kwadraciki dopiero po „Zniszcz”.
+  - Samokrytyka: wersja 1, bez ramek. Okno „Ważne odcinki”: gładkie, ciemniejsze (#d9caa8), z bordowym paskiem.
+  - Dziś: bez przycisku „Noc” (zostaje ikona księżyca), „Dokument ścisłego zarachowania” i „Radiowęzeł” jednej szerokości, zdjęcie do 1100 px.

@@ -204,7 +204,7 @@ public class TelefonPlugin extends Plugin {
     public void podgladWidzetu(PluginCall call) {
         try {
             java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream();
-            Widzet.podglad(getContext(), call.getString("ktory", ""), call.getString("styl", "maszynopis")).compress(Bitmap.CompressFormat.PNG, 100, b);
+            Widzet.podglad(getContext(), call.getString("ktory", ""), call.getString("styl", "")).compress(Bitmap.CompressFormat.PNG, 100, b);
             JSObject o = new JSObject();
             o.put("obraz", "data:image/png;base64," + Base64.encodeToString(b.toByteArray(), Base64.NO_WRAP));
             call.resolve(o);

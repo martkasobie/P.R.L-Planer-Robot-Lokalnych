@@ -24,22 +24,18 @@ import org.json.JSONObject;
 abstract class Widzet extends AppWidgetProvider {
 
     static final Locale PL = new Locale("pl", "PL");
-    static final String[] DNI = { "PN", "WT", "ŚR", "CZ", "PT", "SB", "ND" };
-    private static final String[] DNI_DL = { "PON.", "WT.", "ŚR.", "CZW.", "PT.", "SOB.", "NIEDZ." };
     private static final String[] RZYM = { "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII" };
 
-    /** Co namalować: napisy według oznaczeń z opisu, cyfry na bębenkach i czy na nich ma tykać zegar. */
+    /** Co namalować: napisy według oznaczeń z opisu, cyfry i czy ma tykać zegar. */
     static final class Tresc {
 
         final Map<String, Rysownik.Napis> napisy = new HashMap<>();
         /** cyfry malowane na stałe; tyka: odlicza je ekran główny; zegar: pokazuje w ich miejscu godzinę */
         String klucz, cyfry;
         boolean tyka, zegar, dluga;
-        final boolean[] skasowane = new boolean[2];
-        /** ile minut zostało (podziałki) i godzina najbliższego nawyku (budzik), -1 gdy go nie ma */
+        /** ile minut zostało (podziałki) */
         float minuty;
         int zrobione, ile;
-        float alarm = -1;
         final List<float[]> punkty = new ArrayList<>();
         android.text.TextPaint licznik;
         // kalendarz
@@ -63,9 +59,19 @@ abstract class Widzet extends AppWidgetProvider {
 
     abstract Tresc tresc(Context c, String styl, JSONObject dane);
 
+    /** Wygląd na początek i zamiast takiego, którego już nie ma. */
+    String domyslny() {
+        return nazwa();
+    }
+
+    private static boolean istnieje(String styl) {
+        return java.util.Arrays.asList("kwity", "d3", "d4b", "b2", "b5", "k2", "k4", "n2", "kal1", "kal2", "kal3").contains(styl);
+    }
+
     String styl(JSONObject dane) {
         JSONObject style = dane.optJSONObject("style");
-        return style == null ? "maszynopis" : style.optString(nazwa(), "maszynopis");
+        String s = style == null ? "" : style.optString(nazwa(), "");
+        return istnieje(s) ? s : domyslny();
     }
 
     /** Dla widżetu, który pamięta coś swojego (przerzucona kartka kalendarza). */
@@ -99,7 +105,7 @@ abstract class Widzet extends AppWidgetProvider {
         int dw = op.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH), dh = op.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
         float s = dw > 0 && dh > 0 ? Math.min(dw / w, dh / h) : 1;
         s = Math.max(.4f, Math.min(s, 1.6f)) * g;
-        RemoteViews v = new RemoteViews(c.getPackageName(), uklad(styl, t.klucz));
+        RemoteViews v = new RemoteViews(c.getPackageName(), uklad(styl));
         v.setImageViewBitmap(R.id.obraz, Rysownik.maluj(c, styl, t, s, false));
         v.setOnClickPendingIntent(R.id.tlo, Minutnik.otworz(c, cel()));
         JSONArray plus = o.optJSONArray("plus");
@@ -122,21 +128,12 @@ abstract class Widzet extends AppWidgetProvider {
             odsun(v, R.id.ramka_tarcza, x * s, y * s, (w - x - 2 * r) * s, (h - y - 2 * r) * s);
         }
         dotyk(c, v, id, o, t, s);
-        if (o.has("cyf")) {
-            Zegar.cyfry(c, v, o, t, s);
-            return v;
-        }
-        boolean bebny = t.tyka && o.has("beb");
-        v.setViewVisibility(R.id.ramka_minuty, bebny ? View.VISIBLE : View.GONE);
-        v.setViewVisibility(R.id.ramka_sekundy, bebny ? View.VISIBLE : View.GONE);
-        if (bebny) Zegar.ustaw(c, v, o, t.cyfry.length(), s, w);
-        else if (o.has("beb")) Zegar.zatrzymaj(v);
+        if (o.has("cyf")) Zegar.cyfry(c, v, o, t, s);
         return v;
     }
 
     /** Wskazówki i blask cyfr da się podać tylko w układzie, dlatego kilka wyglądów ma własny. */
-    private static int uklad(String styl, String klucz) {
-        if ("kwity".equals(styl) && !"m".equals(klucz)) return R.layout.widzet_okienko; // pasek biletów
+    private static int uklad(String styl) {
         switch (styl) {
             case "b2": return R.layout.widzet_b2;
             case "b5": return R.layout.widzet_b5;
@@ -145,7 +142,7 @@ abstract class Widzet extends AppWidgetProvider {
             case "n2": return R.layout.widzet_n2;
             case "d3": return R.layout.widzet_d3;
             case "kal3": return R.layout.widzet_miesiac;
-            default: return Rysownik.maszynowa() ? R.layout.widzet : R.layout.widzet_prosty;
+            default: return R.layout.widzet;
         }
     }
 
@@ -229,17 +226,10 @@ abstract class Widzet extends AppWidgetProvider {
         return java.time.LocalDate.now().get(java.time.temporal.IsoFields.WEEK_OF_WEEK_BASED_YEAR);
     }
 
-    /** „PON. 28 GRUDNIA” */
-    static String dzienMiesiac() {
-        return DNI_DL[dzienTygodnia()] + " " + new SimpleDateFormat("d MMMM", PL).format(new Date()).toUpperCase(PL);
-    }
-
-    /** „28 XII” albo „28.XII.26” */
-    static String rzymska(boolean zRokiem) {
+    /** „28 XII” */
+    static String rzymska() {
         Calendar k = Calendar.getInstance();
-        int d = k.get(Calendar.DAY_OF_MONTH);
-        String m = RZYM[k.get(Calendar.MONTH)];
-        return zRokiem ? String.format(Locale.ROOT, "%d.%s.%02d", d, m, k.get(Calendar.YEAR) % 100) : d + " " + m;
+        return k.get(Calendar.DAY_OF_MONTH) + " " + RZYM[k.get(Calendar.MONTH)];
     }
 
     static String obiad(JSONObject dane, Date d) {

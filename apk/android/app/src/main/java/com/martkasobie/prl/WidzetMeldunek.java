@@ -22,23 +22,24 @@ public class WidzetMeldunek extends Widzet {
     }
 
     @Override
+    String domyslny() {
+        return "kwity";
+    }
+
+    @Override
     Tresc tresc(Context c, String styl, JSONObject dane) {
         Tresc t = new Tresc();
         t.klucz = "m";
         boolean tablica = "d3".equals(styl), telewizor = "d4b".equals(styl);
-        boolean masz = "maszynopis".equals(styl), kwit = "kwity".equals(styl);
-        t.daj("data", masz ? rzymska(true) : kwit ? rzymska(false) : dzienMiesiac());
-        t.daj("numer", String.format(Locale.ROOT, kwit ? "№ %04d" : "№ %06d", Calendar.getInstance().get(Calendar.DAY_OF_YEAR)));
-        t.daj("po1", DNI[(dzienTygodnia() + 1) % 7]);
-        t.daj("po2", DNI[(dzienTygodnia() + 2) % 7]);
+        t.daj("data", rzymska());
+        t.daj("numer", String.format(Locale.ROOT, "№ %04d", Calendar.getInstance().get(Calendar.DAY_OF_YEAR)));
         JSONArray z = dane.optJSONArray("zadania");
         int jest = z == null ? 0 : z.length(), ile = Math.max(jest, dane.optInt("ile", jest));
         for (int i = 0; i < 3 && i < jest; i++) {
-            String s = z.optString(i);
-            t.daj("z" + (i + 1), masz ? (i + 1) + ". " + male(s) : s);
+            t.daj("z" + (i + 1), z.optString(i));
         }
-        if (jest == 0) t.daj("z1", "\u0001" + (masz ? "kolejka pusta. Czysto!" : "Kolejka pusta. Czysto!")); // bez kratki
-        if (ile > 3) t.daj("wiecej", masz ? "4. i jeszcze " + (ile - 3) + " ..." : "i jeszcze " + (ile - 3) + (kwit ? sprawy(ile - 3) : ""));
+        if (jest == 0) t.daj("z1", "Kolejka pusta. Czysto!");
+        if (ile > 3) t.daj("wiecej", "i jeszcze " + (ile - 3) + (telewizor ? "" : sprawy(ile - 3)));
         String o = obiad(dane, new Date());
         if (tablica) {
             t.daj("dzien", new java.text.SimpleDateFormat("EEEE d MMMM", PL).format(new Date()));
@@ -50,13 +51,12 @@ public class WidzetMeldunek extends Widzet {
             if (ile > 3) t.daj("opoz", "opóźnione: jeszcze " + (ile - 3));
         } else if (telewizor) {
             if (jest == 0) t.klucz = "mp"; // plansza kontrolna z napisem „Kolejka pusta”
-            t.daj("dataK", new String[] { "pn.", "wt.", "śr.", "czw.", "pt.", "sob.", "ndz." }[dzienTygodnia()] + " " + rzymska(false).replace(' ', '.'));
+            t.daj("dataK", new String[] { "pn.", "wt.", "śr.", "czw.", "pt.", "sob.", "ndz." }[dzienTygodnia()] + " " + rzymska().replace(' ', '.'));
         }
-        t.daj("obiad", (kwit || tablica || telewizor ? "" : "obiad: ") + (o.isEmpty() ? "nie wpisano" : masz ? male(o) : o));
+        t.daj("obiad", o.isEmpty() ? "nie wpisano" : o);
         List<Nawyk> n = nawyki(dane);
-        String stan = zrobione(n) + (masz ? "/" : " z ") + n.size();
-        if (!n.isEmpty()) t.daj("nawyki", masz ? "nawyki: " + stan : "szuflada".equals(styl) ? "nawyki " + stan : stan);
-        else if (kwit) t.daj("nawyki", "brak");
+        String stan = zrobione(n) + " z " + n.size();
+        t.daj("nawyki", n.isEmpty() ? "brak" : stan);
         t.daj("licznik", n.isEmpty() ? "brak" : stan);
         t.ile = n.size();
         t.zrobione = zrobione(n);
@@ -71,9 +71,5 @@ public class WidzetMeldunek extends Widzet {
     private static String sprawy(int n) {
         int d = n % 10, s = n % 100;
         return n == 1 ? " sprawa" : d >= 2 && d <= 4 && (s < 12 || s > 14) ? " sprawy" : " spraw";
-    }
-
-    static String male(String s) {
-        return s.isEmpty() ? s : s.substring(0, 1).toLowerCase(PL) + s.substring(1);
     }
 }

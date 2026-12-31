@@ -150,15 +150,13 @@
         .btn-plus { background: #15803d; } .btn-minus { background: #8c1c1c; } .btn-del { background: #333; color: #fff; font-size: 14px; flex: 0.5; }
 
         .archive-pane { display: none; flex-direction: column; height: 100%; }
-        .archive-item { cursor: pointer; padding: 4px; border-bottom: 1px dashed #a8a29e; transition: background 0.1s; }
-        .archive-item.active { background-color: #e7e5e4; font-weight: bold; border-left: 3px solid #8c1c1c; }
         .note-checkbox { margin-right: 6px; cursor: pointer; }
         .folder-item { cursor: pointer; transition: background 0.1s; border-bottom: 1px solid #ccc; font-weight: bold; font-family: 'Oswald', sans-serif; letter-spacing: 1px; color: #444; }
         .folder-item.active { background-color: #8c1c1c; color: white; border-color: #631212; }
         .task-edit-input { width: 100%; background: rgba(255,255,255,0.4); border: none; border-bottom: 2px solid #8c1c1c; font-family: 'Courier Prime', monospace; font-size: 0.875rem; padding: 2px 4px; outline: none; color: #1a1a1a; font-weight: bold; }
         .prl-editor:empty:before { content: attr(placeholder); color: #6b7280; pointer-events: none; display: block; }
         [contenteditable] { caret-color: #1a1a1a !important; outline: none; }
-        .marked { background-color: #ffcccc !important; color: black !important; border-radius: 2px; padding: 0 2px; font-weight: bold; }
+        .marked { background-color: #e6c877 !important; color: black !important; border-radius: 2px; padding: 0 2px; font-weight: bold; }
 
         #note-editor { word-wrap: break-word !important; overflow-wrap: break-word !important; word-break: break-word !important; white-space: pre-wrap !important; overflow-x: hidden; width: 100%; max-width: 100%; }
         #note-editor * { white-space: pre-wrap !important; word-wrap: break-word !important; overflow-wrap: break-word !important; max-width: 100% !important; }
@@ -166,22 +164,6 @@
 
         #archive-fullscreen { display: none; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
         #archive-fullscreen.active { display: flex; }
-        #note-viewer-overlay { position: fixed; inset: 0; z-index: 99998; background-color: #262626; display: none; flex-direction: column; align-items: center; justify-content: flex-start; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: calc(1rem + env(safe-area-inset-top, 0px)) 1rem calc(1rem + env(safe-area-inset-bottom, 0px)) 1rem; }
-        #note-viewer-overlay.active { display: flex; }
-        .viewer-paper { width: 100%; max-width: 800px; min-height: calc(100vh - 120px); height: auto; background-color: var(--paper-bg); padding: 2rem; box-shadow: 10px 10px 40px rgba(0,0,0,0.8); position: relative; border: 1px solid #8c8680; margin-bottom: 2rem; flex-shrink: 0; overflow-x: hidden; }
-        @media (min-width: 768px) { .viewer-paper { padding: 4rem; } }
-        .viewer-paper::before { content: ""; position: absolute; inset: 0; background-image: var(--paper-texture); pointer-events: none; mix-blend-mode: multiply; z-index: 1; }
-        .viewer-header { border-bottom: 3px double #1a1a1a; margin-bottom: 2rem; padding-bottom: 1rem; position: relative; z-index: 2; }
-        .viewer-meta { font-size: 0.75rem; font-weight: bold; color: #444; margin-bottom: 0.5rem; }
-        .viewer-title { font-family: 'Oswald', sans-serif; font-size: 2rem; color: #8c1c1c; text-transform: uppercase; margin: 0; line-height: 1.1; word-wrap: break-word; overflow-wrap: break-word; word-break: break-word; hyphens: auto; width: 100%; }
-        @media (min-width: 768px) { .viewer-title { font-size: 3rem; } }
-        .viewer-tags { font-size: 0.875rem; color: #44403c; margin-top: 0.5rem; font-weight: bold; }
-        .viewer-content { font-size: 1.125rem; line-height: 1.6; color: #1a1a1a; white-space: pre-wrap; overflow-wrap: break-word; word-break: break-word; position: relative; z-index: 2; }
-        .viewer-footer { margin-top: 5rem; text-align: right; font-family: 'Special Elite', cursive; color: #8c1c1c; opacity: 0.8; transform: rotate(-3deg); line-height: 1.2; text-transform: uppercase; position: relative; z-index: 2; }
-        .close-viewer-btn { background-color: #8c1c1c; color: white; border: 3px solid #dcd0c0; font-family: 'Oswald', sans-serif; padding: 0.75rem 2rem; font-size: 1rem; cursor: pointer; text-transform: uppercase; box-shadow: 6px 6px 0px rgba(0,0,0,0.5); transition: transform 0.1s, box-shadow 0.1s; flex-shrink: 0; z-index: 99999; margin: 0 auto 4rem auto; display: block; width: 90%; max-width: 400px; text-align: center; }
-        @media (min-width: 768px) { .close-viewer-btn { font-size: 1.25rem; width: auto; min-width: 300px; } }
-        .close-viewer-btn:active { transform: translate(2px, 2px); box-shadow: 4px 4px 0px rgba(0,0,0,0.5); }
-
         #pane-list.active-pane, #pane-editor.active-pane { display: flex; }
         #pane-folders { position: absolute; top: 0; left: 0; bottom: 0; width: 80%; max-width: 280px; z-index: 50; transform: translateX(-100%); transition: transform 0.3s ease; display: flex !important; }
         #pane-folders.open { transform: translateX(0); }
@@ -192,14 +174,11 @@
             .calendar-cell:hover { background-color: rgba(255,255,255,0.5); }
             .stamp-item:hover { background-color: rgba(255,255,255,0.8); }
             .bar-track:hover { background: rgba(255,255,255,0.5); border-color: #8c1c1c; }
-            .archive-item:hover { background-color: rgba(255,255,255,0.5); }
             .folder-item:hover { background-color: rgba(0,0,0,0.05); }
-            .close-viewer-btn:hover { background-color: #631212; }
         }
         .calendar-cell:active { background-color: rgba(255,255,255,0.5); }
         .stamp-item:active { background-color: rgba(255,255,255,0.8); }
         .bar-track:active { background: rgba(255,255,255,0.5); border-color: #8c1c1c; }
-        .archive-item:active { background-color: rgba(255,255,255,0.5); }
         .folder-item:active { background-color: rgba(0,0,0,0.05); }
 
         /* ---- KOLEJKA ZADAŃ ---- */
@@ -599,14 +578,12 @@
         #prl-toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; transition: transform 0.25s, opacity 0.25s, visibility 0s; }
 
         /* ---- TRYB NOCNY (GODZINA MILICYJNA) ---- */
-        /* Okna, archiwum i podgląd notatki: ciepła, ciemna szarość (filtr) */
+        /* Okna: ciepła, ciemna szarość (filtr) */
         body.night-mode { background-color: #141210; background-image: radial-gradient(#1c1a17 15%, transparent 16%), radial-gradient(#1c1a17 15%, transparent 16%); }
-        body.night-mode #archive-fullscreen > .flex-1, body.night-mode .viewer-paper, body.night-mode .app-modal-window:not(.no-night) { filter: invert(0.94) grayscale(1) sepia(0.25) contrast(1.25) brightness(0.7); }
-        body.night-mode #archive-fullscreen > .flex-1 img, body.night-mode .viewer-paper img, body.night-mode .app-modal-window:not(.no-night) img { filter: invert(1); }
-        body.night-mode .app-modal-window:not(.no-night) :is([class*="bg-[#8c1c1c]"], [class*="bg-[#2b2b2b]"], [class*="bg-[#44403c]"], [class*="bg-[#292524]"]),
-        body.night-mode #archive-fullscreen > .flex-1 :is([class*="bg-[#8c1c1c]"], [class*="bg-[#292524]"], [class*="bg-[#2b2b2b]"], [class*="bg-[#44403c]"]) { background-color: #9c9288 !important; color: #111 !important; border-color: #6b645c !important; }
+        body.night-mode .app-modal-window:not(.no-night) { filter: invert(0.94) grayscale(1) sepia(0.25) contrast(1.25) brightness(0.7); }
+        body.night-mode .app-modal-window:not(.no-night) img { filter: invert(1); }
+        body.night-mode .app-modal-window:not(.no-night) :is([class*="bg-[#8c1c1c]"], [class*="bg-[#2b2b2b]"], [class*="bg-[#44403c]"], [class*="bg-[#292524]"]) { background-color: #9c9288 !important; color: #111 !important; border-color: #6b645c !important; }
         body.night-mode #prl-toast { background: #1c1a17; color: #d6cfc4; border-color: #57534e; }
-        body.night-mode #archive-fullscreen, body.night-mode #note-viewer-overlay { background-color: #141210; }
 
         /* Kartka główna: ciemny papier, jasny tekst. Zdjęcia, tablica ogłoszeń, pieczątki,
            słupki wykresu z przyciskami + - X i obrazek "Zarządzanie aktami" zostają w swoich kolorach. */
@@ -682,59 +659,48 @@
         </div>
     </div>
 
-    <!-- PEŁNOEKRANOWY PODGLĄD POJEDYNCZEJ NOTATKI -->
-    <div id="note-viewer-overlay">
-        <div class="viewer-paper">
-            <div class="viewer-header">
-                <div id="viewer-date" class="viewer-meta"></div>
-                <h1 id="viewer-title" class="viewer-title"></h1>
-                <div id="viewer-tags" class="viewer-tags break-words whitespace-normal"></div>
-            </div>
+    <!-- PEŁNOEKRANOWY PODGLĄD POJEDYNCZEJ NOTATKI: plik kartek -->
+    <div id="note-viewer-overlay" class="nt">
+        <div class="nt-plik"><div class="viewer-paper">
+            <i id="viewer-waz" class="nt-zak" hidden></i>
+            <h1 id="viewer-title" class="viewer-title"></h1>
+            <div class="nt-meta"><span id="viewer-date"></span><span id="viewer-tags"></span></div>
             <div id="viewer-content" class="viewer-content selectable-text"></div>
             <div class="viewer-footer">ZARCHIWIZOWANO<br>PRZEZ: <span id="viewer-citizen"></span></div>
+        </div></div>
+        <div class="nt-dol">
+            <div class="nt-kartki"><button id="viewer-prev" onclick="viewNoteObok(-1)">◀ Poprzednia</button><span id="viewer-nr"></span><button id="viewer-next" onclick="viewNoteObok(1)">Następna ▶</button></div>
+            <div class="nt-czyn"><button id="viewer-waz-btn" onclick="toggleWazna(viewerNoteId)">Ważne</button><button id="viewer-pin" onclick="togglePinNoteFromList(viewerNoteId); viewNoteStan()">Przypnij</button><button onclick="editViewedNote()">Edytuj</button><button onclick="deleteViewedNote()">Zniszcz</button></div>
+            <button class="close-viewer-btn" onclick="closeModalUI('note-viewer-overlay')">Zamknij</button>
         </div>
-        <button class="close-viewer-btn" onclick="closeModalUI('note-viewer-overlay')">ZAMKNIJ I WRÓĆ DO PLANERA</button>
     </div>
 
     <!-- ARCHIWUM PEŁNOEKRANOWE -->
-    <div id="archive-fullscreen" class="fixed inset-0 bg-[#262626] z-[99990] flex-col">
-        <div class="bg-[#1a1a1a] text-[#e7e5e4] px-3 pb-3 flex justify-between items-center border-b-4 border-[#8c1c1c] shadow-md z-20 shrink-0" style="padding-top: calc(0.75rem + env(safe-area-inset-top, 0px));">
-            <div class="flex items-center gap-3">
-                <button onclick="toggleFolderDrawer()" class="md:hidden bg-[#292524] text-white border border-[#57534e] px-3 py-2 font-bold font-['Oswald'] hover:bg-[#333] active:bg-[#333] tracking-widest text-sm shadow-sm transition">☰ KARTOTEKA</button>
-                <h2 class="font-['Oswald'] text-xl md:text-3xl tracking-widest uppercase hidden md:block text-[#dcd0c0]">Notatnik Archiwalny</h2>
-            </div>
-            <button onclick="exitArchive()" class="bg-[#8c1c1c] px-4 py-2 font-bold font-['Oswald'] tracking-wide uppercase hover:bg-[#631212] active:bg-[#631212] border border-[#dcd0c0] transition shadow-md">WYJŚCIE</button>
+    <div id="archive-fullscreen" class="nt">
+        <div class="nt-gora">
+            <button class="nt-kart" onclick="toggleFolderDrawer()">☰ KARTOTEKA</button>
+            <h2>Notatnik Archiwalny</h2>
+            <button class="nt-wyj" onclick="exitArchive()">WYJŚCIE</button>
         </div>
-        
-        <div class="flex-1 flex flex-col md:flex-row overflow-hidden bg-[#dcd0c0] relative z-10">
+        <div class="nt-srodek">
             <div id="folder-drawer-overlay" onclick="toggleFolderDrawer()"></div>
-            <div id="pane-folders" class="w-full md:w-1/4 lg:w-1/5 border-r-2 border-[#57534e] bg-[#e5e5e5] shadow-[5px_0_15px_rgba(0,0,0,0.5)] md:shadow-none flex flex-col">
-                <button onclick="createNewFolder()" class="w-full p-4 bg-[#292524] text-white font-['Oswald'] tracking-wider uppercase text-base border-b-2 border-gray-600 flex justify-between items-center shrink-0 hover:bg-[#1a1a1a] active:bg-[#1a1a1a] transition active:scale-[0.98]"><span>Dodaj akta</span><span class="text-[#dcd0c0] text-2xl leading-none font-bold">+</span></button>
-                <ul id="archive-folder-list" class="flex-1 overflow-y-auto custom-scrollbar bg-[#f5f5f5] flex flex-col" style="padding-bottom: env(safe-area-inset-bottom, 0px);"></ul>
+            <div id="pane-folders">
+                <button class="nt-dodaj" onclick="createNewFolder()"><span>Dodaj akta</span><b>+</b></button>
+                <ul id="archive-folder-list" class="custom-scrollbar"></ul>
             </div>
-            <div id="pane-list" class="archive-pane active-pane w-full md:w-1/3 lg:w-1/4 border-r-2 border-[#57534e] bg-white/50 relative">
-                <div class="absolute inset-0 pointer-events-none opacity-[0.03]" style="background-image: repeating-linear-gradient(transparent, transparent 19px, #000 20px);"></div>
-                <div class="p-3 border-b-2 border-[#57534e] bg-[#292524] flex justify-between items-center z-10 shrink-0"><span class="text-white font-['Oswald'] text-sm md:text-base tracking-wider uppercase">Spis Treści</span><button onclick="deleteMarkedNotes()" class="text-red-400 hover:text-red-300 active:text-red-300 transition text-[10px] font-bold uppercase border border-red-500 px-2 py-1 shadow-sm ml-auto">Zniszcz</button></div>
-                <div class="p-2 bg-gray-300 border-b border-gray-400 z-10 shrink-0"><button onclick="createNewNoteMobile()" class="w-full md:hidden bg-[#8c1c1c] text-white py-2 mb-2 font-bold font-['Oswald'] text-base uppercase tracking-wider shadow-md hover:bg-[#631212] active:bg-[#631212] transition border border-[#3d0808]">+ ZAKŁADAM NOWE AKTA</button><input type="text" id="note-search" oninput="renderArchiveNotes()" placeholder="Szukaj w aktach..." class="w-full bg-white border border-gray-400 p-2 text-xs font-mono outline-none shadow-inner"></div>
-                <ul id="archive-notes-list" class="flex-1 overflow-y-auto custom-scrollbar p-1 text-xs font-mono space-y-1 z-10" style="padding-bottom: calc(0.25rem + env(safe-area-inset-bottom, 0px));"></ul>
+            <div id="pane-list" class="archive-pane active-pane">
+                <div class="nt-spis"><span>Spis treści</span><button id="nt-anuluj" onclick="zaznaczanieAkt(false)" hidden>Anuluj</button><button id="nt-zniszcz" onclick="deleteMarkedNotes()">Zniszcz</button></div>
+                <div class="nt-szuk"><button class="nt-nowe" onclick="createNewNoteMobile()">+ ZAKŁADAM NOWE AKTA</button><input type="text" id="note-search" oninput="renderArchiveNotes()" placeholder="Szukaj w aktach..." aria-label="Szukaj w aktach"></div>
+                <ul id="archive-notes-list" class="custom-scrollbar"></ul>
             </div>
-            <div id="pane-editor" class="archive-pane w-full md:flex-1 bg-white relative shadow-inner">
-                <div class="absolute inset-0 pointer-events-none opacity-[0.03]" style="background-image: repeating-linear-gradient(transparent, transparent 19px, #000 20px);"></div>
-                <div class="p-3 md:p-4 border-b-2 border-[#57534e] bg-[#f5eedc] z-10 flex flex-col gap-2 shrink-0">
-                    <div class="flex items-center gap-2 mb-1">
-                        <button onclick="goBackFromEditor()" class="md:hidden bg-[#8c1c1c] text-white px-3 py-1.5 text-xs font-bold font-['Oswald'] uppercase border border-[#3d0808] shadow-sm hover:bg-[#631212] active:bg-[#631212] transition">◀ WSTECZ</button>
-                    </div>
-                    <input type="text" id="note-title-input" placeholder="TYTUŁ DOKUMENTU..." class="w-full bg-transparent border-b-2 border-gray-400 border-dashed outline-none font-bold font-['Courier_Prime'] text-xl md:text-2xl text-[#8c1c1c] placeholder-gray-500 pb-1">
-                    <div class="flex flex-col sm:flex-row gap-2 mt-1">
-                        <textarea id="note-tags-input" rows="1" placeholder="#tagi (np. #ważne)..." class="flex-1 bg-transparent border-none outline-none font-['Courier_Prime'] text-sm text-[#44403c] placeholder-gray-500 resize-none overflow-hidden py-1"></textarea>
-                        <select id="note-folder-select" class="bg-white border border-gray-400 font-mono text-xs p-1 outline-none h-8 min-w-[120px] shadow-sm"></select>
-                    </div>
+            <div id="pane-editor" class="archive-pane">
+                <div class="nt-nagl">
+                    <div class="nt-rzad"><button class="nt-wstecz" onclick="goBackFromEditor()">◀ WSTECZ</button><button id="note-waz" class="nt-waz" onclick="toggleWazna()" aria-pressed="false">WAŻNE <i class="nt-zak"></i></button></div>
+                    <input type="text" id="note-title-input" placeholder="TYTUŁ DOKUMENTU..." aria-label="Tytuł">
+                    <div class="nt-rzad"><textarea id="note-tags-input" rows="1" placeholder="#tagi (np. #ważne)..." aria-label="Tagi"></textarea><select id="note-folder-select" aria-label="Teczka"></select></div>
                 </div>
-                <div id="note-editor" contenteditable="true" oninput="scheduleSave();" onkeyup="sanitizeEditor(this);" class="flex-1 bg-transparent p-4 md:p-6 outline-none font-['Courier_Prime'] text-base md:text-lg leading-relaxed text-[#1a1a1a] z-10 custom-scrollbar prl-editor overflow-y-auto break-words whitespace-pre-wrap" placeholder="Tutaj wprowadź treść notatki służbowej..."></div>
-                <div class="border-t-2 border-[#57534e] px-3 pt-3 flex flex-wrap justify-between items-center bg-[#292524] z-10 gap-2 shrink-0" style="padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));">
-                    <div class="flex flex-wrap items-center gap-2"><div class="flex items-center shadow-[1px_1px_0px_#444]"><button onclick="applyZakreslacz()" class="text-[10px] sm:text-xs font-bold bg-[#8c1c1c] text-white px-3 py-2 border border-[#444] border-r-0 hover:bg-[#631212] active:bg-[#631212] transition uppercase">Zaznacz</button><button onclick="forceCleanEditor()" class="text-[10px] sm:text-xs font-bold bg-white text-[#1a1a1a] px-3 py-2 border border-[#444] hover:bg-gray-200 active:bg-gray-200 transition uppercase">Odznacz</button></div><button onclick="document.getElementById('note-photo-upload').click()" class="text-[10px] sm:text-xs font-bold bg-[#1a1a1a] text-[#dcd0c0] px-3 py-2 border border-gray-600 hover:bg-black active:bg-black transition uppercase ml-1 sm:ml-2">FOTO</button><input type="file" id="note-photo-upload" class="hidden" accept="image/*" onchange="insertPhotoToNote(this)"></div>
-                    <div class="flex gap-2"><button id="btn-cancel-edit" onclick="clearEditor()" class="hidden md:block bg-gray-600 text-white border border-[#444] px-4 py-2 text-xs font-bold uppercase hover:bg-gray-700 active:bg-gray-700 transition">Anuluj</button><button onclick="saveCurrentNote()" class="bg-[#8c1c1c] text-white border border-[#dcd0c0] px-4 sm:px-6 py-2 text-xs sm:text-sm font-bold uppercase hover:bg-[#631212] active:bg-[#631212] transition tracking-wide font-['Oswald'] shadow-sm">ZAPISZ</button></div>
-                </div>
+                <div class="nt-arkusz"><div id="note-editor" contenteditable="true" oninput="scheduleSave();" onkeyup="sanitizeEditor(this);" class="custom-scrollbar prl-editor" placeholder="Tutaj wprowadź treść notatki służbowej..."></div></div>
+                <div class="nt-narz"><div class="nt-para"><button onclick="applyZakreslacz()">Zaznacz</button><button onclick="forceCleanEditor()">Odznacz</button></div><button onclick="document.getElementById('note-photo-upload').click()">Foto</button><input type="file" id="note-photo-upload" class="hidden" accept="image/*" onchange="insertPhotoToNote(this)"><button id="btn-cancel-edit" onclick="clearEditor()">Anuluj</button><button class="nt-zapisz" onclick="saveCurrentNote()">Zapisz</button></div>
             </div>
         </div>
     </div>
@@ -757,16 +723,13 @@
                 <div class="flex-1">
                     <div class="flex justify-between items-end border-b border-gray-500 pb-2 mb-4">
                         <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-[#1c1917] tracking-tight">P.R.L</h1>
-                        <div class="flex flex-col items-end">
-                            <span class="text-[9px] sm:text-xs font-bold uppercase tracking-widest text-[#8c1c1c] rotate-[-1deg] border-2 border-[#8c1c1c] px-1 sm:px-2 py-0.5">Dokument Ścisłego Zarachowania</span>
-                            <div class="flex flex-row gap-2 mt-2">
+                        <div class="dok-prawo">
+                            <span class="dok-druk">Dokument ścisłego zarachowania</span>
+                            <div class="dok-zgody">
                                 <button id="install-button" onclick="installPWA()" class="bg-[#44403c] text-white text-[10px] font-bold px-2 py-1 uppercase shadow-md hover:bg-[#2f2c29] active:bg-[#2f2c29] transition">INSTALACJA SYSTEMU</button>
                                 <button onclick="window.requestFCMToken()" class="bg-[#8c1c1c] text-white text-[10px] font-bold px-2 py-1 uppercase shadow-md hover:bg-[#631212] active:bg-[#631212] transition">WŁĄCZ POWIADOMIENIA</button>
                             </div>
-                            <div class="flex flex-row flex-wrap justify-end gap-2 mt-2">
-                                <button onclick="openDziennik()" class="prl-small-btn">Radiowęzeł</button>
-                                <button id="night-toggle" onclick="cycleNightMode()" class="prl-small-btn">☀︎ Noc: auto</button>
-                            </div>
+                            <button onclick="openDziennik()" class="dok-radio">Radiowęzeł</button>
                         </div>
                     </div>
                     <h2 class="text-xl font-bold text-[#292524] mb-6">Planer Robót Lokalnych</h2>
@@ -1066,6 +1029,7 @@
         function exitArchive() {
             const index = modalStack.indexOf('archive-fullscreen');
             if (index > -1) { document.getElementById('pane-folders').classList.remove('open'); document.getElementById('folder-drawer-overlay').classList.remove('active'); switchArchivePane('list', false); modalStack.length = index; }
+            aktaZaznaczanie = false;
             forceCloseModal('archive-fullscreen');
             state.activeFolderId = 'all'; saveState(); renderArchiveFolders(); renderArchiveNotes();
         }
@@ -1238,12 +1202,12 @@
         }
 
         function sanitizeEditor(e) { if (e.innerText.trim() === "" && e.querySelectorAll('img').length === 0) e.innerHTML = '<div><br></div>'; const s = e.querySelectorAll('span:empty'); s.forEach(x => x.remove()); }
-        function applyZakreslacz() { const e = document.getElementById('note-editor'), sel = window.getSelection(); if (!sel.rangeCount || sel.isCollapsed) return showAlert("Obywatelu! Najpierw zaznacz tekst myszką."); const r = sel.getRangeAt(0); if (!e.contains(r.commonAncestorContainer)) return; const span = document.createElement('span'); span.className = 'marked'; try { span.appendChild(r.extractContents()); r.insertNode(span); const z = document.createTextNode('\u200B'); span.after(z); const nr = document.createRange(); nr.setStartAfter(z); nr.collapse(true); sel.removeAllRanges(); sel.addRange(nr); e.focus(); scheduleSave(); } catch (err) { } }
+        function applyZakreslacz() { const e = document.getElementById('note-editor'), sel = window.getSelection(); if (!sel.rangeCount || sel.isCollapsed) return showAlert("Obywatelu! Najpierw zaznacz tekst."); const r = sel.getRangeAt(0); if (!e.contains(r.commonAncestorContainer)) return; const span = document.createElement('span'); span.className = 'marked'; try { span.appendChild(r.extractContents()); r.insertNode(span); const z = document.createTextNode('\u200B'); span.after(z); const nr = document.createRange(); nr.setStartAfter(z); nr.collapse(true); sel.removeAllRanges(); sel.addRange(nr); e.focus(); scheduleSave(); } catch (err) { } }
         function forceCleanEditor() { const sel = window.getSelection(); if (!sel.rangeCount) return showAlert("Obywatelu! Najpierw kliknij na zakreślony tekst."); const editor = document.getElementById('note-editor'); if (!editor.contains(sel.anchorNode)) return; let removed = false; const isBadNode = (n) => { if (n.nodeType !== 1) return false; const t = n.tagName.toUpperCase(); return (t === 'SPAN' || t === 'B' || t === 'STRONG' || t === 'FONT' || t === 'I' || t === 'U' || t === 'MARK'); }; const unwrap = (el) => { const parent = el.parentNode; if (!parent) return; while (el.firstChild) { parent.insertBefore(el.firstChild, el); } parent.removeChild(el); removed = true; }; if (!sel.isCollapsed) { const range = sel.getRangeAt(0); const elements = Array.from(editor.querySelectorAll('*')); elements.forEach(el => { if (isBadNode(el) && (sel.containsNode(el, true) || range.intersectsNode(el))) { unwrap(el); } }); document.execCommand('removeFormat', false, null); removed = true; } let node = sel.anchorNode; if (node === editor && editor.childNodes[sel.anchorOffset]) { node = editor.childNodes[sel.anchorOffset]; } while (node && node !== editor) { let nextNode = node.parentNode; if (isBadNode(node)) { unwrap(node); } node = nextNode; } editor.querySelectorAll('*').forEach(s => { if (isBadNode(s) && s.textContent.trim() === '') { s.remove(); } }); if (removed || !sel.isCollapsed) { editor.normalize(); scheduleSave(); } else { showAlert("Obywatelu! W tym miejscu nie ma przydzielonego zakreślacza."); } }
 
         function processImageFile(file) { const rd = new FileReader(); rd.onload = (ev) => { const img = new Image(); img.onload = function() { const cvs = document.createElement('canvas'), ctx = cvs.getContext('2d'), MAX_W = 1200, MAX_H = 1200; let w = img.width, h = img.height; if (w > h) { if (w > MAX_W) { h *= MAX_W / w; w = MAX_W; } } else { if (h > MAX_H) { w *= MAX_H / h; h = MAX_H; } } cvs.width = w; cvs.height = h; ctx.drawImage(img, 0, 0, w, h); const dataUrl = cvs.toDataURL('image/jpeg', 0.85); const editor = document.getElementById('note-editor'); editor.focus(); const imgHtml = `<br><img src="${dataUrl}" style="max-width: 100%; border: 2px solid #57534e; margin-top: 5px; margin-bottom: 5px;"><br>`; if (window.getSelection && window.getSelection().getRangeAt && window.getSelection().rangeCount > 0) { const range = window.getSelection().getRangeAt(0); if (editor.contains(range.commonAncestorContainer)) { document.execCommand('insertHTML', false, imgHtml); } else { editor.innerHTML += imgHtml; } } else { editor.innerHTML += imgHtml; } scheduleSave(); }; img.src = ev.target.result; }; rd.readAsDataURL(file); }
         function insertPhotoToNote(inp) { if(inp.files && inp.files[0]) { processImageFile(inp.files[0]); inp.value = ''; } }
-        function loadPhoto(inp) { if(inp.files && inp.files[0]) { const rd = new FileReader(); rd.onload = (ev) => { const img = new Image(); img.onload = function() { const cvs = document.createElement('canvas'), ctx = cvs.getContext('2d'), MAX_W = 200, MAX_H = 260; let w = img.width, h = img.height; if (w > h) { if (w > MAX_W) { h *= MAX_W / w; w = MAX_W; } } else { if (h > MAX_H) { w *= MAX_H / h; h = MAX_H; } } cvs.width = w; cvs.height = h; ctx.drawImage(img, 0, 0, w, h); state.photo = cvs.toDataURL('image/jpeg', 0.85); const pI = document.getElementById('user-photo'), pP = document.getElementById('photo-placeholder'); if(pI) { pI.src = state.photo; pI.classList.remove('hidden'); } if(pP) pP.classList.add('hidden'); saveState(); }; img.src = ev.target.result; }; rd.readAsDataURL(inp.files[0]); } }
+        function loadPhoto(inp) { if(inp.files && inp.files[0]) { const rd = new FileReader(); rd.onload = (ev) => { const img = new Image(); img.onload = function() { const cvs = document.createElement('canvas'), ctx = cvs.getContext('2d'), MAX_W = 1100, MAX_H = 1100; let w = img.width, h = img.height; if (w > h) { if (w > MAX_W) { h *= MAX_W / w; w = MAX_W; } } else { if (h > MAX_H) { w *= MAX_H / h; h = MAX_H; } } cvs.width = w; cvs.height = h; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(img, 0, 0, w, h); state.photo = cvs.toDataURL('image/jpeg', 0.92); const pI = document.getElementById('user-photo'), pP = document.getElementById('photo-placeholder'); if(pI) { pI.src = state.photo; pI.classList.remove('hidden'); } if(pP) pP.classList.add('hidden'); saveState(); }; img.src = ev.target.result; }; rd.readAsDataURL(inp.files[0]); } }
 
         function initQuote() { currentQuoteIndex = Math.floor(Math.random() * quotes.length); renderQuote(); }
         function renderQuote() { const b = document.getElementById('quote-banner'); if (b) b.innerText = `"${typeof forma === 'function' ? forma(quotes[currentQuoteIndex]) : quotes[currentQuoteIndex]}"`; }
@@ -1543,32 +1507,65 @@
             list.innerHTML = html; let selHtml = ''; state.folders.forEach(f => { selHtml += `<option value="${esc(f.id)}">${esc(f.name)}</option>`; }); select.innerHTML = selHtml;
         }
 
-        function createNewNoteMobile() { clearEditor(); switchArchivePane('editor', true); document.getElementById('note-title-input').focus(); }
-        function renderArchiveNotes() {
-            const l = document.getElementById('archive-notes-list'); if (!l) return; l.innerHTML = ''; const s = document.getElementById('note-search'), term = s ? s.value.toLowerCase().trim() : "";
-            let fn = state.notes || []; if (state.activeFolderId !== 'all') { fn = fn.filter(n => n.folderId === state.activeFolderId || (!n.folderId && state.activeFolderId === 'main')); }
-            if (term) fn = fn.filter(x => (x.title && x.title.toLowerCase().includes(term)) || (x.content && x.content.toLowerCase().includes(term)) || (x.tags && x.tags.toLowerCase().includes(term)) || (x.date && x.date.toLowerCase().includes(term)));
-            if (!fn || fn.length === 0) l.innerHTML = '<li class="text-center text-gray-500 italic p-4 font-bold bg-white/50 border border-dashed border-gray-400 mt-2 mx-2">Teczka jest pusta.</li>';
-            else fn.forEach(x => { 
-                const isPinned = state.pinnedNoteIds && state.pinnedNoteIds.includes(x.id);
-                const pinBtnText = isPinned ? 'ODEPNIJ' : 'PRZYPNIJ';
-                const pinBtnClass = isPinned ? 'bg-white text-[#1a1a1a] hover:bg-gray-200' : 'bg-[#292524] text-white hover:bg-black';
-
-                const li = document.createElement('li'); 
-                li.className = `archive-item flex items-center gap-2 p-3 bg-white/70 mb-1 border border-gray-300 shadow-sm ${state.activeNoteId === x.id ? 'active border-l-4 border-[#8c1c1c]' : ''}`; 
-                li.innerHTML = `<input type="checkbox" class="note-checkbox cursor-pointer accent-[#8c1c1c] shrink-0 w-5 h-5" value="${Number(x.id)}" onclick="event.stopPropagation()"><div class="min-w-0 flex-1 cursor-pointer pl-1" onclick="viewNoteInternal(${Number(x.id)})"><div class="font-bold text-[#1a1a1a] truncate text-sm font-['Oswald'] tracking-wide">${esc(x.title || 'Dokument bez tytułu')}</div><div class="text-[10px] text-gray-600 mt-1 break-words whitespace-normal leading-tight font-mono">${esc(x.date)} ${x.tags ? `<span class="text-[#44403c] font-bold ml-1 break-words">${esc(x.tags)}</span>` : ''}</div></div><div class="flex gap-1 shrink-0"><button onclick="togglePinNoteFromList(${Number(x.id)}, event)" class="text-[10px] ${pinBtnClass} px-2 py-2 font-bold border border-gray-600 uppercase shadow-sm transition">📌 ${pinBtnText}</button><button onclick="event.stopPropagation(); loadNoteForEdit(${Number(x.id)})" class="text-[10px] bg-[#292524] text-white px-2 py-2 hover:bg-black active:bg-black font-bold border border-gray-600 uppercase shadow-sm transition">EDYTUJ</button></div>`; 
-                l.appendChild(li); 
-            });
-            const cb = document.getElementById('btn-cancel-edit'); if(cb) cb.classList.toggle('hidden', !state.activeNoteId);
+        function createNewNoteMobile() { clearEditor(); const fs = document.getElementById('note-folder-select'); if (fs) fs.value = state.activeFolderId && state.activeFolderId !== 'all' ? state.activeFolderId : 'main'; switchArchivePane('editor', true); document.getElementById('note-title-input').focus(); }
+        // notatki z otwartej teczki, pasujące do szukanego słowa; tą samą kolejnością idą kartki przy czytaniu
+        function widoczneNotatki() {
+            const s = document.getElementById('note-search'), term = s ? s.value.toLowerCase().trim() : '', f = state.activeFolderId || 'all';
+            let fn = state.notes || []; if (f !== 'all') fn = fn.filter(n => (n.folderId || 'main') === f);
+            return term ? fn.filter(x => [x.title, x.tags, x.date, plainText(x.content)].some(v => v && String(v).toLowerCase().includes(term))) : fn;
         }
-        function viewNoteInternal(id) { const n = state.notes.find(x => x.id === id); if (!n) return; document.getElementById('viewer-date').innerText = n.date; document.getElementById('viewer-title').innerText = n.title || 'DOKUMENT POUFNY'; document.getElementById('viewer-tags').innerText = n.tags || ''; document.getElementById('viewer-content').innerHTML = safeHTML(n.content); document.getElementById('viewer-citizen').innerText = state.citizenName || "OBYWATEL(KA)"; openModalUI('note-viewer-overlay'); }
+        const dataNotatki = d => String(d || '').replace(/^(\d{4})-(\d\d)-(\d\d).*$/, '$3.$2.$1');
+        let aktaZaznaczanie = false; // kwadraciki pokazują się dopiero po „Zniszcz”
+        function renderArchiveNotes() {
+            const l = document.getElementById('archive-notes-list'); if (!l) return; const fn = widoczneNotatki(), zazn = new Set([...l.querySelectorAll('.note-checkbox:checked')].map(b => b.value));
+            l.innerHTML = fn.length ? fn.map(x => {
+                const id = Number(x.id), pin = (state.pinnedNoteIds || []).includes(x.id), tresc = plainText(String(x.content || '').replace(/<(?:br|\/div|\/p|\/li)\b[^>]*>/gi, '$& ')).replace(/\s+/g, ' ').trim();
+                return `<li class="nt-w${x.waz ? ' waz' : ''}${state.activeNoteId === x.id ? ' akt' : ''}" onclick="${aktaZaznaczanie ? `this.querySelector('input').click()` : `viewNoteInternal(${id})`}">${x.waz ? '<i class="nt-zak" title="Ważne"></i>' : ''}${aktaZaznaczanie ? `<input type="checkbox" class="note-checkbox" value="${id}" ${zazn.has(String(id)) ? 'checked' : ''} onclick="event.stopPropagation()" onchange="zaznaczoneAkta()" aria-label="Do zniszczenia">` : ''}<div><b>${esc(x.title || 'Dokument bez tytułu')}</b>${tresc ? `<p>${esc(tresc.slice(0, 90))}</p>` : ''}<div class="nt-pod"><span>${esc(dataNotatki(x.date))}${x.tags ? ` <em>${esc(x.tags)}</em>` : ''}</span>${aktaZaznaczanie ? '' : `<button class="${pin ? 'on' : ''}" onclick="togglePinNoteFromList(${id}, event)">${pin ? 'Odepnij' : 'Przypnij'}</button><button onclick="event.stopPropagation(); loadNoteForEdit(${id})">Edytuj</button>`}</div></div></li>`;
+            }).join('') : '<li class="nt-pusta">Teczka jest pusta.</li>';
+            const cb = document.getElementById('btn-cancel-edit'); if (cb) cb.hidden = !state.activeNoteId; zaznaczoneAkta();
+        }
+        function zaznaczanieAkt(wl) { aktaZaznaczanie = wl; renderArchiveNotes(); }
+        function zaznaczoneAkta() {
+            const a = document.getElementById('nt-anuluj'), z = document.getElementById('nt-zniszcz'), n = document.querySelectorAll('.note-checkbox:checked').length;
+            if (a) a.hidden = !aktaZaznaczanie; if (z) z.innerText = aktaZaznaczanie ? `Zniszcz (${n})` : 'Zniszcz';
+        }
+        // czerwona zakładka: bez numeru dotyczy notatki otwartej w edytorze
+        let edytorWazna = false;
+        function pokazWazna() { const b = document.getElementById('note-waz'); if (b) { b.classList.toggle('on', edytorWazna); b.setAttribute('aria-pressed', edytorWazna); } }
+        function toggleWazna(id) {
+            const n = id && state.notes.find(x => x.id === id);
+            if (!n) { edytorWazna = !edytorWazna; return pokazWazna(); }
+            n.waz = !n.waz; if (state.activeNoteId === id) { edytorWazna = n.waz; pokazWazna(); }
+            saveState(); renderArchiveNotes(); viewNoteStan();
+        }
+        let viewerNoteId = null;
+        function kartkiObok() { const l = modalStack.includes('archive-fullscreen') ? widoczneNotatki() : (state.pinnedNoteIds || []).map(id => state.notes.find(n => n.id === id)).filter(Boolean); return l.some(n => n.id === viewerNoteId) ? l : (state.notes || []); }
+        function viewNoteStan() {
+            const n = state.notes.find(x => x.id === viewerNoteId); if (!n) return; const pin = (state.pinnedNoteIds || []).includes(n.id), l = kartkiObok(), i = l.findIndex(x => x.id === n.id);
+            document.getElementById('viewer-waz').hidden = !n.waz; document.getElementById('viewer-waz-btn').classList.toggle('on', !!n.waz);
+            const p = document.getElementById('viewer-pin'); p.innerText = pin ? 'Odepnij' : 'Przypnij'; p.classList.toggle('on', pin);
+            document.getElementById('viewer-nr').innerText = l.length > 1 ? `${i + 1} z ${l.length}` : ''; document.getElementById('viewer-prev').disabled = i <= 0; document.getElementById('viewer-next').disabled = i >= l.length - 1;
+            document.querySelector('.nt-kartki').hidden = l.length < 2; document.querySelector('.nt-plik').classList.toggle('sama', l.length < 2);
+        }
+        function viewNoteInternal(id) {
+            const n = state.notes.find(x => x.id === id); if (!n) return; viewerNoteId = id;
+            document.getElementById('viewer-date').innerText = dataNotatki(n.date); document.getElementById('viewer-title').innerText = n.title || 'DOKUMENT POUFNY'; document.getElementById('viewer-tags').innerText = n.tags || ''; document.getElementById('viewer-content').innerHTML = safeHTML(n.content); document.getElementById('viewer-citizen').innerText = state.citizenName || 'OBYWATEL(KA)';
+            viewNoteStan(); openModalUI('note-viewer-overlay'); document.querySelector('.nt-plik').scrollTop = 0;
+        }
+        function viewNoteObok(o) { const l = kartkiObok(), n = l[l.findIndex(x => x.id === viewerNoteId) + o]; if (n) viewNoteInternal(n.id); }
+        function editViewedNote() { const id = viewerNoteId; closeModalThen('note-viewer-overlay', () => { if (!modalStack.includes('archive-fullscreen')) openModalUI('archive-fullscreen'); loadNoteForEdit(id); }); }
+        function usunNotatki(ids) {
+            state.notes = state.notes.filter(x => !ids.includes(x.id)); if (ids.includes(state.activeNoteId)) clearEditor();
+            if (state.pinnedNoteIds) state.pinnedNoteIds = state.pinnedNoteIds.filter(pid => !ids.includes(pid)); saveState(); renderArchiveNotes(); renderPinnedNote();
+        }
+        function deleteViewedNote() { const id = viewerNoteId; showConfirm('Wysłać tę notatkę do niszczarki?', () => { closeModalUI('note-viewer-overlay'); usunNotatki([id]); }); }
         function loadNoteForEdit(id) { 
             const n = state.notes.find(x => x.id === id); if (!n) return; 
             const e = document.getElementById('note-editor'), t = document.getElementById('note-title-input'), tg = document.getElementById('note-tags-input'), fs = document.getElementById('note-folder-select'), c = e.innerText.trim(); 
-            const load = (note) => { e.innerHTML = safeHTML(note.content); if(t) t.value = note.title || ""; if(tg) tg.value = note.tags || ""; if(fs) fs.value = note.folderId || 'main'; state.activeNoteId = note.id; state.scratchpad = ""; state.scratchpadTitle = ""; state.scratchpadTags = ""; renderArchiveNotes(); e.focus(); switchArchivePane('editor', true); }; 
+            const load = (note) => { e.innerHTML = safeHTML(note.content); if(t) t.value = note.title || ""; if(tg) tg.value = note.tags || ""; if(fs) fs.value = note.folderId || 'main'; edytorWazna = !!note.waz; pokazWazna(); state.activeNoteId = note.id; state.scratchpad = ""; state.scratchpadTitle = ""; state.scratchpadTags = ""; renderArchiveNotes(); e.focus(); switchArchivePane('editor', true); }; 
             if (c !== "" && state.activeNoteId !== id) showConfirm("Obecna treść edytora zostanie zastąpiona (niezapisana). Kontynuować?", () => load(n)); else load(n); 
         }
-        function clearEditor() { state.activeNoteId = null; const ed = document.getElementById('note-editor'), t = document.getElementById('note-title-input'), tg = document.getElementById('note-tags-input'); if(ed) ed.innerHTML = safeHTML(state.scratchpad) || '<div><br></div>'; if(t) t.value = state.scratchpadTitle || ''; if(tg) tg.value = state.scratchpadTags || ''; saveState(); renderArchiveNotes(); if (window.innerWidth < 768 && modalStack[modalStack.length - 1] === 'archive-pane-editor') { zamknijWarstwe('archive-pane-editor'); navUstal(); } else { switchArchivePane('list', false); } }
+        function clearEditor() { state.activeNoteId = null; edytorWazna = false; pokazWazna(); const ed = document.getElementById('note-editor'), t = document.getElementById('note-title-input'), tg = document.getElementById('note-tags-input'); if(ed) ed.innerHTML = safeHTML(state.scratchpad) || '<div><br></div>'; if(t) t.value = state.scratchpadTitle || ''; if(tg) tg.value = state.scratchpadTags || ''; saveState(); renderArchiveNotes(); if (window.innerWidth < 768 && modalStack[modalStack.length - 1] === 'archive-pane-editor') { zamknijWarstwe('archive-pane-editor'); navUstal(); } else { switchArchivePane('list', false); } }
         
         function saveCurrentNote() {
             const ed = document.getElementById('note-editor'), tI = document.getElementById('note-title-input'), tgI = document.getElementById('note-tags-input'), fs = document.getElementById('note-folder-select');
@@ -1576,10 +1573,14 @@
             if (!pt && !ct && ed.querySelectorAll('img').length === 0) return showAlert("Obywatelu! Pustych akt nie archiwizujemy.");
             const t = ct || (pt ? pt.split('\n')[0].substring(0, 25) + (pt.length > 25 ? '...' : '') : 'Dokument ze zdjęciem'); 
             const dObj = new Date(), dys = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'], dStr = dObj.getFullYear() + "-" + String(dObj.getMonth()+1).padStart(2,'0') + "-" + String(dObj.getDate()).padStart(2,'0') + " | [" + dys[dObj.getDay()] + "]";
-            if (state.activeNoteId) { const i = state.notes.findIndex(x => x.id === state.activeNoteId); if (i !== -1) { state.notes[i].content = c; state.notes[i].title = t; state.notes[i].tags = tg; state.notes[i].folderId = fId; } } else { if(!state.notes) state.notes = []; state.notes.unshift({ id: Date.now(), title: t, content: c, date: dStr, tags: tg, folderId: fId }); }
-            ed.innerHTML = '<div><br></div>'; if(tI) tI.value = ''; if(tgI) tgI.value = ''; state.scratchpad = ""; state.scratchpadTitle = ""; state.scratchpadTags = ""; state.activeNoteId = null; saveState(); renderArchiveNotes(); renderPinnedNote(); if (window.innerWidth < 768 && modalStack[modalStack.length - 1] === 'archive-pane-editor') { zamknijWarstwe('archive-pane-editor'); navUstal(); } else { switchArchivePane('list', false); }
+            if (state.activeNoteId) { const i = state.notes.findIndex(x => x.id === state.activeNoteId); if (i !== -1) { state.notes[i].content = c; state.notes[i].title = t; state.notes[i].tags = tg; state.notes[i].folderId = fId; state.notes[i].waz = edytorWazna; } } else { if(!state.notes) state.notes = []; state.notes.unshift({ id: Date.now(), title: t, content: c, date: dStr, tags: tg, folderId: fId, waz: edytorWazna }); }
+            ed.innerHTML = '<div><br></div>'; if(tI) tI.value = ''; if(tgI) tgI.value = ''; state.scratchpad = ""; state.scratchpadTitle = ""; state.scratchpadTags = ""; state.activeNoteId = null; edytorWazna = false; pokazWazna(); saveState(); renderArchiveNotes(); renderPinnedNote(); if (window.innerWidth < 768 && modalStack[modalStack.length - 1] === 'archive-pane-editor') { zamknijWarstwe('archive-pane-editor'); navUstal(); } else { switchArchivePane('list', false); }
         }
-        function deleteMarkedNotes() { const b = document.querySelectorAll('.note-checkbox:checked'); if (b.length === 0) return showAlert("Obywatelu! Nie wybrano akt do zniszczenia."); const msg = b.length === 1 ? "Wysłać 1 teczkę do niszczarki?" : "Wysłać " + b.length + " szt. teczek do niszczarki?"; showConfirm(msg, () => { const ids = Array.from(b).map(x => parseInt(x.value)); state.notes = state.notes.filter(x => !ids.includes(x.id)); if (ids.includes(state.activeNoteId)) clearEditor(); if (state.pinnedNoteIds) { state.pinnedNoteIds = state.pinnedNoteIds.filter(pid => !ids.includes(pid)); } saveState(); renderArchiveNotes(); renderPinnedNote(); }); }
+        function deleteMarkedNotes() {
+            if (!aktaZaznaczanie) { if (!(state.notes || []).length) return showAlert('Obywatelu! Nie ma akt do zniszczenia.'); return zaznaczanieAkt(true); }
+            const ids = [...document.querySelectorAll('.note-checkbox:checked')].map(x => Number(x.value)); if (!ids.length) return zaznaczanieAkt(false);
+            showConfirm(ids.length === 1 ? 'Wysłać 1 notatkę do niszczarki?' : `Wysłać do niszczarki tyle notatek: ${ids.length}?`, () => { aktaZaznaczanie = false; usunNotatki(ids); });
+        }
 
         async function saveState() {
             if (!stateLoaded) return; // akta nie zostały jeszcze (poprawnie) wczytane

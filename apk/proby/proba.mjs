@@ -31,6 +31,8 @@ async function rozwin() { sh('cmd statusbar collapse'); await spij(700); sh('cmd
 const wierzch = () => { for (let i = 0; i < 12; i++) { const w = sh('dumpsys activity activities | grep topResumedActivity | head -1; sleep 0.3'); if (w) return w; } return ''; }, usluga = () => sh(`dumpsys activity services ${P} | grep -c "ServiceRecord.*Skupienie" || true`) !== '0';
 // tykanie ma własny rodzaj dźwięku, inny niż pieczątki na stronie
 const tyka = () => { const uid = sh(`cmd package list packages -U ${P}`).match(/uid:(\d+)/)?.[1]; return sh('dumpsys audio').split('\n').some(l => /AudioPlaybackConfiguration/.test(l) && l.includes(`u/pid:${uid}/`) && /state:started/.test(l) && /USAGE_MEDIA/.test(l) && /SONIFICATION/.test(l)); };
+// alarm minutnika gra jak budzik
+const gra = () => { const uid = sh(`cmd package list packages -U ${P}`).match(/uid:(\d+)/)?.[1]; return sh('dumpsys audio').split('\n').some(l => /AudioPlaybackConfiguration/.test(l) && l.includes(`u/pid:${uid}/`) && /state:started/.test(l) && /USAGE_ALARM/.test(l)); };
 const zen = () => sh('settings get global zen_mode');
 async function proba(nazwa, f) { try { await f(); } catch (e) { spr(nazwa, false, String(e.message).slice(0, 300)); try { zrzut('blad'); } catch (x) {} } }
 
@@ -70,9 +72,9 @@ await proba('pełne skupienie', async () => {
     sh('input keyevent HOME'); await spij(1500); spr('ekran główny wolno', !wierzch().includes(P), wierzch()); await rozwin(); zrzut('powiadomienie-minutnika'); sh('cmd statusbar collapse');
     sh('svc power stayon false; input keyevent SLEEP'); await spij(6000); const spi = sh('dumpsys power | grep -m1 mWakefulness='); spr('tyka przy zgaszonym ekranie', tyka() && !/Awake/.test(spi), spi); sh('svc power stayon true; input keyevent WAKEUP; wm dismiss-keyguard');
     let po = 0; for (let i = 0; i < 60; i++) { await spij(1000); if (sh('dumpsys notification --noredact').includes('CZAS MINĄŁ')) { po = Math.round((Date.now() - t0) / 1000); break; } } spr('alarm po czasie', !!po, po + ' s od startu (miało być ok. 87)');
-    await spij(1500); zrzut('alarm'); const d = sh('dumpsys notification --noredact'); spr('alarm dzwoni w kółko', /minutnik_koniec/.test(d) && /INSISTENT/.test(d)); spr('po czasie koniec ciszy, tykania i blokady', zen() === '0' && !usluga() && !tyka(), [zen(), usluga(), tyka()].join());
+    await spij(1500); zrzut('alarm'); await spij(6000); spr('alarm dzwoni w kółko', gra()); spr('po czasie koniec ciszy, tykania i blokady', zen() === '0' && !tyka(), [zen(), tyka()].join());
     adb('shell', 'am', 'start', '-a', 'android.settings.SETTINGS'); await spij(3000); spr('po czasie inne aplikacje działają', !wierzch().includes(P), wierzch()); sh('input keyevent HOME'); await rozwin(); zrzut('alarm-lista');
-    const dot = dotknij('Wyłącz alarm|WYŁĄCZ ALARM'); await spij(1500); sh('cmd statusbar collapse'); spr('przycisk wyłącza alarm', dot && !sh('dumpsys notification --noredact').includes('CZAS MINĄŁ'), String(dot));
+    const dot = dotknij('Wyłącz alarm|WYŁĄCZ ALARM'); await spij(1500); sh('cmd statusbar collapse'); spr('przycisk wyłącza alarm', dot && !gra() && !usluga() && !sh('dumpsys notification --noredact').includes('CZAS MINĄŁ'), String(dot));
     otworz(); await podlacz(); await spij(1500); const w = await js(`JSON.stringify([state.dysc.timer,dWpis(todayYmd(),'p')])`); spr('nawyk zaliczony, czas już nie leci', JSON.parse(w)[0] === null && JSON.parse(w)[1]?.min <= 2, w); zrzut('po-czasie');
 });
 // strona wiadomości po lewej od ekranu głównego: planer ma wrócić i być widoczny
@@ -89,15 +91,17 @@ await proba('blokada z ekranu głównego', async () => {
     await js(`dStop()`); await spij(1500);
 });
 await proba('minutnik bez skupienia', async () => {
-    await js(`prlTelefon('skupienie')`); await spij(500); await js(`dStart('c')`); await spij(1500); spr('bez skupienia: bez ciszy, blokady i tykania', zen() === '0' && !usluga() && !tyka(), [zen(), usluga(), tyka(), await js(`JSON.stringify([state.telefon.skupienie,state.dysc.timer])`)].join()); if (usluga()) { await spij(3000); console.log('usługa po 3 s:', usluga(), sh(`dumpsys activity services ${P} | head -40`)); }
+    await js(`prlTelefon('skupienie')`); await spij(500); await js(`dStart('c')`); await spij(1500); spr('bez skupienia: bez ciszy, blokady i tykania', zen() === '0' && !tyka(), [zen(), tyka(), await js(`JSON.stringify([state.telefon.skupienie,state.dysc.timer])`)].join());
+    // telefon wyciszony, a budzik ściszony do zera: alarm i tak ma być słychać
+    const glos = () => +(sh('cmd media_session volume --stream 4 --get').match(/volume is (\d+)/) || [])[1]; console.log(sh('cmd audio set-ringer-mode SILENT 2>&1 || true'), sh('cmd media_session volume --stream 4 --set 0 2>&1 | tail -1 || true')); await spij(800); const cichy = glos();
     sh('input keyevent HOME'); await spij(1500); sh(`am kill ${P}`); await spij(1500); console.log('proces po zamknięciu:', (() => { try { return sh(`pidof ${P}`); } catch (e) { return ''; } })() || 'zamknięty');
-    let po = false; for (let i = 0; i < 45 && !po; i++) { await spij(2000); po = sh('dumpsys notification --noredact').includes('CZAS MINĄŁ'); } spr('alarm przy zamkniętej aplikacji', po);
+    let po = false; for (let i = 0; i < 45 && !po; i++) { await spij(2000); po = sh('dumpsys notification --noredact').includes('CZAS MINĄŁ'); } spr('alarm przy zamkniętej aplikacji', po); await spij(1500); spr('alarm słychać przy wyciszonym telefonie', gra() && glos() > cichy + 1, `głośność budzika ${cichy} → ${glos()}, dzwonek ${sh('settings get global mode_ringer')}`);
     otworz(); await podlacz(); await spij(2000); const w = await js(`JSON.stringify([state.dysc.timer,dWpis(todayYmd(),'c')])`); spr('zaliczone po otwarciu', JSON.parse(w)[0] === null && JSON.parse(w)[1]?.min === 1, w);
     await js(`document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))`); { const cicho = () => !sh('dumpsys notification --noredact').includes('CZAS MINĄŁ'); let c = false; for (let k = 0; k < 8 && !c; k++) { await spij(800); c = cicho(); } spr('dotknięcie aplikacji ucisza alarm', c, c ? '' : sh('dumpsys notification --noredact | grep -B12 "CZAS MIN" | head -40')); }
+    await spij(800); spr('po alarmie głośność jak przedtem', !gra() && glos() === cichy, glos() + ''); sh('cmd audio set-ringer-mode NORMAL 2>&1 || true; cmd media_session volume --stream 4 --set 6 >/dev/null 2>&1 || true');
     await js(`dStart('b')`); await spij(1200); await js(`dStop()`); await spij(1200); spr('stop: bez okna i bez alarmu', !(await js('modalStack.length')) && !sh('dumpsys notification --noredact').includes('CZAS MINĄŁ')); await js(`prlTelefon('skupienie')`); await spij(500);
 });
 await proba('minutnik bez żadnych zgód', async () => {
-    const gra = () => { const uid = sh(`cmd package list packages -U ${P}`).match(/uid:(\d+)/)?.[1]; return sh('dumpsys audio').split('\n').some(l => /AudioPlaybackConfiguration/.test(l) && l.includes(`u/pid:${uid}/`) && /state:started/.test(l) && /USAGE_ALARM/.test(l)); };
     await js(`dStan().timer=null; dStan().log[todayYmd()]={}; state.telefon.skupienie=false; saveState()`); await spij(1500);
     sh(`pm revoke ${P} android.permission.POST_NOTIFICATIONS; cmd notification disallow_dnd ${P}; appops set ${P} SCHEDULE_EXACT_ALARM deny; appops set ${P} GET_USAGE_STATS deny; appops set ${P} SYSTEM_ALERT_WINDOW deny`); await spij(2500);
     otworz(); await podlacz(); await spij(2500); const z = JSON.parse(await js('PRL_TELEFON.Telefon.stan().then(JSON.stringify)')); spr('nie ma żadnej zgody', !z.powiadomienia && !z.skupienie && !z.budziki && !z.wglad && !z.nakladka, z);
@@ -145,10 +149,10 @@ await proba('widżety', async () => {
     for (const w of ['meldunek', 'dyscyplina', 'kal1', 'kal2', 'kal3']) { otworz(); await spij(800); await js(`prlTelefon('w-${w}')`); await spij(2500); if (w === 'meldunek' || w === 'kal3') zrzut('dodaj-' + w); console.log(w, dotknij('Add to home screen|Add automatically|Add|Dodaj.*')); await spij(2000); }
     otworz(); await spij(500); await js(`while(modalStack.length) closeModalUI(modalStack[modalStack.length-1]); { const d=new Date(), k=n=>{const x=new Date(d);x.setDate(x.getDate()+n);return x.getDate()+'-'+(x.getMonth()+1)+'-'+x.getFullYear()}; state.events={[k(0)]:[{id:1,text:'Dentysta',recurrence:'none'}],[k(3)]:[{id:2,text:'Zebranie',recurrence:'none'}],[k(8)]:[{id:3,text:'Fryzjer',recurrence:'none'}]}; } state.dysc.nawyki[1].czas=25; saveState(); wbUstaw('telefon')`); await spij(9000);
     await js(`document.querySelector('.t-gal').scrollIntoView({block:'start'}); window.scrollBy(0,-120)`); await spij(800); zrzut('wybor-widzetow-1'); await js(`window.scrollBy(0,620)`); await spij(600); zrzut('wybor-widzetow-2'); await js(`window.scrollBy(0,620)`); await spij(600); zrzut('wybor-widzetow-3');
-    spr('podgląd wszystkich widżetów', ...(await js(`(()=>{const i=[...document.querySelectorAll('.t-gal img')];return [i.length===18&&i.every(x=>x.src.startsWith('data:')&&x.naturalWidth>100), i.length+' '+i.filter(x=>!x.src.startsWith('data:')).map(x=>x.dataset.pod).join()]})()`)));
+    spr('podgląd wszystkich widżetów', ...(await js(`(()=>{const i=[...document.querySelectorAll('.t-gal img')];return [i.length===11&&i.every(x=>x.src.startsWith('data:')&&x.naturalWidth>100), i.length+' '+i.filter(x=>!x.src.startsWith('data:')).map(x=>x.dataset.pod).join()]})()`)));
     await js(`prlWidzet('dyscyplina','k2')`); await spij(900); zrzut('duzy-podglad'); await js(`closeModalUI('t-podglad')`); await spij(400);
     // stojący minutnik, potem odliczanie, we wszystkich wyglądach
-    for (const [m, d] of [['d3', 'b2'], ['d4b', 'b5'], ['maszynopis', 'k2'], ['maszynopis', 'k4'], ['maszynopis', 'n2']]) {
+    for (const [m, d] of [['d3', 'b2'], ['d4b', 'b5'], ['kwity', 'k2'], ['kwity', 'k4'], ['kwity', 'n2']]) {
         otworz(); await spij(900); await js(`prlTelefon('styl-meldunek','${m}'); prlTelefon('styl-dyscyplina','${d}'); state.dysc.timer=null; saveState()`); await spij(1800); await strony(`${d}-stoi`, d === 'b2' ? 5 : 3);
         otworz(); await spij(900); await js(`dStart('b')`); await spij(1500); await strony(`${d}-liczy`, 3);
     }
@@ -157,7 +161,6 @@ await proba('widżety', async () => {
     for (let k = 1; k <= 3; k++) { sh('input swipe 900 1300 100 1300 150'); await spij(1500); zrzut('jajko-' + k + 'a'); } sh('input keyevent HOME'); await spij(1500); sh('input swipe 900 1300 100 1300 150'); await spij(1500);
     const pas = () => { const b = obraz(), l = []; for (let y = 700; y < 1450; y += 3) for (let x = 60; x < 480; x += 3) l.push(punkt(x, y, b)[0] >> 5); return l; }; const p1 = pas(); await spij(40000); const p2 = pas(), rozn = p1.filter((q, i) => q !== p2[i]).length; zrzut('jajko-po-40s'); spr('jajko kręci się z czasem', rozn > 25, rozn + ' zmienionych punktów w 40 s'); otworz(); await spij(700); await js(`state.telefon.skupienie=true; dStan().timer=null; saveState()`); await spij(1200);
     otworz(); await spij(800); await js(`state.dysc.timer=null; state.dysc.nawyki[1].czas=90; prlTelefon('styl-dyscyplina','b2')`); await spij(1500); await js(`dStart('b')`); await spij(1500); await strony('ponad-godzine', 3);
-    for (const st of ['kwity', 'szafa', 'szuflada', 'maszynopis']) { otworz(); await spij(900); await js(`prlTelefon('styl-wszystkie','${st}'); state.dysc.timer=null; state.dysc.nawyki[1].czas=25; saveState(); dStart('b')`); await spij(1800); await strony('styl-' + st, 3); }
     // wejścia z przycisków i dni kalendarza
     const wejdz = async cel => { adb('shell', `am start -n ${AKT} -a android.intent.action.VIEW -d prl://otworz/${cel}`); await spij(2000); };
     await wejdz('stop'); spr('przycisk Stop z widżetu', await js(`!state.dysc.timer`)); await wejdz('start'); spr('przycisk Start z widżetu', await js(`!!state.dysc.timer&&wbWidok==='dyscyplina'`));
