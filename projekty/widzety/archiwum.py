@@ -4,7 +4,7 @@ from telegram3 import *
 import telegram3
 kwity.q=3
 RP='/home/claude/p.r.l-planer-robot-lokalnych/'
-N=(('Lista na działkę','28 XII','#ogród','grabie, sznurek, nasiona rzodkiewki'),('Numer sprawy w urzędzie','25 XII','#ważne #urząd','GK.6220.14, pokój 12, pani Halina'),('Pomysł na prezent dla mamy','22 XII','#rodzina','szal wełniany albo herbata z cytryną'),('Sernik babci Zosi','19 XII','#ciasto','1 kg twarogu, 6 jajek, szklanka cukru'),('Wymiary okna w kuchni','16 XII','#remont','120 na 145, karnisz 160'),('Książki do przeczytania','13 XII','','Lalka, Zły, Solaris'),('Naprawa odkurzacza','9 XII','#dom','punkt przy dworcu, do 16'))
+N=(('Lista na działkę','28 XII','#ogród','grabie, sznurek, nasiona rzodkiewki'),('Numer sprawy w urzędzie','25 XII','#ważne #urząd','GK.6220.14, pokój 12, pani Halina'),('Pomysł na prezent dla mamy','22 XII','#rodzina','szal wełniany albo herbata z cytryną'),('Ogórki małosolne','19 XII','#przetwory','koper, czosnek, łyżka soli na litr'),('Wymiary okna w kuchni','16 XII','#remont','120 na 145, karnisz 160'),('Książki do przeczytania','13 XII','','Lalka, Zły, Solaris'),('Naprawa odkurzacza','9 XII','#dom','punkt przy dworcu, do 16'))
 FO=(('WSZYSTKIE AKTA',26),('GŁÓWNE AKTA',9),('DOM I OGRÓD',7),('PRZEPISY',6),('URZĘDY',4))
 KRF=(222,206,170); CREM=(240,231,208)
 def zdj_(p,box=None,skala=1): 
@@ -31,12 +31,14 @@ def plo(x,y,s=.5,k='#a3231b'):
 kropki=lambda x,y,k='#5a4933': ''.join(f'<circle cx="{x}" cy="{y+i*5.5}" r="1.700" fill="{k}"/>' for i in (-1,0,1))
 stan=lambda k='#e9dfca': O(26,30,'22:37',13,k,w=500)+f'<rect x="342" y="20" width="22" height="11" rx="2.500" fill="none" stroke="{k}"/><rect x="344" y="22" width="15" height="7" rx="1" fill="{k}"/>'
 # ---------------------------------------------------- 1 wysunięta szuflada
-def e1():
+PIN=1 # który wiersz jest przypięty
+def e1(wtyk=None):
     o=IM(img('bl',lambda: blacha(393,852,c=(44,42,39))),0,0,393,852)+'<rect width="393" height="852" fill="url(#gl)"/>'+stan()
     o+=dymo(16,56,'WYJŚCIE',12)+okucie(146,57,226,24,'e1s',mos='stl')+lupa(160,67)+M(176,73.5,'szukaj w aktach',13,BR,w=400)
     kol=((168,142,96),(204,186,142),(150,118,76),(196,172,122),(214,196,154)); ta=(238,128,22,232,24)
     for i,(j,y) in enumerate(zip((4,3,2,1,0),(128,196,264,332,400))):
         H_=852-y; tx=ta[i]; W_=373
+        if wtyk and wtyk[0]==j: o+=wtyk[1](y)
         def ms(d,s,tx=tx,H_=H_): d.polygon([(a*s,b*s) for a,b in ((0,26),(tx-8,26),(tx+2,0),(tx+126,0),(tx+136,26),(W_,26),(W_,H_),(0,H_))],fill=255)
         for z,dy in ((1,17),(2,13)): o+=ar(f'e1k{i}{z}',16+z*5,y+dy,W_-22-z*3,60,(238,230,208),200+i*3+z,'ws',ex=f'transform="rotate({(-.5,.4)[z-1]} 196 {y})"')
         o+=ar(f'e1t{i}',10,y,W_,H_,kol[i],210+i,'wn',ms,st=.9)+(f'<rect x="10" y="{y+40}" width="373" height="60" fill="url(#cd)" opacity=".55"/>' if j else '')
@@ -45,7 +47,7 @@ def e1():
     o+=ar('e1p',30,452,333,262,CREM,231,'wn',zg=(('y',130,.5),),st=1)
     o+=M(46,477,'OSTATNIO WŁOŻONE',13.5,KR)+O(347,477,'26 akt',12,BR,'end',500,.6)+L(46,484,347,484,CZ,1)
     for i,n in enumerate(N[:4]): y=508+i*44; o+=M(46,y,n[0],14.5)+M(46,y+15,n[1]+'  '+n[2],11,BR,w=400)+kropki(344,y+2)+(L(46,y+24,347,y+24,BR,.6,'1 2') if i<3 else '')
-    o+=spinacz(338,540,0,.0)+f'<image href="{uri(img("golab",lambda: zdj_("wszystkieakta.png")))}" x="292" y="371" width="78" height="78" filter="url(#ws)"/>'
+    o+=spinacz(318,508+PIN*44,3,.8)+f'<image href="{uri(img("golab",lambda: zdj_("wszystkieakta.png")))}" x="292" y="371" width="78" height="78" filter="url(#ws)"/>'
     o+=f'<g filter="url(#wn)"><image href="{uri(img("front",lambda: zdj_("grafika/szuflada.webp",(0,150,1112,552))))}" x="-4" y="700" width="401" height="156" preserveAspectRatio="none"/></g>'
     return o+dymo(196.5,808,'+  ZAŁÓŻ NOWE AKTA',14,a='middle',h=30)
 # ---------------------------------------------------- 2 segregator
@@ -66,7 +68,7 @@ def e2():
     t=O(48,84,'NOTATNIK ARCHIWALNY',19,CZ,ls=.8)+O(48,99,'SPIS TREŚCI • 26 AKT',9.5,BR,w=500,ls=1)+L(48,108,338,108,s=1.6)+L(48,111,338,111,s=.5)+''.join(L(48,226+i*66,338,226+i*66,'#9a8a72',.7) for i in range(7))+L(48,146,338,146,'#9a8a72',.9); o+=DR(t)
     o+=lupa(56,126)+M(73,132,'szukaj w aktach',13.5,BR,w=400)
     for i,n in enumerate(N): y=177+i*66; o+=M(48,y,n[0],15.5)+M(48,y+17,n[3][:31]+('…' if len(n[3])>31 else ''),12,'#4a3c2c',w=400)+M(48,y+34,n[1]+('  '+n[2] if n[2] else ''),11,BR,w=400)+kropki(331,y+10)
-    o+=spinacz(306,254,3,1.1)
+    o+=spinacz(306,188+PIN*66,3,1.1)
     o+=ar('e2n',48,694,278,46,CREM,260,'pc',ex='transform="rotate(-.6 187 717)"')+ol(plo(73,717,.62)+reczne(100,723,'załóż nowe akta',23))
     return o+dymo(40,762,'WYJŚCIE',13)+O(338,780,'STR. 1 Z 4',11,BR,'end',500,.8)
 # ---------------------------------------------------- 3 katalog z kartami
@@ -82,7 +84,7 @@ def e3():
         def ms(d,s,h=h): d.rounded_rectangle((0,0,339*s,h*s),3*s,fill=255)
         o+=f'<g transform="rotate({ro} 196 {y})">'+ar(f'e3k{i}',x,y,339,h,((238,228,202),(232,218,186),(242,234,212))[i%3],280+i,'wn',ms,st=.9)+L(x+8,y+30,x+331,y+30,KR,.9)+L(x+58,y+6,x+58,y+78,KR,.9)+''.join(L(x+8,y+30+k*17,x+331,y+30+k*17,'#a89a80',.5) for k in (1,2))
         o+=M(x+66,y+23,n[0],15)+M(x+66,y+43.5,(n[3] if len(n[3])<34 else n[3][:32]+'…'),11.5,'#4a3c2c',w=400)+M(x+66,y+60.5,n[2] or 'bez działu',11,BR,w=400)+reczne(x+33,y+23,n[1].split()[0],21,CZ,'middle',-3,.4)+M(x+33,y+44,n[1].split()[1],11.5,BR,'middle',400)+kropki(x+323,y+15)+'</g>'
-    o+=f'<path d="M314 243L330 243L330 274L322 267L314 274Z" fill="{KR}" filter="url(#ws)"/>'
+    o+=f'<path d="M314 243L330 243L330 274L322 267L314 274Z" fill="{KR}" filter="url(#ws)" transform="translate(0 {(PIN-1)*82})"/>'
     y=662; o+=ar('e3n',24,y,345,104,(244,237,217),291,'wn',lambda d,s: (d.rounded_rectangle((0,0,345*s,104*s),3*s,fill=255),d.ellipse((163*s,68*s,181*s,86*s),fill=0)))+L(32,y+30,361,y+30,KR,.9)+ol(plo(56,y+26-9,.0)+plo(60,y+50,.62)+reczne(88,y+57,'nowa karta',25))
     o+=f'<g filter="url(#wn)"><rect x="6" y="735" width="381" height="8" rx="4" fill="url(#kor)"/><circle cx="14" cy="739" r="9" fill="url(#zlt)" stroke="#2a1a0c" stroke-width=".7"/><circle cx="379" cy="739" r="9" fill="url(#zlt)" stroke="#2a1a0c" stroke-width=".7"/></g>'
     return o+okucie(138,790,117,28,'e3w')+M(196.5,809,'WYJŚCIE',15,KR,'middle')
@@ -99,7 +101,7 @@ def e4():
     t+=O(49,218,'LP.',9.5,BR,'middle',500,.5)+O(74,218,'TYTUŁ I TREŚĆ',9.5,BR,w=500,ls=.9)+O(329,218,'DATA',9.5,BR,'middle',500,.9); o+=DR(t)
     o+=lupa(44,184)+M(60,190,'szukaj w aktach',13.5,BR,w=400)+L(36,196,240,196,BR,.7,'1 2')
     for i,n in enumerate(N): y=246+i*57.7; o+=M(49,y+4,f'{i+1}.',13.5,a='middle',w=400)+M(72,y,(n[0] if len(n[0])<25 else n[0][:23]+'…'),14.8)+M(72,y+15,n[3][:30]+('…' if len(n[3])>30 else ''),11.3,'#4a3c2c',w=400)+M(72,y+28,n[2],10.5,BR,w=400)+M(329,y,n[1].split()[0],16,a='middle')+M(329,y+13,n[1].split()[1],11,BR,'middle',400)+f'<g transform="translate(329 {y+24}) rotate(90)">{kropki(0,0)}</g>'
-    o+=ol(f'<path d="M70 308.500C120 306.500 220 307.500 280 306" stroke="#a3231b" stroke-width="1.700" fill="none" stroke-linecap="round"/><path d="M289 291l3.200 7.200 7.600.6-5.800 5 1.900 7.400-6.900-4-6.500 4.200 1.700-7.600-5.800-4.900 7.700-.8Z" transform="translate(-6 -6) scale(1)" fill="none" stroke="#a3231b" stroke-width="0"/>')
+    o+=ol(f'<path transform="translate(0 {(PIN-1)*57.7})" d="M70 308.500C120 306.500 220 307.500 280 306" stroke="#a3231b" stroke-width="1.700" fill="none" stroke-linecap="round"/><path d="M289 291l3.200 7.200 7.600.6-5.800 5 1.900 7.400-6.900-4-6.500 4.200 1.700-7.600-5.800-4.900 7.700-.8Z" transform="translate(-6 -6) scale(1)" fill="none" stroke="#a3231b" stroke-width="0"/>')
     o+=f'<g filter="url(#ste)" opacity=".85"><g transform="translate(300 174) rotate(-8)"><rect x="-52" y="-15" width="104" height="28" fill="none" stroke="{CZ}" stroke-width="2.200"/><rect x="-48.500" y="-11.500" width="97" height="21" fill="none" stroke="{CZ}" stroke-width=".7"/>{O(0,5.5,"ARCHIWUM",16,CZ,"middle",700,1.5)}</g></g>'
     o+=ol(plo(60,690,.72)+reczne(94,698,'załóż nowe akta',27,ro=-1)+'<path d="M94 707C150 704 220 706 268 702" stroke="#a3231b" stroke-width="2" fill="none" stroke-linecap="round"/>')
     # tasiemka przez dół teczki, wyjście na naklejce
@@ -131,7 +133,7 @@ def e5():
         else: o+=''.join(M(X,y+31+k*18,s_,15.5) for k,s_ in enumerate(li))+''.join(M(X,y+36+len(li)*18+k*15,s_,12.3,'#3f3225',w=400) for k,s_ in enumerate(lt[:3]))
         o+=O(X,y+h-13,n[1],12,BR,w=500,ls=.5)+kropki(x+w-14,y+h-19)
         o+='</g>'
-    o+=f'<g filter="url(#wn)"><circle cx="293" cy="160" r="7.500" fill="url(#emC)"/><circle cx="291" cy="157.500" r="2.200" fill="#fff" opacity=".5"/></g>'+spinacz(164,330,4,1.05)
+    px,py=((293,160),(103,328))[PIN-1]; o+=f'<g filter="url(#wn)"><circle cx="{px}" cy="{py}" r="7.500" fill="url(#emC)"/><circle cx="{px-2}" cy="{py-2.5}" r="2.200" fill="#fff" opacity=".5"/></g>'
     o+=ar('e5q',10,652,184,120,(238,228,202),350,'wn',ex='transform="rotate(1 102 700)"')+f'<g transform="rotate(1 102 700)">'+M(24,684,'Naprawa',15.5)+M(24,702,'odkurzacza',15.5)+M(24,722,'punkt przy dworcu',12.3,'#3f3225',w=400)+'</g>'
     o+=ar('e5p',206,652,176,120,(242,234,212),351,'wn',ex='transform="rotate(-1.300 294 700)"')+ol(plo(294,692,1.0)+reczne(294,746,'nowa notatka',22,a='middle',ro=-2))
     o+='<rect x="0" y="762" width="393" height="90" fill="url(#dn)"/>'
