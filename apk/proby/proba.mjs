@@ -118,6 +118,7 @@ async function skrot(nazwa) { // jak palcem: lista aplikacji, przytrzymanie ikon
     if (!skrot.raz) { skrot.raz = 1; zrzut('ikona-na-liscie'); } const x = (+m[1] + +m[3]) / 2, y = (+m[2] + +m[4]) / 2 - 10; sh(`input swipe ${x} ${y} ${x} ${y} 1300`); await spij(1800); zrzut('skroty'); return dotknij(nazwa) ? '' : 'brak skrótu ' + nazwa;
 }
 await proba('skróty', async () => {
+    console.log('okrągła ikona w tym telefonie:', sh('cmd overlay lookup android android:bool/config_useRoundIcon 2>&1 || true'), sh('cmd overlay lookup android android:string/config_icon_mask 2>&1 || true').slice(0, 160));
     await js(`wbUstaw('kalendarz')`); let b = await skrot('Nowe zadanie'); await spij(3500); await podlacz(); zrzut('skrot-zadanie');
     const s = await js(`JSON.stringify([wbWidok,document.activeElement.id])`); spr('skrót Nowe zadanie', !b && s === '["dzis","task-input"]', b + s); spr('klawiatura czeka na zadanie', /mInputShown=true/.test(sh('dumpsys input_method | grep -m1 mInputShown')));
     sh('input keyevent HOME'); await spij(1000); sh(`am kill ${P}`); await spij(1500); b = await skrot('Nowa notatka'); await spij(1500); await podlacz(); await az(`modalStack.includes('archive-fullscreen')`); await spij(1000); zrzut('skrot-notatka'); spr('skrót Nowa notatka przy zamkniętej aplikacji', !b && await js(`modalStack.includes('archive-fullscreen')`), b);
