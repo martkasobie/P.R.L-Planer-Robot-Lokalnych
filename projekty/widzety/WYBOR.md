@@ -134,4 +134,4 @@ Czeka też pytanie o przeniesienie danych ze starej aplikacji do nowej przy pier
 
 ## Przegląd Poranny na stronie Dziś (decyzja z 31.12.2026)
 
-- Gazeta złożona na pół, uchylona, z zagiętym rogiem; pod spodem przygaszony pasek krzyżówki; nagłówek podkreślony czerwonym ołówkiem. Bez herbaty, śladu po szklance, kółka i klamry. Wbudowane w `renderGazetaSkrot` i `wyglady.css` (.gs-*). Po przeczytaniu czarny stempel PRZECZYTANE.
+- Gazeta złożona na pół, uchylona; pod spodem przygaszony pasek krzyżówki; nagłówek podkreślony czerwonym ołówkiem. Bez herbaty, śladu po szklance, kółka i klamry. Wbudowane w `renderGazetaSkrot` i `wyglady.css` (.gs-*). Róg zagina się dopiero po przeczytaniu, bez pieczątki.

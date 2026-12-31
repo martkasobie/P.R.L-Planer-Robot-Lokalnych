@@ -907,12 +907,12 @@ function renderGazetaSkrot() {
     while (druk.length < 1300) druk += ' ' + druk;
     const lam = [0, 330, 660].map(k => `<p>${esc(druk.slice(k ? druk.indexOf(' ', k) + 1 : 0, k + 620))}</p>`).join('');
     const nr = gazetaNr(w ? w.data : todayYmd()), rok = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][d.getFullYear() - 2026] || String(d.getFullYear()), dl = nag.length;
-    el.innerHTML = `<div class="gs-gazeta"><div class="gs-kartka gs-spod" aria-hidden="true">${gazetaKrzyzowka(nr)}</div><div class="gs-kartka"></div><div class="gs-kartka"></div>
+    el.innerHTML = `<div class="gs-gazeta${wszystko ? ' gs-czytana' : ''}"><div class="gs-kartka gs-spod" aria-hidden="true">${gazetaKrzyzowka(nr)}</div><div class="gs-kartka"></div><div class="gs-kartka"></div>
         <div class="gs-przod"><div class="gs-tytul">PRZEGLĄD PORANNY</div><div class="gs-gora"><span>ROK ${rok} • NR ${nr}</span><span>${esc(data.toUpperCase())}</span><span>CENA 1 ZŁ</span></div>
           <div class="gs-kol"><div><h3 class="gs-nag${dl > 125 ? ' s3' : dl > 85 ? ' s2' : ''}">${nag}</h3><svg class="gs-kreska" viewBox="0 0 190 9" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5.500Q80 1 188 2.500Q116 3.500 56 8"/></svg></div>
-            <div class="gs-ryc"><img src="grafika/gaz-${a1 ? gazetaRycina(a1) : 'technika'}.png" alt=""><small>Rys. redakcja</small>${wszystko ? '<span class="gs-stempel">PRZECZYTANE</span>' : ''}</div></div>
+            <div class="gs-ryc"><img src="grafika/gaz-${a1 ? gazetaRycina(a1) : 'technika'}.png" alt=""><small>Rys. redakcja</small></div></div>
           <div class="gs-lam" aria-hidden="true">${lam}</div></div>
-        <svg class="gs-rog" viewBox="0 0 35 35" aria-hidden="true"><defs><linearGradient id="gs-rg" x1="1" y1="0" x2="0" y2="1"><stop offset=".48" stop-color="#8f7d5b"/><stop offset=".62" stop-color="#d3c6a6"/><stop offset="1" stop-color="#efe6d0"/></linearGradient></defs><path d="M0 0L35 35H7Q0 35 0 28Z" fill="url(#gs-rg)" stroke="#8d7b58" stroke-width=".6"/></svg></div>
+        ${wszystko ? `<svg class="gs-rog" viewBox="0 0 35 35" aria-hidden="true"><defs><linearGradient id="gs-rg" x1="1" y1="0" x2="0" y2="1"><stop offset=".48" stop-color="#8f7d5b"/><stop offset=".62" stop-color="#d3c6a6"/><stop offset="1" stop-color="#efe6d0"/></linearGradient></defs><path d="M0 0L35 35H7Q0 35 0 28Z" fill="url(#gs-rg)" stroke="#8d7b58" stroke-width=".6"/></svg>` : ''}</div>
         <div class="gs-dol"><span class="gs-portfel"><img src="moneta-1zl.png" alt=""><span>Portfel: <b class="gz-saldo">${zl(portfel())}</b><small>${info}</small></span></span><span class="gz-btn">Czytaj gazetę</span></div>`;
 }
 function gazetaStrona(k) {
