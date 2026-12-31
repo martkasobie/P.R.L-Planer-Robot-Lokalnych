@@ -76,7 +76,7 @@ const punktyZaslony = () => { const p = [punkt(200, 300), punkt(900, 2000)]; ret
 await proba('blokada z ekranu głównego', async () => {
     otworz(); await spij(800); await js(`while(modalStack.length) closeModalUI(modalStack[modalStack.length-1]); dStan().timer=null; dStan().log[todayYmd()]={}; dStart('b')`); await spij(1500);
     for (let r = 1; r <= 2; r++) {
-        sh('input keyevent HOME'); await spij(2000); for (let k = 0; k < 4 && !punktyZaslony(); k++) { sh('input swipe 100 1300 900 1300 150'); await spij(1300); } zrzut('wiadomosci-' + r + 'a'); spr('zasłona widoczna ' + r, punktyZaslony());
+        sh('input keyevent HOME'); await spij(2000); let zas = false; for (let k = 0; k < 4 && !zas && !wierzch().includes(P); k++) { sh('input swipe 100 1300 900 1300 150'); for (let q = 0; q < 12 && !zas; q++) zas = punktyZaslony(); } zrzut('wiadomosci-' + r + 'a'); spr('zasłona widoczna ' + r, zas);
         await spij(5000); zrzut('wiadomosci-' + r + 'b'); const g = punkt(540, 170), d = punkt(540, 1200); console.log(wierzch(), g, d, sh('dumpsys window | grep -E "mCurrentFocus|mFocusedApp" || true'), sh('dumpsys window windows | grep -E "Window #|isVisible=true|mViewVisibility" | head -60'), sh('dumpsys usagestats | grep -E "ACTIVITY_RESUMED|MOVE_TO_FOREGROUND" | tail -8 || true'), sh('logcat -d -t 400 | grep -iE "ActivityTaskManager|WindowManager|Transition|chromium|PRL-" | tail -40 || true'));
         spr('planer widoczny po powrocie ' + r, g[0] > 60 && wierzch().includes(P), [g, d].join(' | '));
         otworz(); await spij(3000); zrzut('wiadomosci-' + r + 'c'); spr('planer widoczny po otwarciu ' + r, punkt(540, 170)[0] > 60, punkt(540, 170).join());
