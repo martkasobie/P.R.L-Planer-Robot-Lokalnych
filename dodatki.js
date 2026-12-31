@@ -878,7 +878,7 @@ function renderGazeta() {
 // krzyżówka wystająca spod gazety; hasła zmieniają się co dzień, to tylko ozdoba
 const GAZETA_HASLA = [['PLAN', 'CZAS'], ['ŻUREK', 'OBIAD'], ['PRACA', 'DOM'], ['NORMA', 'PIEC'], ['HERBATA', 'RANO'], ['SOBOTA', 'SPACER'], ['SYRENA', 'KIOSK']];
 function gazetaKrzyzowka(nr) {
-    const [h1, h2] = GAZETA_HASLA[nr % GAZETA_HASLA.length], b = 13.8, lit = {}, k1 = 1 + nr % 3, k2 = 9 + nr % 3; let kr = '', cz = '', tx = '';
+    const [h1, h2] = GAZETA_HASLA[nr % GAZETA_HASLA.length], b = 13.8, lit = {}, k1 = 0, k2 = 9 + nr % 3; let kr = '', cz = '', tx = '';
     [...h1].forEach((z, i) => { lit['1,' + (k1 + i)] = z; }); [...h2].forEach((z, i) => { lit['2,' + (k2 + i)] = z; });
     const pelne = new Set([`1,${k1 + h1.length}`, `2,${k2 - 1}`, `2,${k2 + h2.length}`, '0,3', '0,9', '0,15', '1,18', '2,4', '2,20', '0,20']);
     for (let w = 0; w < 3; w++) for (let q = 0; q < 22; q++) {
