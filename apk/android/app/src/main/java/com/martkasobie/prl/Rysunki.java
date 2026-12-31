@@ -188,6 +188,8 @@ final class Rysunki {
     /** Nazwa nawyku na karteczce: krótka w jednej linii, dłuższa w dwóch. */
     static void dwieLinie(Canvas k, JSONObject o, String s, TextPaint p) {
         float x = f(o, "x"), y = f(o, "y"), lh = f(o, "lh"), mx = f(o, "mx");
+        // długie słowo: pismo trochę mniejsze, zamiast obcinać końcówkę
+        for (String sl : s.split(" ")) while (p.measureText(sl) > mx && p.getTextSize() > f(o, "fs") * .78f) p.setTextSize(p.getTextSize() - .5f);
         if (p.measureText(s) <= mx) {
             k.drawText(s, x - p.measureText(s) / 2, y + lh / 2, p);
             return;

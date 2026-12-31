@@ -189,7 +189,7 @@ const ZGODY_SKUPIENIA = [['skupienie', 'Nie przeszkadzać', 'żeby w czasie Skup
 const STYLE = [['maszynopis', 'Maszynopis z kalką'], ['kwity', 'Kwity i bilety'], ['szafa', 'Szafa kartotekowa'], ['szuflada', 'Drewniana szuflada']];
 const WIDZETY = [
     ['meldunek', 'Meldunek dnia', 'zadania, obiad i nawyki na dziś', [...STYLE, ['d3', 'Tablica odjazdów'], ['d4b', 'Telewizor']]],
-    ['dyscyplina', 'Dyscyplina', 'nawyki i minutnik', [...STYLE, ['b2', 'Radiobudzik'], ['b5', 'Świecące cyfry'], ['k2', 'Minutnik jajko'], ['k4', 'Minutnik stołowy'], ['n2', 'Budzik podróżny']]]
+    ['dyscyplina', 'Dyscyplina', 'nawyki i minutnik', [...STYLE, ['b2', 'Radiobudzik'], ['b5', 'Świecące cyfry'], ['k2', 'Minutnik jajko'], ['k4', 'Minutnik stołowy'], ['n2', 'Zegarek w etui']]]
 ];
 // kalendarz ma jeden wygląd w trzech wielkościach, każda to osobny widżet
 const KALENDARZE = [['kal1', 'Dzisiaj', 'mały, 2 na 2 pola'], ['kal2', 'Najbliższe dni', 'średni, 4 na 2 pola'], ['kal3', 'Cały miesiąc', 'duży, 4 na 4 pola, strzałki zmieniają miesiąc']];

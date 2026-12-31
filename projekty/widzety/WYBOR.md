@@ -11,7 +11,7 @@ Dodatkowe wyglądy TYLKO dla widżetu Dyscyplina (wybrane, wbudowane):
 | B5 | Świecące cyfry (bez drzemki, tylko START i STOP) | aktualna godzina | odliczanie |
 | K2 | Minutnik jajko na obrusie w kratę | aktualna godzina, jajko na 0 | odliczanie, jajko na pozostałych minutach |
 | K4 | Minutnik stołowy, pistacjowy | aktualna godzina, wskazówka na 0 | odliczanie, czerwony łuk i wskazówka |
-| N2 | Budzik podróżny w skórzanym etui | tarcza z godziną, nastawiony czas przygaszony | tarcza z godziną, odliczanie w okienku |
+| N2 | Zegarek w etui: kwadratowy, jasna kremowa tarcza, srebrna plecionka, przetarta skóra; po prawej kartka w kratkę pisana czarnym długopisem, nazwa nawyku czerwonym, wszystko lekko przetarte (31.12, zamiast budzika podróżnego) | zegarek z godziną, nastawiony czas | zegarek z godziną, odliczanie zakreślone długopisem |
 
 Odrzucone: B1, B3, B4, B6, B7, B8, N1, N3, K1, K3.
 
@@ -135,3 +135,4 @@ Czeka też pytanie o przeniesienie danych ze starej aplikacji do nowej przy pier
 ## Przegląd Poranny na stronie Dziś (decyzja z 31.12.2026)
 
 - Gazeta złożona na pół, uchylona; pod spodem przygaszony pasek krzyżówki; nagłówek podkreślony czerwonym ołówkiem. Bez herbaty, śladu po szklance, kółka i klamry. Wbudowane w `renderGazetaSkrot` i `wyglady.css` (.gs-*). Róg zagina się dopiero po przeczytaniu, bez pieczątki.
+- N2 robi `zegarek.py` (rysunki: `etui.py`, `zeszyt.py`, `zeszyt2.py`, `zeszyt3.py`). Pismo na kartce to `dlugopis.ttf` (Grape Nuts), a odliczane cyfry rysuje telefon systemowym pismem odręcznym `casual`. Szkło i przetarcia (`w_n2_n`) leżą nad wskazówkami i cyframi.

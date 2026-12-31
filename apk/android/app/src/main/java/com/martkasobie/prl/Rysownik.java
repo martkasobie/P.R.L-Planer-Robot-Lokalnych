@@ -58,16 +58,17 @@ final class Rysownik {
             c.getResources().getFont(R.font.courier_gruby),
             c.getResources().getFont(R.font.oswald_sredni),
             c.getResources().getFont(R.font.oswald_gruby),
-            c.getResources().getFont(R.font.klapki)
+            c.getResources().getFont(R.font.klapki),
+            c.getResources().getFont(R.font.dlugopis)
         };
         return kroje[(oswald ? 2 : 0) + (gruby ? 1 : 0)];
     }
 
-    /** Czcionka z opisu: maszynowa, prosta albo klapki tablicy dworcowej. */
+    /** Czcionka z opisu: maszynowa, prosta, klapki tablicy dworcowej albo pismo długopisem. */
     private static Typeface kroj(Context c, JSONObject f) {
         String kr = f.optString("kr");
         kroj(c, false, false);
-        return "RC".equals(kr) ? kroje[4] : kroj(c, kr.startsWith("Oswald"), f.optInt("b") == 1);
+        return "RC".equals(kr) ? kroje[4] : "Pismo".equals(kr) ? kroje[5] : kroj(c, kr.startsWith("Oswald"), f.optInt("b") == 1);
     }
 
     static Bitmap rysunek(Context c, String nazwa) {
@@ -85,10 +86,17 @@ final class Rysownik {
         b.recycle();
     }
 
-    /** Świecące cyfry i okienka minutników: gruba czcionka systemu, bo tylko taką umie tykać ekran główny. */
+    /** Pismo pogrubione o grubość kreski długopisu. */
+    private static void kreska(Paint p, JSONObject f) {
+        if (!f.has("gr")) return;
+        p.setStyle(Paint.Style.FILL_AND_STROKE);
+        p.setStrokeWidth((float) f.optDouble("gr"));
+    }
+
+    /** Świecące cyfry, okienka minutników i pismo odręczne: czcionka systemu, bo tylko taką umie tykać ekran główny. */
     static Paint pismoCyfr(JSONObject cf, int ile, float skala) {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
-        p.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        p.setTypeface(Typeface.create(cf.optString("pismo", "sans-serif"), cf.optInt("b", 1) == 1 ? Typeface.BOLD : Typeface.NORMAL));
         p.setLetterSpacing(.015f);
         p.setTextSize(1000);
         float szer = p.measureText(ile > 5 ? "0:00:00" : "00:00") / 1000;
@@ -161,6 +169,7 @@ final class Rysownik {
         if (cf != null && t.cyfry != null) {
             Paint q = pismoCyfr(cf, t.cyfry.length(), 1);
             q.setColor(kolor(cf.optString("k")));
+            kreska(q, cf);
             if (cf.has("sw")) q.setShadowLayer(6, 0, 0, kolor(cf.optString("sw")));
             k.drawText(t.cyfry, (float) cf.optDouble("x") + ((float) cf.optDouble("w") - q.measureText(t.cyfry)) / 2, (float) cf.optDouble("y"), q);
         }
@@ -180,6 +189,7 @@ final class Rysownik {
         p.setTypeface(kroj(c, f));
         p.setTextSize(fs);
         p.setLetterSpacing((float) f.optDouble("ls"));
+        kreska(p, f);
         p.setColor(n.zrobione ? 0xFF6D655A : "iksy".equals(forma) || "kres".equals(forma) || "kwn".equals(forma) ? 0xFF1F1B18 : kolor(f.optString("k")));
         boolean kratka = ("kw".equals(forma) && !n.tekst.startsWith("\u0001")) || "kwn".equals(forma);
         String t = n.tekst.startsWith("\u0001") ? n.tekst.substring(1) : n.tekst;

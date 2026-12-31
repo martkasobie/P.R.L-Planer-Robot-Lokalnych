@@ -60,24 +60,19 @@ def dyscyplina():
     mech.C=lambda *a,**k:''
     mech.pas=lambda *a,**k:''
     krt0=mech.kartka; mech.kartka=lambda x,y,w,h,rot=0,wn='': krt0(x,y,w,h,0,wn)
-    for styl,f in (('k2',mech.k2),('k4',mech.k4),('n2',mech.n2)):
+    for styl,f in (('k2',mech.k2),('k4',mech.k4)): # n2 robi zegarek.py
         for r,kl in ((0,'d'),(1,'dr')):
             h=f(r)
             if styl=='k4': h=re.sub(r'<path d="M-3\.500 -52L[^>]*/>','',h); h=re.sub(r'<path d="[^"]*" stroke="#a82a1e" stroke-width="7"[^>]*/>','',h)
-            if styl=='n2': h,n=re.subn(r'<g filter="url\(#c1\)"><path d="M-1\.100 4V.*?stroke-width="\.6"/>(?=<circle)','',h,flags=re.S); assert n==1,n
             im,_=foto(f'<style>{FT}</style>{D3}{DM}'+SVG(h,W,H,m),W+2*m,H+2*m); zapisz(im,f'w_{styl}_{kl}')
             if styl=='k2': o=dict(pola=[N('nazwa',206,90,14,'Courier',1,'#1f1b18',a='middle',mx=90,f='lam',lh=15),N('potemg',206,121,11.5,'Courier',0,'#4a4030',a='middle',mx=90),N('licznik',206,146,14,'Oswald',1,'#8c1c1c',a='middle',ls=.043)],cyf=dict(x=163,y=52.1,w=86,fs=28,k='rgb(255, 176, 90)' if r else 'rgb(246, 239, 220)'),rys=[dict(t='pas',cx=78,cy=72,rx=60,h=25,fs=13)])
             if styl=='k4': o=dict(pola=[N('nazwa',68,142,13,'Courier',1,'#1f1b18',mx=128),N('potemg',68,157,11.5,'Courier',0,'#6d5c44',mx=80),N('licznik',195,159,13.5,'Oswald',1,'#8c1c1c',a='end',ls=.044)],cyf=dict(x=83,y=111.2,w=96,fs=34,k='rgb(255, 176, 90)' if r else 'rgb(246, 239, 220)'),rys=[dict(t='luk',cx=131,cy=122)])
-            if styl=='n2': o=dict(pola=[N('nazwa',197.5,97,14.5,'Courier',1,'#1f1b18',a='middle',mx=92,f='lam',lh=15),N('potemg',197.5,128,11.5,'Courier',0,'#6d5c44',a='middle',mx=92),N('licznik',197.5,150,14,'Oswald',1,'#3a2c1a',a='middle',ls=.043)],cyf=dict(x=154,y=69.1,w=87,fs=28,k='rgb(246, 239, 220)' if r else 'rgb(148, 137, 122)'),tarcza=dict(cx=65.5,cy=87.5,R=48),rys=[dict(t='alarm',cx=65.5,cy=87.5,R=48)])
             dodaj(styl,kl,W,H,m,o)
     mech.T,mech.C,mech.kartka=T0,C0,krt0
 
 def wskazowki():
     # kwadrat o boku 2R, środek w osi; ekran główny sam je obraca
     kw=lambda n,R,tr: zapisz(foto(f'{DM}<svg style="position:absolute;left:0;top:0;width:200px;height:200px" viewBox="{-R} {-R} {2*R} {2*R}">{tr}</svg>',200,200)[0],n,90)
-    R,kol=48,'#f3e6c4'
-    wh=lambda d,s: f'<path d="M-{s*.5} 8L-{s*.42} -{d*.55:.1f}L-{s} -{d*.7:.1f}L0 -{d}L{s} -{d*.7:.1f}L{s*.42} -{d*.55:.1f}L{s*.5} 8Z" fill="{kol}"/><path d="M0 -{d*.62:.1f}L-{s*.45} -{d*.71:.1f}L0 -{d*.9:.1f}L{s*.45} -{d*.71:.1f}Z" fill="#b9d08a"/>'
-    kw('w_n2_godz',R,wh(R*.52,3.6)); kw('w_n2_min',R,wh(R*.78,3)+f'<circle r="{R*.07:.1f}" fill="url(#mos)" stroke="{kol}" stroke-width=".6"/>')
     kw('w_d3_godz',28,meld.reka(0,14,3.4,'#1f1711')); kw('w_d3_min',28,meld.reka(0,21,2.6,'#1f1711')+'<circle r="2.200" fill="#a82a1e"/>')
     Image.new('RGBA',(600,600),(0,0,0,0)).save(NOD+'w_pusta.webp',lossless=True)
 
