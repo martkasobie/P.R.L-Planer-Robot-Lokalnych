@@ -186,7 +186,7 @@ async function nowosci(recznie) {
 // ---------- STRONA "TELEFON" W USTAWIENIACH ----------
 let zgody = {}, wlaczanie = null; // zgoda, po którą właśnie poszliśmy do ustawień
 const ZGODY_SKUPIENIA = [['skupienie', 'Nie przeszkadzać', 'żeby w czasie Skupienia nie przychodziły powiadomienia'], ['wglad', 'Dostęp do danych o użyciu', 'żeby Skupienie wiedziało, że otwierasz inną aplikację'], ['nakladka', 'Wyświetlanie nad innymi aplikacjami', 'żeby Skupienie mogło ją zasłonić i wrócić do planera']];
-const STYLE = [['maszynopis', 'Maszynopis z kalką'], ['kwity', 'Kwity i bilety'], ['szafa', 'Szafa kartotekowa'], ['szuflada', 'Drewniana szuflada']];
+const STYLE = [['maszynopis', 'Maszynopis z kalką'], ['kwity', 'Telegram i bilety'], ['szafa', 'Szafa kartotekowa'], ['szuflada', 'Drewniana szuflada']];
 const WIDZETY = [
     ['meldunek', 'Meldunek dnia', 'zadania, obiad i nawyki na dziś', [...STYLE, ['d3', 'Tablica odjazdów'], ['d4b', 'Telewizor']]],
     ['dyscyplina', 'Dyscyplina', 'nawyki i minutnik', [...STYLE, ['b2', 'Radiobudzik'], ['b5', 'Świecące cyfry'], ['k2', 'Minutnik jajko'], ['k4', 'Minutnik stołowy'], ['n2', 'Zegarek w etui']]]

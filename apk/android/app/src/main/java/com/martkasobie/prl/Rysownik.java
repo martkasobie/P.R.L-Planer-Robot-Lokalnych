@@ -227,6 +227,10 @@ final class Rysownik {
             Rysunki.dwieLinie(k, f, t, p);
             return;
         }
+        if ("pasek".equals(forma)) {
+            Rysunki.pasek(c, k, f, t.toUpperCase(Widzet.PL), p);
+            return;
+        }
         if ("strz".equals(forma)) Rysunki.strzalka(k, (float) f.optDouble("x") - 14, (float) f.optDouble("y") - 10, p.getColor());
         if ("tasma".equals(forma)) t = t.toUpperCase(Widzet.PL);
         float odst = kratka ? fs * 1.22f : 0;
@@ -269,7 +273,7 @@ final class Rysownik {
             StringBuilder iks = new StringBuilder();
             for (int i = 0; i < t.length(); i++) iks.append('x');
             k.drawText(iks.toString(), x, .5f, p);
-        } else if (n.zrobione) {
+        } else if (n.zrobione && !"bez".equals(forma)) {
             p.setStrokeWidth(1.1f);
             k.drawLine(x, -fs * .24f, x + szer, -fs * .24f, p);
         }

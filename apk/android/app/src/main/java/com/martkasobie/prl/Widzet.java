@@ -35,6 +35,7 @@ abstract class Widzet extends AppWidgetProvider {
         /** cyfry malowane na stałe; tyka: odlicza je ekran główny; zegar: pokazuje w ich miejscu godzinę */
         String klucz, cyfry;
         boolean tyka, zegar, dluga;
+        final boolean[] skasowane = new boolean[2];
         /** ile minut zostało (podziałki) i godzina najbliższego nawyku (budzik), -1 gdy go nie ma */
         float minuty;
         int zrobione, ile;
@@ -98,7 +99,7 @@ abstract class Widzet extends AppWidgetProvider {
         int dw = op.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH), dh = op.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
         float s = dw > 0 && dh > 0 ? Math.min(dw / w, dh / h) : 1;
         s = Math.max(.4f, Math.min(s, 1.6f)) * g;
-        RemoteViews v = new RemoteViews(c.getPackageName(), uklad(styl));
+        RemoteViews v = new RemoteViews(c.getPackageName(), uklad(styl, t.klucz));
         v.setImageViewBitmap(R.id.obraz, Rysownik.maluj(c, styl, t, s, false));
         v.setOnClickPendingIntent(R.id.tlo, Minutnik.otworz(c, cel()));
         JSONArray plus = o.optJSONArray("plus");
@@ -134,7 +135,8 @@ abstract class Widzet extends AppWidgetProvider {
     }
 
     /** Wskazówki i blask cyfr da się podać tylko w układzie, dlatego kilka wyglądów ma własny. */
-    private static int uklad(String styl) {
+    private static int uklad(String styl, String klucz) {
+        if ("kwity".equals(styl) && !"m".equals(klucz)) return R.layout.widzet_okienko; // pasek biletów
         switch (styl) {
             case "b2": return R.layout.widzet_b2;
             case "b5": return R.layout.widzet_b5;

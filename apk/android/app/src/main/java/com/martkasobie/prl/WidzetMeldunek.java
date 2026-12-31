@@ -27,8 +27,8 @@ public class WidzetMeldunek extends Widzet {
         t.klucz = "m";
         boolean tablica = "d3".equals(styl), telewizor = "d4b".equals(styl);
         boolean masz = "maszynopis".equals(styl), kwit = "kwity".equals(styl);
-        t.daj("data", masz ? rzymska(true) : kwit ? "ODCINEK " + rzymska(false) : dzienMiesiac());
-        t.daj("numer", String.format(Locale.ROOT, "№ %06d", Calendar.getInstance().get(Calendar.DAY_OF_YEAR)));
+        t.daj("data", masz ? rzymska(true) : kwit ? rzymska(false) : dzienMiesiac());
+        t.daj("numer", String.format(Locale.ROOT, kwit ? "№ %04d" : "№ %06d", Calendar.getInstance().get(Calendar.DAY_OF_YEAR)));
         t.daj("po1", DNI[(dzienTygodnia() + 1) % 7]);
         t.daj("po2", DNI[(dzienTygodnia() + 2) % 7]);
         JSONArray z = dane.optJSONArray("zadania");
@@ -38,7 +38,7 @@ public class WidzetMeldunek extends Widzet {
             t.daj("z" + (i + 1), masz ? (i + 1) + ". " + male(s) : s);
         }
         if (jest == 0) t.daj("z1", "\u0001" + (masz ? "kolejka pusta. Czysto!" : "Kolejka pusta. Czysto!")); // bez kratki
-        if (ile > 3) t.daj("wiecej", masz ? "4. i jeszcze " + (ile - 3) + " ..." : "i jeszcze " + (ile - 3));
+        if (ile > 3) t.daj("wiecej", masz ? "4. i jeszcze " + (ile - 3) + " ..." : "i jeszcze " + (ile - 3) + (kwit ? sprawy(ile - 3) : ""));
         String o = obiad(dane, new Date());
         if (tablica) {
             t.daj("dzien", new java.text.SimpleDateFormat("EEEE d MMMM", PL).format(new Date()));
@@ -65,6 +65,12 @@ public class WidzetMeldunek extends Widzet {
             t.licznik.setTypeface(Rysownik.kroj(c, true, true));
         }
         return t;
+    }
+
+    /** 1 sprawa, 2 sprawy, 5 spraw, 22 sprawy */
+    private static String sprawy(int n) {
+        int d = n % 10, s = n % 100;
+        return n == 1 ? " sprawa" : d >= 2 && d <= 4 && (s < 12 || s > 14) ? " sprawy" : " spraw";
     }
 
     static String male(String s) {

@@ -52,6 +52,7 @@ final class Rysunki {
             case "alarm": if (t.alarm >= 0) alarm(k, o, t.alarm); break;
             case "kropki": kropki(k, o, t); break;
             case "liczba": liczba(c, k, o, t.dzien.getDayOfMonth()); break;
+            case "dziurki": if (t.skasowane[o.optInt("nr")]) dziurki(k, f(o, "cx"), f(o, "cy")); break;
             case "siatka": siatka(c, k, o, t); break;
             default: break;
         }
@@ -201,6 +202,36 @@ final class Rysunki {
         b = TextUtils.ellipsize(b, p, mx, TextUtils.TruncateAt.END).toString();
         k.drawText(a, x - p.measureText(a) / 2, b.isEmpty() ? y + lh / 2 : y, p);
         if (!b.isEmpty()) k.drawText(b, x - p.measureText(b) / 2, y + lh, p);
+    }
+
+    /** Naklejony pasek telegramu, tak długi jak napis: oba urwane końce i środek z jednej długiej taśmy (330 na 17,5, z cieniem 3 dookoła). */
+    static void pasek(Context c, Canvas k, JSONObject o, String s, TextPaint p) {
+        android.graphics.Bitmap b = Rysownik.rysunek(c, "w_kwity_tasma");
+        String t = TextUtils.ellipsize(s, p, f(o, "mx"), TextUtils.TruncateAt.END).toString();
+        float sz = p.measureText(t) + 14, x = f(o, "x") - 7, y = f(o, "y") - 13;
+        k.save();
+        k.rotate(f(o, "r"), x, y);
+        if (b != null) {
+            float g = b.getWidth() / 336f, kon = 13; // punktów obrazka na jednostkę, długość końcówki
+            Paint q = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
+            int h = b.getHeight(), a = Math.round((sz + 6 - kon) * g), z = Math.round((336 - kon) * g);
+            k.drawBitmap(b, new android.graphics.Rect(0, 0, a, h), new RectF(x - 3, y - 3, x + sz + 3 - kon, y + 21), q);
+            k.drawBitmap(b, new android.graphics.Rect(z, 0, b.getWidth(), h), new RectF(x + sz + 3 - kon, y - 3, x + sz + 3, y + 21), q);
+            b.recycle();
+        }
+        k.drawText(t, x + 7, y + 13, p);
+        k.restore();
+    }
+
+    /** Ślad kasownika: prawdziwe dziury, przez które widać tapetę. */
+    private static void dziurki(Canvas k, float x, float y) {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG), brzeg = kreska(0x663A2614, .7f);
+        p.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.CLEAR));
+        float[] d = { -10, -10, 0, -10, 10, -4, -5, 0, 5, 7, -10, 10 };
+        for (int i = 0; i < d.length; i += 2) {
+            k.drawCircle(x + d[i], y + d[i + 1], 2.6f, p);
+            k.drawCircle(x + d[i], y + d[i + 1], 2.8f, brzeg);
+        }
     }
 
     /** Liczba dnia ułożona z dużych kawałków papieru, na karteczce z tła. */

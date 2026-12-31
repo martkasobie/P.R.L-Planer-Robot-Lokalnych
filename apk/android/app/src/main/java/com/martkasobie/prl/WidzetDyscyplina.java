@@ -27,7 +27,7 @@ public class WidzetDyscyplina extends Widzet {
         boolean zegarowy = ZEGAROWE.contains(styl); // w tych wyglądach stojący minutnik ustępuje miejsca godzinie
         List<Nawyk> n = nawyki(dane), reszta = new ArrayList<>();
         int zr = zrobione(n), ile = n.size();
-        boolean masz = "maszynopis".equals(styl);
+        boolean masz = "maszynopis".equals(styl), bilety = "kwity".equals(styl);
         long zostalo = Minutnik.stan(c).getLong("koniec", 0) - System.currentTimeMillis();
         String nazwa = "", stan;
         Nawyk glowny = null;
@@ -51,7 +51,7 @@ public class WidzetDyscyplina extends Widzet {
                 t.cyfry = "00:00";
             }
         }
-        t.klucz = zegarowy && t.tyka ? "dr" : "d";
+        t.klucz = (zegarowy || bilety) && t.tyka ? "dr" : "d";
         t.zegar = zegarowy && !t.tyka && !"n2".equals(styl);
         if (t.zegar) t.cyfry = null;
         t.daj("nazwa", masz ? WidzetMeldunek.male(nazwa) : nazwa);
@@ -60,6 +60,13 @@ public class WidzetDyscyplina extends Widzet {
         reszta.sort((x, y) -> Boolean.compare(x.zrobiony, y.zrobiony)); // najpierw to, co jeszcze przed nami
         for (int i = 0; i < 2 && i < reszta.size(); i++) t.daj("r" + (i + 1), masz ? reszta.get(i).zGodzina().toLowerCase(PL) : reszta.get(i).zGodzina(), reszta.get(i).zrobiony);
         if (!reszta.isEmpty() && !reszta.get(0).zrobiony) t.daj("nast", reszta.get(0).godz);
+        // dwa następne bilety z paska; zaliczony nawyk ma bilet skasowany
+        for (int i = 0; bilety && i < 2 && i < reszta.size(); i++) {
+            Nawyk x = reszta.get(i);
+            t.daj("b" + (i + 1) + "g", x.godz.isEmpty() ? "dziś" : x.godz, x.zrobiony);
+            t.daj("b" + (i + 1) + "n", x.nazwa, x.zrobiony);
+            t.skasowane[i] = x.zrobiony;
+        }
         if (zegarowy) {
             Nawyk nast = reszta.isEmpty() || reszta.get(0).zrobiony ? null : reszta.get(0);
             String kropka = "b5".equals(styl) ? " • " : " – ", linia = t.tyka ? nazwa + kropka + stan : glowny != null ? glowny.zGodzina() : ile > 0 ? "Komplet na dziś" : "Dziś wolne";
@@ -71,9 +78,9 @@ public class WidzetDyscyplina extends Widzet {
             for (Nawyk x : n) if (!x.godz.isEmpty()) t.punkty.add(new float[] { x.oKtorej(), x.zrobiony ? 1 : 0 });
             for (Nawyk x : n) if (t.alarm < 0 && !x.zrobiony && !x.godz.isEmpty() && !(t.tyka && x == glowny)) t.alarm = x.oKtorej();
         }
-        t.daj("numer", String.format(Locale.ROOT, "№ %02d%02d", zr, ile));
+        t.daj("numer", bilety ? String.format(Locale.ROOT, "%04d", java.time.LocalDate.now().getDayOfYear()) : String.format(Locale.ROOT, "№ %02d%02d", zr, ile));
         String z = zr + " z " + ile;
-        t.daj("licznik", masz ? zr + "/" + ile : "kwity".equals(styl) ? z + " przejazdów" : "szuflada".equals(styl) ? (ile == 0 ? "DYSCYPLINA" : "WYKONANO " + zr + " Z " + ile) : z);
+        t.daj("licznik", masz ? zr + "/" + ile : "szuflada".equals(styl) ? (ile == 0 ? "DYSCYPLINA" : "WYKONANO " + zr + " Z " + ile) : z);
         return t;
     }
 }
