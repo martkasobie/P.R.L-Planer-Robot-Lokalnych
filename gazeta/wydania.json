@@ -21,8 +21,45 @@
           "zrodlo": "Nauka w Polsce",
           "jezyk": "pl",
           "opublikowano": "2026-12-31T06:01:00.000Z"
+        },
+        {
+          "id": "6b07e9b93a09",
+          "tytul": "Lekarka weterynarii: większość zwierząt boi się huków i wystrzałów",
+          "wstep": "Eksperci z Uniwersytetu Przyrodniczego we Wrocławiu (UPWr) radzą, jak zadbać o zwierzęta podczas nocy sylwestrowej. Świętowanie, któremu towarzyszą nagła i ciągła ekspozycja na hałas oraz błyski, jest przyczyną ogromnego stresu u większości zwierząt domowych i dziko żyjących.",
+          "link": "https://scienceinpoland.pap.pl/aktualnosci/news%2C116640%2Clekarka-weterynarii-wiekszosc-zwierzat-boi-sie-hukow-i-wystrzalow.html",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-31T11:59:00.000Z"
+        },
+        {
+          "id": "75b02fa7ec20",
+          "tytul": "Domniemany „Matematyczny kamień z Rosetty” udostępniony w kodzie Lean. Trwa weryfikacja",
+          "wstep": "W repozytorium na GitHubie nowy anonimowy użytkownik o nicku constantterm opublikował w języku Lean repozytorium, które ma - zgodnie z opisem - dowodzić bardzo ważnego zagadnienia matematycznego. Chodzi o fragment programu Langlandsa (tzw.",
+          "link": "https://scienceinpoland.pap.pl/aktualnosci/news%2C116649%2Cdomniemany-matematyczny-kamien-z-rosetty-udostepniony-w-kodzie-lean-trwa",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-31T11:20:00.000Z"
+        },
+        {
+          "id": "23d79b58db53",
+          "tytul": "Eksperci: na początku roku jest więcej zachowań samobójczych; zwracajmy uwagę na sygnały ostrzegawcze",
+          "wstep": "Z danych Komendy Głównej Policji (KGP) wynika, że w ostatnich trzech latach 1 stycznia odnotowywano średnio o 66 proc. więcej zachowań samobójczych niż w dniach poza okresem świąteczno-noworocznym. Podobnie niepokojące jest metaanaliza 28 badań, opublikowana w 2025 r.",
+          "link": "https://scienceinpoland.pap.pl/aktualnosci/news%2C116637%2Ceksperci-na-poczatku-roku-jest-wiecej-zachowan-samobojczych-zwracajmy-uwage",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-31T10:50:00.000Z"
+        },
+        {
+          "id": "3ea1439448b1",
+          "tytul": "Neurolog: przewlekłe niedosypianie osłabia pracę mózgu i może sygnalizować choroby",
+          "wstep": "Sen nie jest okresem bezczynności mózgu. W jego trakcie dochodzi m.in. do utrwalania wspomnień i porządkowania informacji zdobytych w ciągu dnia. Zmienia się również aktywność poszczególnych obszarów mózgu, a część zachodzących procesów ma znaczenie dla jego prawidłowego funkcjonowania.",
+          "link": "https://scienceinpoland.pap.pl/aktualnosci/news%2C116638%2Cneurolog-przewlekle-niedosypianie-oslabia-prace-mozgu-i-moze-sygnalizowac",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-31T08:50:00.000Z"
         }
-      ]
+      ],
+      "dodrukowano": "2026-12-31T23:42:49.137Z"
     },
     {
       "data": "2026-12-31",
@@ -133,30 +170,6 @@
           "zrodlo": "Nauka w Polsce",
           "jezyk": "pl",
           "opublikowano": "2026-12-30T07:01:00.000Z"
-        }
-      ]
-    },
-    {
-      "data": "2026-12-29",
-      "wydrukowano": "2026-12-29T12:45:20.702Z",
-      "artykuly": [
-        {
-          "id": "35a06145c732",
-          "tytul": "Rok 2026/ Rok z AI w matematyce. Ekspert: wyłania się nowa, „obca” matematyka",
-          "wstep": "W kończącym się roku przez matematykę przeszło „tsunami” dowodów przygotowanych przez AI. Propozycje rozwiązań, które przedstawiły modele sztucznej inteligencji, dotyczą bardzo wielu problemów od dawna spędzających matematykom sen z powiek.",
-          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116518%2Crok-2026-rok-z-ai-w-matematyce-ekspert-wylania-sie-nowa-obca-matematyka",
-          "zrodlo": "Nauka w Polsce",
-          "jezyk": "pl",
-          "opublikowano": "2026-12-29T07:10:00.000Z"
-        },
-        {
-          "id": "15e7cb4d0b1d",
-          "tytul": "Studentka UŁ o przekładzie „Ferdydurke” na wietnamski: musiałam zejść pod powierzchnię słów",
-          "wstep": "Truong Thu Ha jest studentką piątego roku polonistyki na Wydziale Filologicznym Uniwersytetu Łódzkiego. W rozmowie z PAP przyznała, że przed przyjazdem do Polski nie znała twórczości Gombrowicza, bo wietnamska szkoła niewiele miejsca poświęca polskiej literaturze, a obieg wydawniczy zdominowała moda na noblistów –…",
-          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116595%2Cstudentka-ul-o-przekladzie-ferdydurke-na-wietnamski-musialam-zejsc-pod",
-          "zrodlo": "Nauka w Polsce",
-          "jezyk": "pl",
-          "opublikowano": "2026-12-29T06:40:00.000Z"
         }
       ]
     }
