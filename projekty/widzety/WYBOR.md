@@ -127,3 +127,7 @@ Czeka też pytanie o przeniesienie danych ze starej aplikacji do nowej przy pier
 - Żadna zgoda nie jest obowiązkowa. Bez zgód działa sam minutnik: odlicza, dzwoni w kółko i zalicza nawyk.
 - Blokada innych aplikacji tylko dla chętnych (Dane o użyciu + Wyświetlanie nad innymi). Przypięcia ekranu nie robimy.
 - Podziałka jajka (K2) i wskazówka minutnika stołowego (K4) przesuwają się co 15 sekund.
+
+## Ikona aplikacji (decyzja z 31.12.2026)
+
+- Zwykła: wariant A, cała ikona z beżową ramką, wypełnia całe widoczne pole. Okrągła (`roundIcon`): wariant B, bez ramki. Skrypt: `projekty/ikona/ikona.py`.
