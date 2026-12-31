@@ -121,3 +121,9 @@ Stuknięcie otwiera kalendarz, w KW3 stuknięcie w dzień otwiera ten dzień. Zm
 
 Próba na emulatorze z nowymi wyglądami, potem próbna aplikacja dla właścicielki.
 Czeka też pytanie o przeniesienie danych ze starej aplikacji do nowej przy pierwszym uruchomieniu.
+
+## Skupienie i zgody (decyzja z 31.12.2026)
+
+- Żadna zgoda nie jest obowiązkowa. Bez zgód działa sam minutnik: odlicza, dzwoni w kółko i zalicza nawyk.
+- Blokada innych aplikacji tylko dla chętnych (Dane o użyciu + Wyświetlanie nad innymi). Przypięcia ekranu nie robimy.
+- Podziałka jajka (K2) i wskazówka minutnika stołowego (K4) przesuwają się co 15 sekund.
