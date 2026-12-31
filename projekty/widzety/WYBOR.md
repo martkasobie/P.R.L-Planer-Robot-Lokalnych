@@ -141,3 +141,4 @@ Czeka też pytanie o przeniesienie danych ze starej aplikacji do nowej przy pier
 - Telegram i bilety wbudowane 31.12: tła, taśmę i opis robi `telegram_eksport.py`. Dyscyplina „kwity” ma teraz okienko cyfr (`widzet_okienko`), a dziurki w skasowanym bilecie wycina `Rysunki.dziurki`.
 - Przycisku szuflady na stronie Dziś NIE ruszać; zmienia się tylko wygląd Notatnika po wejściu (`archiwum.py`, 5 pomysłów).
 - Notatnik: 5 pomysłów z `archiwum2.py` odrzucone jako zbyt wymyślne. Ma zostać układ taki jak jest; 3 proste wersje kolorów i papieru w `projekty/notatnik/arv.py` (A ciepły papier, B druk urzędowy, C karton teczki).
+- 31.12: Notatnik = wydanie 3 (`projekty/notatnik/arx.py`), kolory A: podgląd treści pod tytułem, czerwona zakładka TYLKO przy ważnych (bez zarysu przy reszcie). Do wyboru: papier do pisania i wygląd czytania (`ary.py`).
