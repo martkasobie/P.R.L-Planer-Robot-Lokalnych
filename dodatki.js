@@ -263,23 +263,13 @@ function moveTaskToFront() {
     saveState(); renderTasks(); closeModalUI('task-options-modal'); showToast('Zadanie przesunięte na początek kolejki.');
 }
 
-// ---------- KARTKA ZE ZDZIERAKA (dzisiejszy dzień nad kalendarzem) ----------
-// Generator liczb zależny od daty: ten sam dzień = ten sam wygląd, nowy dzień = nowy
-function losujDnia(d, sol = 0) {
-    let z = ((d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate()) * 7919 + sol * 104729) % 2147483647 || 1;
-    const r = () => (z = z * 16807 % 2147483647) / 2147483647;
-    for (let i = 0; i < 4; i++) r();
-    return r;
-}
-// Poszarpana górna krawędź kartki: co dzień inne ząbki, raz głębiej z lewej, raz z prawej
-function poszarpanyBrzeg(r, gl) {
-    const pkt = [], n = 11 + Math.floor(r() * 6), skos = (r() - 0.5) * gl * 1.2;
-    for (let i = 0; i <= n; i++) {
-        const x = i / n * 100, y = Math.max(0, Math.min(gl, gl / 2 + skos * (x / 100 - 0.5) + (r() - 0.5) * gl * 0.9));
-        pkt.push(`${x.toFixed(1)}% ${y.toFixed(1)}px`);
-    }
-    return `polygon(${pkt.join(',')},100% 100%,0 100%)`;
-}
+// ---------- KALENDARZ: wydzieranka z porą roku i dzisiejszą datą ----------
+// w okienku dnia mieszczą się dwie krótkie linijki; pełna nazwa jest po stuknięciu w dzień
+const SWIETA_KROTKO = { 'Święto Konstytucji 3 Maja': 'Konstytucja 3 Maja', 'Boże Narodzenie (I)': 'Boże Narodz.', 'Boże Narodzenie (II)': 'Boże Narodz.', 'Wniebowzięcie NMP / Wojsko Polskie': 'Wniebo\u00adwzięcie NMP', 'Poniedziałek Wielkanocny': 'Wielkanoc', 'Święto Niepodległości': 'Niepodle\u00adgłości', 'Wszystkich Świętych': 'Wszystkich Świętych', 'Światowy Dzień Zdr. Psych.': 'Zdrowia Psych.', 'Dzień Kosmonautyki': 'Kosmo\u00adnautyki', 'Dzień Programisty': 'Dzień Pro\u00adgramisty', 'Niedz. Handlowa': 'Handlowa' };
+// zima XII–II, wiosna III–V, lato VI–VIII, jesień IX–XI; miejsce karteczki z liczbą dnia jest w każdej porze inne (w % obrazka)
+const PORY_ROKU = { zima: [62.7, 4.5, 33], wiosna: [3.8, 3.6, 31.4], lato: [63.8, 3.6, 32.4], jesien: [65.4, 4.5, 31.6] };
+const poraRoku = d => ['zima', 'zima', 'wiosna', 'wiosna', 'wiosna', 'lato', 'lato', 'lato', 'jesien', 'jesien', 'jesien', 'zima'][d.getMonth()];
+const liczbaZPapieru = n => `<span class="kal-licz">${[...String(n)].map(c => `<img src="grafika/cyfra-${c}.webp" alt="">`).join('')}</span>`;
 // Przybliżony wschód i zachód słońca dla Warszawy, w czasie lokalnym
 function slonceWarszawa(d, lat = 52.23, lon = 21.01) {
     const rad = Math.PI / 180, N = Math.floor((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(d.getFullYear(), 0, 0)) / 864e5);
@@ -298,27 +288,16 @@ function najblizszeSwieto(d) {
     return lista.filter(h => h.dt > dzis).sort((a, b) => a.dt - b.dt)[0] || null;
 }
 function renderZdzierak() {
-    const el = document.getElementById('zdzierak'); if (!el) return;
-    const d = new Date(), y = d.getFullYear(), n = d.getDate();
-    const dzienRoku = Math.round((new Date(y, d.getMonth(), n) - new Date(y, 0, 1)) / 864e5) + 1;
-    const swieta = getHolidays(y).filter(h => h.d === n && h.m === d.getMonth() + 1);
-    el.classList.toggle('wolne', d.getDay() === 0 || swieta.some(h => h.isFree));
-    const opis = swieta.length ? esc(swieta[0].name) : `${dzienRoku}. dzień roku`;
-    const r = losujDnia(d, 3);
-    let pod = '';
-    ['#e9e1cf', '#ece4d3', '#efe8d8'].forEach((kolor, k) => {
-        const obrot = (-5 + r() * 10).toFixed(1), dx = ((r() - 0.5) * 8).toFixed(1), dy = ((3 - k) * 2.5).toFixed(1);
-        pod += `<div class="pod" style="transform:translate(${dx}px,${dy}px) rotate(${obrot}deg);background:${kolor};clip-path:${poszarpanyBrzeg(r, 10)}"></div>`;
-    });
-    const obrot = (-4 + r() * 5).toFixed(1);
-    el.innerHTML = pod + `<div class="karta" style="transform:rotate(${obrot}deg);clip-path:${poszarpanyBrzeg(r, 13)}"><div class="t">${MIESIACE[d.getMonth()]} ${y}</div><div class="d">${n}</div><div class="s">${esc(d.toLocaleDateString('pl-PL', { weekday: 'long' }))}</div><div class="i">${opis}</div></div>`;
-    // boki: wezwania na dziś, najbliższe święto, słońce
-    const bl = document.getElementById('kal-bok-l'), bp = document.getElementById('kal-bok-p'); if (!bl || !bp) return;
-    const ev = (typeof getEventsForDate === 'function' ? getEventsForDate(n, d.getMonth() + 1, y) : (state.events || {})[`${n}-${d.getMonth() + 1}-${y}`]) || [];
-    const sl = slonceWarszawa(d), sw = najblizszeSwieto(d);
-    const ileDo = sw ? Math.round((sw.dt - new Date(y, d.getMonth(), n)) / 864e5) : 0;
-    bl.innerHTML = `<div class="h">Wezwania dziś</div><div class="w">${ev.length}</div><div class="m">${ev[0] ? esc(ev[0].text) : 'brak'}</div><div class="sl">wschód ${sl[0]}</div>`;
-    bp.innerHTML = sw ? `<div class="h">Najbliższe święto</div><div class="w">${ileDo} ${ileDo === 1 ? 'dzień' : 'dni'}</div><div class="m">${esc(sw.name)}</div><div class="sl">zachód ${sl[1]}</div>` : `<div class="sl">zachód ${sl[1]}</div>`;
+    const ob = document.getElementById('kal-obraz'); if (!ob) return;
+    const d = new Date(), y = d.getFullYear(), n = d.getDate(), p = poraRoku(d), [x, g, sz] = PORY_ROKU[p];
+    ob.innerHTML = `<img class="kal-tlo" src="grafika/kal-${p}.webp" alt=""><div class="kal-kart" style="left:${x}%;top:${g}%;width:${sz}%">${liczbaZPapieru(n)}</div>`;
+    const swieta = getHolidays(y).filter(h => h.d === n && h.m === d.getMonth() + 1), dzienRoku = Math.round((new Date(y, d.getMonth(), n) - new Date(y, 0, 1)) / 864e5) + 1;
+    document.getElementById('kal-dzis').innerHTML = `<b>${esc(d.toLocaleDateString('pl-PL', { weekday: 'long' }))}</b>${esc(d.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' }))}`;
+    const ev = (typeof getEventsForDate === 'function' ? getEventsForDate(n, d.getMonth() + 1, y) : []) || [], sl = slonceWarszawa(d), sw = najblizszeSwieto(d);
+    const ile = sw ? Math.round((sw.dt - new Date(y, d.getMonth(), n)) / 864e5) : 0;
+    const pole = (t, w, k = '') => `<p class="${k}"><small>${t}</small>${w}</p>`;
+    document.getElementById('kal-info').innerHTML = pole('Wezwania dziś', ev.length ? `${ev.length}, ${esc(ev[0].text)}` : 'brak') + pole('Najbliższe święto', sw ? `${esc((SWIETA_KROTKO[sw.name] || sw.name).replaceAll('\u00ad', ''))}, ${ile === 1 ? 'jutro' : ile + ' dni'}` : 'brak')
+        + pole('Wschód', sl[0]) + pole('Zachód', sl[1]) + `<p class="r">${swieta.length ? esc(swieta[0].name) + ' • ' : ''}${dzienRoku}. dzień roku</p>`;
 }
 // Kółko flamastrem wokół dzisiejszego dnia: co dzień inne – raz niedociągnięte, raz zachodzące, raz wyblakłe
 // Kółko ołówkiem wokół dzisiejszego dnia – jak ołówek na kartce zaopatrzenia: szary grafit,
@@ -846,6 +825,10 @@ async function openGazeta() {
 function artykulPrzeczytany(a) { return !!(a && gazetaStan().przeczytane[a.id]); }
 function artykulDostepny(a, i) { return i < GAZETA_DARMOWE || !!gazetaStan().kupione[a.id]; }
 function gazetaNr(data) { const d = new Date(data + 'T12:00:00'); return Math.round((d - new Date(d.getFullYear(), 0, 1)) / 864e5) + 1; }
+// artykuły przychodzą bez zdjęć, więc drukarnia dobiera rycinę do tematu
+const GAZETA_RYCINY = [['kosmos', /kosmo|planet|gwiazd|galakt|satelit|orbit|astro|księżyc|marsj|teleskop|rakiet/i], ['archeologia', /archeolog|wykopalis|starożytn|grobow|osad[aęy]|neolit|epoki brązu|cmentarzysk/i], ['jedzenie', /jedzen|diet|żywno|kuchni|chleb|piernik|przypraw|potraw|smak|obżar|przejedz|owoc|warzyw|kaw[aęy]|herbat/i], ['zdrowie', /zdrow|chorob|lek(?:i|ów|arz|arst|arz)|pacjent|nowotw|rak(?:a|iem|u)?\b|szczep|wirus|bakter|serc|medyc|zakaże|sen\b|snu\b|organizm/i], ['zwierzeta', /zwierz|ptak|ryb[aęy]|owad|pszcz|wilk|niedźw|żubr|nietoper|ssak|gatun|koty|kot[aów]*\b|ps(?:y|ów|a)\b/i], ['rosliny', /roślin|drzew|las(?:y|ów|u|ach)|grzyb|kwiat|nasion|upraw|rolni|gleb/i], ['pogoda', /pogod|klimat|temperatur|susz|powod|lodow|morz|bałty|rzek|atmosfer|smog|powietrz|zim[aęy]\b/i], ['technika', /robot|sztuczn|algorytm|komputer|technolog|bater|energi|silnik|dron|inżynier|materiał|druk 3d/i], ['fizyka', /fizy|atom|kwant|cząst|laser|matematy|foton|cern|nobel/i], ['historia', /histor|wiek[uów]|średniow|język|książ|literat|powstan|wojn|król|zabyt|muze|archiw|kultur/i], ['ludzie', /psycholog|społecz|ludzi|człowiek|dzieci|nastolat|emocj|relacj|zachowa|szef|prac[aęuy]|bliski|rodzin|badan[iy]/i]];
+const gazetaRycina = a => { const t = a.tytul + ' ', w = t + (a.wstep || ''); return ((GAZETA_RYCINY.find(r => r[1].test(t)) || GAZETA_RYCINY.find(r => r[1].test(w))) || ['nauka'])[0]; };
+function gazetaDo(i) { const k = i - gazetaIdx; if (k) { gazetaStrona(k); const g = document.querySelector('#gz-tresc .gz-gazeta'); if (g) g.scrollIntoView({ block: 'nearest' }); } }
 function renderGazeta() {
     renderPortfel();
     const box = document.getElementById('gz-tresc'), pager = document.getElementById('gz-pager'); if (!box) return;
@@ -860,14 +843,21 @@ function renderGazeta() {
     const dzienTyg = d.toLocaleDateString('pl-PL', { weekday: 'long' }).toUpperCase();
     const stara = w.data !== todayYmd() ? `<div class="gz-stare">Wydanie z ${esc(fmtShort(w.data))} – dzisiejsze jeszcze w drukarni</div>` : '';
     const jezyk = a.jezyk === 'en' ? ' • po angielsku' : '';
-    const wstep = a.wstep ? esc(a.wstep) : 'Pełny tekst na stronie źródła.';
+    const wstep = a.wstep ? esc(a.wstep.replace(/([a-ząćęłńóśźż][.!?])(?=[A-ZĄĆĘŁŃÓŚŹŻ])/g, '$1 ')) : 'Pełny tekst na stronie źródła.', tytul = a.tytul.replace(/^([\p{L} ]{3,24})\/ /u, '$1: ');
+    // pierwsze zdanie nad ryciną, reszta pod nią
+    const zd = wstep.match(/^[\s\S]{40,190}?[a-ząćęłńóśźż”"][.!?](?=\s+[A-ZĄĆĘŁŃÓŚŹŻ„"])/), pocz = zd ? zd[0] : wstep, dalej = zd ? wstep.slice(zd[0].length).trim() : '';
+    const rok = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][d.getFullYear() - 2026] || String(d.getFullYear()), zad = state.tasks || [], zrob = zad.filter(t => t.done).length;
+    const inne = w.artykuly.map((x, i) => [x, i]).filter(x => x[1] !== gazetaIdx).slice(0, 2), wielkosc = tytul.length > 95 ? ' s3' : tytul.length > 60 ? ' s2' : '';
     box.innerHTML = `${stara}<div class="gz-gazeta${dostep ? '' : ' zamknieta'}${przecz ? ' przeczytany' : ''}">
         <div class="gz-tresc-g">
-          <div class="gz-gora"><span>NR ${gazetaNr(w.data)}</span><span>${esc(dzienTyg)}, ${d.getDate()} ${MIESIACE_DOPELNIACZ[d.getMonth()].toUpperCase()} ${d.getFullYear()}</span><span>CENA 1 ZŁ</span></div>
-          <div class="gz-tytul"><span>P</span>rzegląd <span>P</span>oranny</div>
-          <div class="gz-linia"><span>ARTYKUŁ ${gazetaIdx + 1} Z ${w.artykuly.length}${gazetaIdx < GAZETA_DARMOWE ? ' • BEZPŁATNY' : ''}</span><span>${esc(a.zrodlo || '')}${jezyk}</span></div>
-          <h3 class="gz-naglowek">${esc(a.tytul)}</h3>
-          <div class="gz-lead${wstep.length > 170 ? ' dlugi' : ''}">${wstep}</div>
+          <div class="gz-tytul">PRZEGLĄD PORANNY</div>
+          <div class="gz-gora"><span>ROK ${rok} • NR ${gazetaNr(w.data)}</span><span>${esc(dzienTyg)}, ${d.getDate()} ${MIESIACE_DOPELNIACZ[d.getMonth()].toUpperCase()} ${d.getFullYear()}</span><span>CENA 1 ZŁ</span></div>
+          <h3 class="gz-naglowek${wielkosc}">${esc(tytul)}</h3>
+          <div class="gz-linia"><span>Artykuł ${gazetaIdx + 1} z ${w.artykuly.length}${gazetaIdx < GAZETA_DARMOWE ? ', bezpłatny' : ''}${jezyk}</span></div>
+          <div class="gz-kol"><div class="gz-lead"><p>${pocz}</p><img class="gz-ryc" src="grafika/gaz-${gazetaRycina(a)}.png" alt="" width="520" height="354"><small>Rys. redakcja</small>${dalej ? `<p>${dalej}</p>` : ''}</div>
+            <div class="gz-bok"><div class="gz-has"><i>HASŁO DNIA</i>${esc(forma(quotes[gazetaNr(w.data) % quotes.length]))}</div>
+              <div class="gz-ram"><b>PLAN DNIA</b>wykonano<strong>${zrob} z ${zad.length}</strong>zadań</div>
+              ${inne.length ? `<div class="gz-ram"><b>W NUMERZE</b>${inne.map(([x, i]) => `<button onclick="gazetaDo(${i})">${esc(x.tytul.length > 46 ? x.tytul.slice(0, 44).replace(/\s\S*$/, '') + '…' : x.tytul)}${artykulDostepny(x, i) ? '' : ' <u>1 zł</u>'}</button>`).join('')}</div>` : ''}</div></div>
           <div class="gz-stopka"><span>Źródło: ${esc(a.zrodlo || '')}</span>${dostep ? `<button class="gz-btn${przecz ? ' jasny' : ''}" onclick="czytajArtykul()">${przecz ? 'Czytaj ponownie' : 'Czytaj całość'}</button>` : ''}</div>
           ${kupiony ? `<div class="gz-stempel">ZAPŁACONO<small>1,00 ZŁ</small></div>` : ''}
           ${przecz ? '<div class="gz-ucho"></div>' : ''}
@@ -899,7 +889,7 @@ function renderGazetaSkrot() {
     } else { nag = 'Pierwsze wydanie jeszcze w drukarni'; info = 'Gazeta przychodzi codziennie rano'; }
     const wszystko = w && w.artykuly.length && w.artykuly.every(artykulPrzeczytany);
     el.classList.toggle('gs-przeczytana', !!wszystko);
-    el.innerHTML = `${wszystko ? '<div class="gz-ucho"></div>' : ''}<div class="gs-gora"><span class="gs-tytul"><span>P</span>rzegląd <span>P</span>oranny</span><span class="gs-data">${esc(data)}<br>cena 1 zł</span></div>
+    el.innerHTML = `${wszystko ? '<div class="gz-ucho"></div>' : ''}<div class="gs-gora"><span class="gs-tytul">PRZEGLĄD PORANNY</span><span class="gs-data">${esc(data)}<br>cena 1 zł</span></div>
         <div class="gs-nag">${nag}</div><div class="gs-info">${info}</div>
         <div class="gs-dol"><span class="gs-portfel"><img src="moneta-1zl.png" alt="">Portfel: <b class="gz-saldo">${zl(portfel())}</b></span><span class="gz-btn">Czytaj gazetę</span></div>`;
 }

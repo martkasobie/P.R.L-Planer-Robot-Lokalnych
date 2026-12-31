@@ -57,9 +57,43 @@ final class Rysownik {
             c.getResources().getFont(R.font.courier_zwykly),
             c.getResources().getFont(R.font.courier_gruby),
             c.getResources().getFont(R.font.oswald_sredni),
-            c.getResources().getFont(R.font.oswald_gruby)
+            c.getResources().getFont(R.font.oswald_gruby),
+            c.getResources().getFont(R.font.klapki)
         };
         return kroje[(oswald ? 2 : 0) + (gruby ? 1 : 0)];
+    }
+
+    /** Czcionka z opisu: maszynowa, prosta albo klapki tablicy dworcowej. */
+    private static Typeface kroj(Context c, JSONObject f) {
+        String kr = f.optString("kr");
+        kroj(c, false, false);
+        return "RC".equals(kr) ? kroje[4] : kroj(c, kr.startsWith("Oswald"), f.optInt("b") == 1);
+    }
+
+    static Bitmap rysunek(Context c, String nazwa) {
+        int id = c.getResources().getIdentifier(nazwa, "drawable", R.class.getPackage().getName());
+        if (id == 0) id = c.getResources().getIdentifier(nazwa, "drawable", c.getPackageName());
+        BitmapFactory.Options op = new BitmapFactory.Options();
+        op.inScaled = false;
+        return id == 0 ? null : BitmapFactory.decodeResource(c.getResources(), id, op);
+    }
+
+    static void wklej(Context c, Canvas k, String nazwa, RectF gdzie) {
+        Bitmap b = rysunek(c, nazwa);
+        if (b == null) return;
+        k.drawBitmap(b, null, gdzie, new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG));
+        b.recycle();
+    }
+
+    /** Świecące cyfry i okienka minutników: gruba czcionka systemu, bo tylko taką umie tykać ekran główny. */
+    static Paint pismoCyfr(JSONObject cf, int ile, float skala) {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        p.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        p.setLetterSpacing(.015f);
+        p.setTextSize(1000);
+        float szer = p.measureText(ile > 5 ? "0:00:00" : "00:00") / 1000;
+        p.setTextSize(Math.min((float) cf.optDouble("fs"), (float) cf.optDouble("w") / szer) * skala);
+        return p;
     }
 
     /**
@@ -94,35 +128,47 @@ final class Rysownik {
         }
     }
 
-    /** @param cyfry co pokazują bębenki; spacje zostawiają puste miejsce na tykający zegar systemu */
-    static Bitmap maluj(Context c, String styl, String klucz, float skala, Map<String, Napis> napisy, String cyfry) {
-        JSONObject o = opis(c, styl, klucz);
-        int w = Math.max(1, Math.round((float) o.optDouble("w") * skala)), h = Math.max(1, Math.round((float) o.optDouble("h") * skala));
+    /**
+     * Cały widżet na jednym obrazku. Bez podglądu zostają puste miejsca na to, co porusza ekran główny:
+     * tykające cyfry, godzinę i wskazówki.
+     */
+    static Bitmap maluj(Context c, String styl, Widzet.Tresc t, float skala, boolean podglad) {
+        JSONObject o = opis(c, styl, t.klucz);
+        float sz = (float) o.optDouble("w"), wy = (float) o.optDouble("h");
+        int w = Math.max(1, Math.round(sz * skala)), h = Math.max(1, Math.round(wy * skala));
         Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         b.setDensity(c.getResources().getDisplayMetrics().densityDpi);
         Canvas k = new Canvas(b);
         k.setDensity(Bitmap.DENSITY_NONE);
-        int id = c.getResources().getIdentifier("w_" + styl + "_" + klucz, "drawable", R.class.getPackage().getName());
-        if (id == 0) id = c.getResources().getIdentifier("w_" + styl + "_" + klucz, "drawable", c.getPackageName());
-        BitmapFactory.Options op = new BitmapFactory.Options();
-        op.inScaled = false;
-        Bitmap tlo = BitmapFactory.decodeResource(c.getResources(), id, op);
-        if (tlo != null) {
-            k.drawBitmap(tlo, null, new RectF(0, 0, w, h), new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG));
-            tlo.recycle();
-        }
         k.scale(skala, skala);
-        if (cyfry != null) bebenki(k, o.optJSONArray("beb"), cyfry);
+        RectF calosc = new RectF(0, 0, sz, wy);
+        wklej(c, k, "w_" + styl + "_" + t.klucz, calosc);
+        if (t.cyfry != null && o.has("beb")) bebenki(k, o.optJSONArray("beb"), t.cyfry);
+        JSONArray r = o.optJSONArray("rys");
+        for (int i = 0; r != null && i < r.length(); i++) Rysunki.maluj(c, k, r.optJSONObject(i), t);
         JSONArray p = o.optJSONArray("pola");
         for (int i = 0; p != null && i < p.length(); i++) {
             JSONObject f = p.optJSONObject(i);
-            Napis n = napisy.get(f.optString("id"));
+            Napis n = t.napisy.get(f.optString("id"));
             if (n != null && !n.tekst.isEmpty()) napis(c, k, f, n);
         }
+        JSONObject cf = o.optJSONObject("cyf"), ta = o.optJSONObject("tarcza");
+        if (podglad && ta != null) {
+            java.time.LocalTime g = java.time.LocalTime.now();
+            Rysunki.wskazowka(c, k, ta, "w_" + styl + "_godz", (g.getHour() % 12 + g.getMinute() / 60f) * 30);
+            Rysunki.wskazowka(c, k, ta, "w_" + styl + "_min", g.getMinute() * 6);
+        }
+        if (cf != null && t.cyfry != null) {
+            Paint q = pismoCyfr(cf, t.cyfry.length(), 1);
+            q.setColor(kolor(cf.optString("k")));
+            if (cf.has("sw")) q.setShadowLayer(6, 0, 0, kolor(cf.optString("sw")));
+            k.drawText(t.cyfry, (float) cf.optDouble("x") + ((float) cf.optDouble("w") - q.measureText(t.cyfry)) / 2, (float) cf.optDouble("y"), q);
+        }
+        if (podglad && o.has("nakl")) wklej(c, k, "w_" + styl + "_n", calosc);
         return b;
     }
 
-    private static int kolor(String s) {
+    static int kolor(String s) {
         Matcher m = RGB.matcher(s);
         return m.find() ? Color.rgb(Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2)), Integer.parseInt(m.group(3))) : 0xFF1C1917;
     }
@@ -131,12 +177,26 @@ final class Rysownik {
         String forma = f.optString("f");
         float fs = (float) f.optDouble("fs"), mx = (float) f.optDouble("mx"), sr = (float) f.optDouble("sr");
         TextPaint p = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
-        p.setTypeface(kroj(c, f.optString("kr").startsWith("Oswald"), f.optInt("b") == 1));
+        p.setTypeface(kroj(c, f));
         p.setTextSize(fs);
         p.setLetterSpacing((float) f.optDouble("ls"));
         p.setColor(n.zrobione ? 0xFF6D655A : "iksy".equals(forma) || "kres".equals(forma) || "kwn".equals(forma) ? 0xFF1F1B18 : kolor(f.optString("k")));
         boolean kratka = ("kw".equals(forma) && !n.tekst.startsWith("\u0001")) || "kwn".equals(forma);
         String t = n.tekst.startsWith("\u0001") ? n.tekst.substring(1) : n.tekst;
+        if (f.has("sw")) p.setShadowLayer(3, 0, 0, kolor(f.optString("sw")));
+        if ("klapki".equals(forma)) {
+            Rysunki.klapki(k, f, t.toUpperCase(Widzet.PL), p);
+            return;
+        }
+        if ("chip".equals(forma)) {
+            Rysunki.etykieta(k, f, t, p);
+            return;
+        }
+        if ("lam".equals(forma)) {
+            Rysunki.dwieLinie(k, f, t, p);
+            return;
+        }
+        if ("strz".equals(forma)) Rysunki.strzalka(k, (float) f.optDouble("x") - 14, (float) f.optDouble("y") - 10, p.getColor());
         if ("tasma".equals(forma)) t = t.toUpperCase(Widzet.PL);
         float odst = kratka ? fs * 1.22f : 0;
         if (mx > 0) t = TextUtils.ellipsize(t, p, mx - odst, TextUtils.TruncateAt.END).toString();
@@ -154,7 +214,8 @@ final class Rysownik {
         k.save();
         k.translate((float) f.optDouble("x"), (float) f.optDouble("y"));
         k.rotate((float) f.optDouble("r"));
-        float x = sr > 0 ? (sr - szer) / 2 : 0;
+        String wyr = f.optString("a");
+        float x = sr > 0 ? (sr - szer) / 2 : "middle".equals(wyr) ? -szer / 2 : "end".equals(wyr) ? -szer : 0;
         if (kratka) {
             float a = fs * .72f;
             Paint r = new Paint(Paint.ANTI_ALIAS_FLAG);

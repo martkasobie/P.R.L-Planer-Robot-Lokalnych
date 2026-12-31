@@ -8,7 +8,7 @@ import { build } from 'esbuild';
 
 const TU = dirname(fileURLToPath(import.meta.url)), GLOWNY = join(TU, '..'), WWW = join(TU, 'www'), NM = join(TU, 'node_modules');
 const SIEC = 'https://martkasobie.github.io/P.R.L-Planer-Robot-Lokalnych/';
-export const INTERFEJS = 3; // podnieść razem z TelefonPlugin.INTERFEJS, gdy strona zaczyna wymagać nowego kodu natywnego
+export const INTERFEJS = 4; // podnieść razem z TelefonPlugin.INTERFEJS, gdy strona zaczyna wymagać nowego kodu natywnego
 const numer = Number(process.env.PRL_NUMER || 0);
 const wydanie = readFileSync(join(GLOWNY, 'sw.js'), 'utf8').match(/SW_VERSION = '([^']+)'/)[1];
 
@@ -18,7 +18,7 @@ const zamien = (wzor, na) => { const n = html.match(new RegExp(wzor.source, wzor
 
 // --- czcionki
 let css = '';
-for (const [rodzina, kat, grubosci] of [['Courier Prime', 'courier-prime', [400, 700]], ['Oswald', 'oswald', [500, 700]], ['Special Elite', 'special-elite', [400]], ['Rye', 'rye', [400]], ['VT323', 'vt323', [400]]])
+for (const [rodzina, kat, grubosci] of [['Courier Prime', 'courier-prime', [400, 700]], ['Oswald', 'oswald', [500, 700]], ['Special Elite', 'special-elite', [400]], ['Rye', 'rye', [400]], ['VT323', 'vt323', [400]], ['Abril Fatface', 'abril-fatface', [400]], ['Old Standard TT', 'old-standard-tt', [400, 700]], ['Caveat', 'caveat', [700]]])
     for (const g of grubosci) for (const [zb, zakres] of [['latin-ext', 'U+0100-02FF,U+1E00-1EFF,U+2C60-2C7F'], ['latin', 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215']]) {
         const plik = `${kat}-${zb}-${g}-normal.woff2`, zr = join(NM, '@fontsource', kat, 'files', plik);
         if (!existsSync(zr)) continue;
@@ -50,7 +50,8 @@ zamien(/<script src="moduly\.js"><\/script>/, '<script src="moduly.js"></script>
 zamien(/<\/head>/, '<link rel="stylesheet" href="tw.css"><link rel="stylesheet" href="natywne.css">\n</head>');
 writeFileSync(join(WWW, 'index.html'), html);
 cpSync(join(NM, 'html2canvas/dist/html2canvas.min.js'), join(WWW, 'html2canvas.min.js'));
-for (const f of ['dodatki.js', 'moduly.js']) cpSync(join(GLOWNY, f), join(WWW, f));
+for (const f of ['dodatki.js', 'moduly.js', 'wyglady.css']) cpSync(join(GLOWNY, f), join(WWW, f));
+cpSync(join(GLOWNY, 'grafika'), join(WWW, 'grafika'), { recursive: true });
 const tresc = ['index.html', 'dodatki.js', 'moduly.js'].map(f => readFileSync(join(GLOWNY, f), 'utf8')).join('');
 for (const f of readdirSync(GLOWNY)) if (/\.(png|jpe?g|webp|svg|mp3)$/i.test(f) && tresc.includes(f)) cpSync(join(GLOWNY, f), join(WWW, f));
 if (/(?:src|href)="https?:\/\/[^"]+\.(?:js|css)/.test(html)) throw new Error('Paczka wciąż wczytuje coś z sieci.');

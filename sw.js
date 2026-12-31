@@ -7,6 +7,7 @@ const CORE_ASSETS = [
   './index.html',
   './dodatki.js',
   './moduly.js',
+  './wyglady.css',
   './manifest.json',
   './icon-512.png',
   './moneta-1zl.png'

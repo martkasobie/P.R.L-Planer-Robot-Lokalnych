@@ -25,6 +25,7 @@ public class WidzetMeldunek extends Widzet {
     Tresc tresc(Context c, String styl, JSONObject dane) {
         Tresc t = new Tresc();
         t.klucz = "m";
+        boolean tablica = "d3".equals(styl), telewizor = "d4b".equals(styl);
         boolean masz = "maszynopis".equals(styl), kwit = "kwity".equals(styl);
         t.daj("data", masz ? rzymska(true) : kwit ? "ODCINEK " + rzymska(false) : dzienMiesiac());
         t.daj("numer", String.format(Locale.ROOT, "№ %06d", Calendar.getInstance().get(Calendar.DAY_OF_YEAR)));
@@ -39,11 +40,30 @@ public class WidzetMeldunek extends Widzet {
         if (jest == 0) t.daj("z1", "\u0001" + (masz ? "kolejka pusta. Czysto!" : "Kolejka pusta. Czysto!")); // bez kratki
         if (ile > 3) t.daj("wiecej", masz ? "4. i jeszcze " + (ile - 3) + " ..." : "i jeszcze " + (ile - 3));
         String o = obiad(dane, new Date());
-        t.daj("obiad", (kwit ? "" : "obiad: ") + (o.isEmpty() ? "nie wpisano" : masz ? male(o) : o));
+        if (tablica) {
+            t.daj("dzien", new java.text.SimpleDateFormat("EEEE d MMMM", PL).format(new Date()));
+            if (jest == 0) {
+                t.daj("z1", "Kolejka pusta");
+                t.daj("z2", "Czysto!");
+            }
+            for (int i = 1; i <= 3 && i <= jest; i++) t.daj("nr" + i, String.valueOf(i));
+            if (ile > 3) t.daj("opoz", "opóźnione: jeszcze " + (ile - 3));
+        } else if (telewizor) {
+            if (jest == 0) t.klucz = "mp"; // plansza kontrolna z napisem „Kolejka pusta”
+            t.daj("dataK", new String[] { "pn.", "wt.", "śr.", "czw.", "pt.", "sob.", "ndz." }[dzienTygodnia()] + " " + rzymska(false).replace(' ', '.'));
+        }
+        t.daj("obiad", (kwit || tablica || telewizor ? "" : "obiad: ") + (o.isEmpty() ? "nie wpisano" : masz ? male(o) : o));
         List<Nawyk> n = nawyki(dane);
         String stan = zrobione(n) + (masz ? "/" : " z ") + n.size();
         if (!n.isEmpty()) t.daj("nawyki", masz ? "nawyki: " + stan : "szuflada".equals(styl) ? "nawyki " + stan : stan);
         else if (kwit) t.daj("nawyki", "brak");
+        t.daj("licznik", n.isEmpty() ? "brak" : stan);
+        t.ile = n.size();
+        t.zrobione = zrobione(n);
+        if (tablica) {
+            t.licznik = new android.text.TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            t.licznik.setTypeface(Rysownik.kroj(c, true, true));
+        }
         return t;
     }
 

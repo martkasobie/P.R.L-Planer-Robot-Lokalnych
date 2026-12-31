@@ -21,7 +21,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Oswald:wght@500;700&family=Special+Elite&family=Rye&family=VT323&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Oswald:wght@500;700&family=Special+Elite&family=Rye&family=VT323&family=Abril+Fatface&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Caveat:wght@700&display=swap" rel="stylesheet">
     
     <style>
         :root {
@@ -108,12 +108,7 @@
 
         .event-marker { width: 6px; height: 6px; background-color: #8c1c1c; border-radius: 50%; position: absolute; top: 2px; right: 2px; z-index: 5; box-shadow: 0 0 2px rgba(0,0,0,0.3); }
 
-        .wire-clip-container { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); width: 60px; height: 80px; z-index: 20; pointer-events: none; }
-        .wire-clip-part { position: absolute; border: 3px solid #555; border-radius: 20px; box-shadow: 1px 1px 2px rgba(0,0,0,0.4); }
-        .clip-outer { top: 0; left: 10px; right: 10px; bottom: 30px; border-bottom: none; border-radius: 20px 20px 0 0; }
-        .clip-inner { top: 20px; left: 20px; right: 20px; bottom: 10px; border-top: none; border-radius: 0 0 20px 20px; z-index: 2; }
 
-        .corkboard { background-color: #a89f91; background-image: radial-gradient(rgba(0,0,0,0.15) 1.5px, transparent 1.5px); background-size: 6px 6px; border: 4px solid #44403c; padding: 12px; position: relative; box-shadow: 4px 4px 10px rgba(0,0,0,0.4), inset 2px 2px 10px rgba(0,0,0,0.05); margin-bottom: 2rem; }
         .corkboard-pin { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #a03030, #8c1c1c); box-shadow: 2px 5px 5px rgba(0,0,0,0.5); border: 1px solid #4a0f0f; z-index: 5; }
         .pinned-paper { 
             position: relative; padding: 12px; padding-top: 16px; 
@@ -265,15 +260,13 @@
         .gz-skrot .gs-portfel b { font-family: 'Oswald', sans-serif; font-size: 14px; }
         .gz-skrot .gs-portfel img { width: 30px; height: 30px; filter: drop-shadow(1px 1px 1px rgba(0,0,0,0.35)); }
         body.night-mode .paper-sheet .gz-skrot { background: #3b3632; border-color: #57534e; color: #ddd5c9; }
-        body.night-mode .paper-sheet .gz-skrot .gs-tytul { color: #e0837b; }
+        body.night-mode .paper-sheet .gz-skrot .gs-tytul { color: #cc6f54; }
         body.night-mode .paper-sheet .gz-skrot .gs-gora, body.night-mode .paper-sheet .gz-skrot .gs-dol { border-color: #aaa196; }
         body.night-mode .paper-sheet .gz-skrot .gs-info { color: #aaa196; }
         body.night-mode .paper-sheet .gz-skrot .gz-btn { background: #ddd5c9; color: #1c1917; }
         .gz-zasady { font-size: 9px; color: #57534e; }
         .gz-gazeta { position: relative; background: #e6dfcd; border: 1px solid #8f8778; padding: 10px 12px 12px; color: #1c1917; overflow: hidden; }
         .gz-gora { display: flex; justify-content: space-between; gap: 6px; font-size: 9px; border-bottom: 1px solid #1c1917; padding-bottom: 3px; }
-        .gz-tytul { border-bottom: 3px double #1c1917; padding-bottom: 5px; font-family: 'Oswald', sans-serif; font-weight: 700; font-size: clamp(18px, 6.2vw, 28px); white-space: nowrap; text-align: center; letter-spacing: 0.5px; line-height: 1.3; margin: 4px 0 0; color: #8c1c1c; }
-        .gz-tytul span, .gs-tytul span { font-size: 1.22em; }
         .gz-haslo { text-align: center; font-size: 10px; font-style: italic; border-bottom: 3px double #1c1917; padding-bottom: 4px; }
         .gz-linia { display: flex; justify-content: space-between; gap: 8px; font-size: 9px; padding: 3px 0; border-bottom: 1px solid #1c1917; text-transform: uppercase; }
         .gz-naglowek { font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 22px; text-transform: none; line-height: 1.15; margin: 10px 0 6px; overflow-wrap: anywhere; }
@@ -485,14 +478,14 @@
         body.night-mode .paper-sheet :is(.d-zad.d-big, .d-druk, .d-plan, .d-cel, .k-zak, .k-cnt, .k-dj .et) { background-color: #3b3632; color: #ddd5c9; border-color: #6b5a44; }
         body.night-mode .paper-sheet .d-druk th { background: #2f2b28; } body.night-mode .paper-sheet .d-druk td, body.night-mode .paper-sheet .d-druk th { border-color: #8a7f6e; }
         body.night-mode .paper-sheet .d-druk .mm { background-color: #2f2b28; }
-        body.night-mode .paper-sheet .d-wykres text { fill: #ddd5c9; } body.night-mode .paper-sheet .d-wykres :is(.d-norma, .d-min) { stroke: #ddd5c9; } body.night-mode .paper-sheet .d-wykres .d-war { fill: #e0837b; }
-        body.night-mode .paper-sheet :is(.d-cel span, .d-zad em, .d-form .tyt, .d-blad, .k-akc button, .k-zak li button) { color: #e0837b; } body.night-mode .paper-sheet .d-form { background: rgba(255,255,255,.04); border-color: #b3554c; } body.night-mode .paper-sheet #d-cel-t { background: transparent !important; } body.night-mode .paper-sheet .k-nowy { background: #3b3632; } body.night-mode .paper-sheet .k-zak li { border-color: rgba(221,213,201,.18); } body.night-mode .paper-sheet .m-dni span { border-color: #ddd5c9; } body.night-mode .paper-sheet .m-dni input:checked + span { background: #ddd5c9; color: #1c1917; }
+        body.night-mode .paper-sheet .d-wykres text { fill: #ddd5c9; } body.night-mode .paper-sheet .d-wykres :is(.d-norma, .d-min) { stroke: #ddd5c9; } body.night-mode .paper-sheet .d-wykres .d-war { fill: #cc6f54; }
+        body.night-mode .paper-sheet :is(.d-cel span, .d-zad em, .d-form .tyt, .d-blad, .k-akc button, .k-zak li button) { color: #cc6f54; } body.night-mode .paper-sheet .d-form { background: rgba(255,255,255,.04); border-color: #b3554c; } body.night-mode .paper-sheet #d-cel-t { background: transparent !important; } body.night-mode .paper-sheet .k-nowy { background: #3b3632; } body.night-mode .paper-sheet .k-zak li { border-color: rgba(221,213,201,.18); } body.night-mode .paper-sheet .m-dni span { border-color: #ddd5c9; } body.night-mode .paper-sheet .m-dni input:checked + span { background: #ddd5c9; color: #1c1917; }
         body.night-mode .paper-sheet .k-ob { background-color: #4a423b; }
         body.night-mode .paper-sheet .m-sekcja > h3 { border-color: #ddd5c9; }
         body.night-mode .paper-sheet :is(.gz-gazeta, .gz-portfel, .gz-str, .gz-pusta) { background: #3b3632; color: #ddd5c9; border-color: #57534e; }
-        body.night-mode .paper-sheet :is(.gz-gora, .gz-tytul, .gz-linia, .gz-stopka) { border-color: #aaa196; } body.night-mode .paper-sheet :is(.gz-tytul, .gz-stare, .gz-stempel, .gz-zaplata .b) { color: #e0837b; } body.night-mode .paper-sheet .gz-stempel { border-color: #e0837b; }
+        body.night-mode .paper-sheet :is(.gz-gora, .gz-tytul, .gz-linia, .gz-stopka) { border-color: #aaa196; } body.night-mode .paper-sheet :is(.gz-tytul, .gz-stare, .gz-stempel, .gz-zaplata .b) { color: #cc6f54; } body.night-mode .paper-sheet .gz-stempel { border-color: #cc6f54; }
         body.night-mode .paper-sheet .gz-widok .gz-btn { background: #ddd5c9; color: #1c1917; } body.night-mode .paper-sheet .gz-zasady { color: #aaa196; } body.night-mode .paper-sheet .gz-paragon { background: #cfc7b6; }
-        body.night-mode .paper-sheet .gz-widok .gz-ucho { background: linear-gradient(225deg, transparent 50%, #57524c 50%, #4a453f 100%); } body.night-mode .paper-sheet .gz-kropka { border-color: #aaa196; } body.night-mode .paper-sheet .gz-kropka.akt { background: #ddd5c9; } body.night-mode .paper-sheet .gz-kropka.platny { border-color: #e0837b; } body.night-mode .paper-sheet .gz-kropka.platny.akt { background: #e0837b; }
+        body.night-mode .paper-sheet .gz-widok .gz-ucho { background: linear-gradient(225deg, transparent 50%, #57524c 50%, #4a453f 100%); } body.night-mode .paper-sheet .gz-kropka { border-color: #aaa196; } body.night-mode .paper-sheet .gz-kropka.akt { background: #ddd5c9; } body.night-mode .paper-sheet .gz-kropka.platny { border-color: #cc6f54; } body.night-mode .paper-sheet .gz-kropka.platny.akt { background: #cc6f54; }
         /* pieczątki leżą wprost na papierze */
         .pcz-widok .stamp-item { background-color: rgba(255,255,255,0.16); border-color: #a39a8c; height: 6.2rem; } .pcz-widok .stamp-item.selected { background-color: rgba(255,255,255,0.5); border-color: #1c1917; }
         /* DZIENNIK – kaseta z radiowęzła */
@@ -509,7 +502,7 @@
         .dz-kas .szp.m { background: radial-gradient(circle, #1c1917 0 5px, #e8e1d2 5px 7px, #6b4f36 7px 9px, #3a2a1c 9px); }
         .dz-kas .stopa { width: min(200px, 66%); height: 14px; margin: 8px auto 0; background: #2f2b28; clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%); }
         .dz-kas .str { position: absolute; right: 14px; bottom: 9px; font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 14px; color: #e8e1d2; }
-        .dz-kas .rec { position: absolute; left: 14px; bottom: 10px; font-size: 9px; letter-spacing: 1px; color: #e0837b; text-transform: uppercase; }
+        .dz-kas .rec { position: absolute; left: 14px; bottom: 10px; font-size: 9px; letter-spacing: 1px; color: #cc6f54; text-transform: uppercase; }
         .dz-kas .rec i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #c0392b; box-shadow: 0 0 5px #c0392b; margin-right: 4px; animation: dz-miga 1.4s steps(2, start) infinite; }
         .dz-lista { display: flex; flex-direction: column; gap: 7px; }
         .dz-poz { display: flex; align-items: stretch; background: #f4efe2; border: 1px solid #8f8778; font-size: 12px; animation: dz-wjazd 0.4s ease-out both; }
@@ -530,12 +523,12 @@
         #dt-modal .dz-przyjete:active { background: #000; }
         body.night-mode #dt-modal .app-modal-window { background: #2f2b28; border-color: #57534e; color: #ddd5c9; }
         body.night-mode .dz-poz, body.night-mode .dz-polecamy { background: #3b3632; border-color: #57534e; color: #ddd5c9; }
-        body.night-mode .dz-poz.swieto .tag { background: #3b3632; color: #e0837b; border-color: #e0837b; }
+        body.night-mode .dz-poz.swieto .tag { background: #3b3632; color: #cc6f54; border-color: #cc6f54; }
         body.night-mode .dz-polecamy { border-color: #b3554c; }
-        body.night-mode .dz-polecamy b { color: #e0837b; }
+        body.night-mode .dz-polecamy b { color: #cc6f54; }
         body.night-mode .dz-pasek { border-color: #ddd5c9; }
         body.night-mode .dz-pasek i { background: #aaa196; }
-        body.night-mode .dz-odc { background: #4a443e; border-color: #e0837b; }
+        body.night-mode .dz-odc { background: #4a443e; border-color: #cc6f54; }
         body.night-mode #dt-modal .dz-przyjete { background: #ddd5c9; color: #1c1917; }
         @keyframes dz-wjazd { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
         @keyframes dz-krec { to { transform: rotate(360deg); } }
@@ -640,7 +633,7 @@
         /* tekst */
         body.night-mode .paper-sheet :is([class*="text-[#1c1917]"], [class*="text-[#1a1a1a]"], [class*="text-[#292524]"], .text-black, [class*="text-[#44403c]"], h1, h2, h3, label):not(.corkboard *) { color: #ddd5c9 !important; }
         body.night-mode .paper-sheet :is(.text-gray-500, .text-gray-600, .text-gray-700, .text-gray-800, [class*="text-[#57534e]"], .sc-label):not(.corkboard *) { color: #aaa196 !important; }
-        body.night-mode .paper-sheet :is([class*="text-[#8c1c1c]"], [class*="text-[#b91c1c]"], .text-red-500, .text-red-600, .text-red-700, .queue-nr):not(.corkboard *) { color: #e0837b !important; }
+        body.night-mode .paper-sheet :is([class*="text-[#8c1c1c]"], [class*="text-[#b91c1c]"], .text-red-500, .text-red-600, .text-red-700, .queue-nr):not(.corkboard *) { color: #cc6f54 !important; }
         body.night-mode .paper-sheet .task-badge, body.night-mode .paper-sheet .drag-handle, body.night-mode .paper-sheet .task-more { color: #c9c0b4 !important; }
         /* jasne tła -> ciemne */
         body.night-mode .paper-sheet :is([class*="bg-white"], [class*="bg-[#dcd0c0]"], [class*="bg-[#cfc6b8]"], .bg-gray-200, .bg-gray-300, [class*="bg-[#f5f5f5]"], [class*="bg-[#e5e5e5]"], [class*="bg-[#fefce840]"]):not(.corkboard *) { background-color: rgba(255,255,255,0.05) !important; }
@@ -659,12 +652,12 @@
         body.night-mode .paper-sheet .sc-input { color: #ddd5c9; border-bottom-color: #8a8178; }
         /* kalendarz */
         body.night-mode .paper-sheet .calendar-cell { background-color: rgba(255,255,255,0.04); border-color: #57534e; color: #ddd5c9; }
-        body.night-mode .paper-sheet .calendar-cell.weekend { background-color: rgba(224,131,123,0.08) !important; color: #e0837b; }
-        body.night-mode .paper-sheet .calendar-cell.today { background-color: #5a2a26 !important; border-color: #e0837b; }
+        body.night-mode .paper-sheet .calendar-cell.weekend { background-color: rgba(204,111,84,0.08) !important; color: #cc6f54; }
+        body.night-mode .paper-sheet .calendar-cell.today { background-color: #5a2a26 !important; border-color: #cc6f54; }
         body.night-mode .paper-sheet .calendar-cell.active:not(.today) { background-color: #4b5563 !important; border-color: #6b7280; }
         body.night-mode .paper-sheet .cal-header { background-color: #45403a; color: #ddd5c9; }
         body.night-mode .paper-sheet .user-event { background-color: #4b5563; color: #e5e7eb; border-color: #6b7280; }
-        body.night-mode .paper-sheet :is(.holiday-pl) { background-color: rgba(224,131,123,0.12) !important; color: #e0837b !important; }
+        body.night-mode .paper-sheet :is(.holiday-pl) { background-color: rgba(204,111,84,0.12) !important; color: #cc6f54 !important; }
         body.night-mode .paper-sheet :is(.holiday-other) { background-color: rgba(255,255,255,0.06) !important; color: #c9c0b4 !important; }
         /* pieczątki zostają w swoich kolorach - tylko jasne tło pod rysunkiem, przygaszone */
         body.night-mode .paper-sheet .stamp-item { background-color: #cfc7ba !important; border-color: #6b645c; color: #1c1917; }
@@ -686,83 +679,8 @@
         body.night-mode .paper-sheet .kz-panel .kz-today { background: rgba(255,255,255,0.06); }
         body.night-mode .paper-sheet .kz-panel .kz-btn { background: rgba(255,255,255,0.06); }
         body.night-mode .paper-sheet .kz-panel .kz-input::placeholder { color: #8a8178; }
-        /* ---- KALENDARZ ŚCIENNY Z ZAKŁADU + KARTKA ZE ZDZIERAKA ---- */
-        #calendar-swipe-zone.kal-scienny { background: #e3dac8 !important; border: 1px solid #a89c86 !important; box-shadow: 2px 3px 8px rgba(0,0,0,0.25) !important; }
-        #calendar-swipe-zone.kal-scienny #calendar-month-year { font-family: 'Oswald', sans-serif !important; font-size: 15px !important; color: #8c1c1c !important; letter-spacing: 2px; padding: 0 2px !important; white-space: nowrap; }
-        #calendar-swipe-zone.kal-scienny .kal-srodek { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; }
-        #calendar-swipe-zone.kal-scienny > div:has(.kal-srodek) { margin-top: 0 !important; padding-bottom: 2px !important; }
-        #calendar-swipe-zone.kal-scienny .calendar-grid { gap: 0 !important; border-top: 2px solid #1c1917; }
-        #calendar-swipe-zone.kal-scienny .cal-header { background: transparent !important; color: #1c1917 !important; font-family: 'Oswald', sans-serif !important; font-size: 10px !important; border-bottom: 1px solid #1c1917; padding: 3px 0 !important; }
-        #calendar-swipe-zone.kal-scienny .cal-header:nth-child(6), #calendar-swipe-zone.kal-scienny .cal-header:nth-child(7) { color: #8c1c1c !important; }
-        #calendar-swipe-zone.kal-scienny .calendar-cell { border: none !important; border-right: 1px solid #c7baa2 !important; border-bottom: 1px solid #c7baa2 !important; background: transparent !important; aspect-ratio: 1 / 0.85; }
-        #calendar-swipe-zone.kal-scienny .calendar-cell > span:first-child { font-family: 'Oswald', sans-serif; font-size: 13px; font-weight: 400 !important; color: #1c1917; line-height: 1.1; }
-        #calendar-swipe-zone.kal-scienny .calendar-cell.weekend, #calendar-swipe-zone.kal-scienny .calendar-cell.weekend > span:first-child { color: #8c1c1c; }
-        #calendar-swipe-zone.kal-scienny .calendar-cell.active:not(.today) { background: #d1d5db !important; }
-        #calendar-swipe-zone.kal-scienny .calendar-cell.today { background: transparent !important; border: none !important; border-right: 1px solid #c7baa2 !important; border-bottom: 1px solid #c7baa2 !important; }
-        #calendar-swipe-zone.kal-scienny .calendar-cell.today.active { background: #d1d5db !important; }
-        /* dzisiaj: odręcznie zakreślone czerwonym kółkiem */
-        /* czerwony pasek z miesiącem */
-        #calendar-swipe-zone.kal-scienny .kal-pasek { margin: -8px -8px 6px !important; padding: 2px 4px !important; background: #8c1c1c; border: none !important; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.25); }
-        #calendar-swipe-zone.kal-scienny .kal-pasek button { color: #f3eee2 !important; }
-        #calendar-swipe-zone.kal-scienny .kal-pasek button, #calendar-swipe-zone.kal-scienny .kal-pasek #calendar-month-year { background: transparent !important; -webkit-tap-highlight-color: transparent; }
-        @media (hover: hover) { #calendar-swipe-zone.kal-scienny .kal-pasek button:hover, #calendar-swipe-zone.kal-scienny .kal-pasek #calendar-month-year:hover { background: rgba(0,0,0,0.2) !important; } }
-        #calendar-swipe-zone.kal-scienny .kal-pasek button:active, #calendar-swipe-zone.kal-scienny .kal-pasek #calendar-month-year:active { background: rgba(0,0,0,0.25) !important; }
-        #calendar-swipe-zone.kal-scienny .kal-pasek #calendar-month-year { color: #f3eee2 !important; font-size: 17px !important; letter-spacing: 0.5px !important; font-weight: 600 !important; }
-        /* zrywka: dzisiejsza kartka na bloczku, po bokach wezwania, święto i słońce */
-        #calendar-swipe-zone.kal-scienny .kal-gora { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin: 2px 0 10px; }
-        #calendar-swipe-zone.kal-scienny .bok { font-family: 'Oswald', sans-serif; color: #1c1917; text-align: center; min-width: 0; }
-        #calendar-swipe-zone.kal-scienny .bok .h { font-size: 8px; letter-spacing: 1.5px; text-transform: uppercase; color: #57534e; border-bottom: 1px solid #8c7f6a; padding-bottom: 2px; margin-bottom: 3px; }
-        #calendar-swipe-zone.kal-scienny .bok .w { font-size: 17px; font-weight: 700; line-height: 1; }
-        #calendar-swipe-zone.kal-scienny .bok .m { font-family: 'Courier Prime', monospace; font-size: 7.5px; color: #44403c; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        #calendar-swipe-zone.kal-scienny .bok .sl { font-family: 'Courier Prime', monospace; font-size: 9.5px; color: #57534e; margin-top: 3px; padding-top: 2px; border-top: 1px dotted #8c7f6a; }
-        #calendar-swipe-zone.kal-scienny .bok .sl::before { content: "\263C\FE0E  "; color: #8c1c1c; }
-        #calendar-swipe-zone.kal-scienny .zdz { position: relative; width: 80px; cursor: pointer; font-family: 'Oswald', sans-serif; color: #1c1917; text-align: center; }
-        #calendar-swipe-zone.kal-scienny .zdz .pod { position: absolute; inset: 0; border: 1px solid #a89c86; filter: drop-shadow(1px 2px 1px rgba(0,0,0,0.18)); }
-        #calendar-swipe-zone.kal-scienny .zdz .karta { position: relative; background: #f2ecdf; border: 1px solid #a89c86; padding: 17px 0 5px; filter: drop-shadow(2px 3px 3px rgba(0,0,0,0.28)); }
-        #calendar-swipe-zone.kal-scienny .zdz .karta::before, #calendar-swipe-zone.kal-scienny .zdz .karta::after { content: ""; position: absolute; top: 11px; width: 4px; height: 4px; border-radius: 50%; background: #e3dac8; box-shadow: inset 1px 1px 1px rgba(0,0,0,0.35); }
-        #calendar-swipe-zone.kal-scienny .zdz .karta::before { left: 7px; }
-        #calendar-swipe-zone.kal-scienny .zdz .karta::after { right: 7px; }
-        #calendar-swipe-zone.kal-scienny .zdz .t { font-size: 7.5px; letter-spacing: 1.5px; text-transform: uppercase; }
-        #calendar-swipe-zone.kal-scienny .zdz .d { font-size: 36px; font-weight: 700; line-height: 1; opacity: 0.78; text-shadow: 0 0 1px rgba(0,0,0,0.25); }
-        #calendar-swipe-zone.kal-scienny .zdz .s { font-size: 8.5px; letter-spacing: 1px; text-transform: uppercase; color: #8c1c1c; }
-        #calendar-swipe-zone.kal-scienny .zdz .i { font-family: 'Courier Prime', monospace; font-size: 6.5px; color: #57534e; padding: 0 4px; }
-        #calendar-swipe-zone.kal-scienny .zdz.wolne .d { color: #8c1c1c; }
-        #calendar-swipe-zone.kal-scienny .zdz:active .karta { margin-top: 1px; }
-        @media (min-width: 1024px) { #calendar-swipe-zone.kal-scienny .kal-gora { gap: 14px; } }
-        /* kółko flamastrem wokół dzisiejszego dnia – co dzień trochę inne */
-        #calendar-swipe-zone.kal-scienny .calendar-cell.today { overflow: visible !important; z-index: 3; }
-        #calendar-swipe-zone.kal-scienny .kal-marker { position: absolute; left: -4px; top: -4px; width: 34px; height: 30px; overflow: visible; pointer-events: none; color: #3b3a38; }
-        #calendar-swipe-zone.kal-scienny .calendar-cell .user-event { background: transparent !important; border: none !important; box-shadow: none !important; color: #44403c !important; font-family: 'Special Elite', cursive; font-weight: 400 !important; }
-        #calendar-swipe-zone.kal-scienny .calendar-cell:hover, #calendar-swipe-zone.kal-scienny .calendar-cell:active { background-color: rgba(140,28,28,0.06) !important; }
-        /* tryb nocny */
-        body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny { background: #2f2b28 !important; border-color: #57534e !important; }
-        body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny #calendar-month-year { color: #e0837b !important; }
-        body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .calendar-grid { border-color: #ddd5c9; }
-        body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .cal-header { background: transparent !important; color: #ddd5c9 !important; border-color: #ddd5c9; }
-        body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .cal-header:nth-child(6), body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .cal-header:nth-child(7) { color: #e0837b !important; }
-        body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .calendar-cell { background: transparent !important; border-color: #4a4540 !important; color: #ddd5c9; }
-        body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .calendar-cell > span:first-child { color: #ddd5c9; }
-        body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .calendar-cell.weekend, body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .calendar-cell.weekend > span:first-child { color: #e0837b; }
-        body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .calendar-cell.active:not(.today), body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .calendar-cell.today.active { background: #4b5563 !important; }
-        body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .kal-pasek { background: #5a2a26; }
-        body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .kal-pasek button, body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .kal-pasek #calendar-month-year { color: #ddd5c9 !important; }
-        body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .bok { color: #ddd5c9; }
-        body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .bok .h { color: #aaa196; border-color: #6b645c; }
-        body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .bok .m { color: #c9c0b4; }
-        body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .bok .sl { color: #aaa196; border-color: #6b645c; }
-        body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .bok .sl::before { color: #e0837b; }
-        body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .zdz { color: #ddd5c9; }
-        body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .zdz .pod:nth-child(1) { background: #332f2b !important; }
-        body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .zdz .pod:nth-child(2) { background: #36322e !important; }
-        body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .zdz .pod:nth-child(3) { background: #393430 !important; }
-        body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .zdz .pod { border-color: #57534e; filter: drop-shadow(1px 2px 1px rgba(0,0,0,0.4)); }
-        body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .zdz .karta { background: #3b3632; border-color: #57534e; filter: drop-shadow(2px 3px 3px rgba(0,0,0,0.5)); }
-        body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .zdz .karta::before, body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .zdz .karta::after { background: #2f2b28; box-shadow: inset 1px 1px 1px rgba(0,0,0,0.6); }
-        body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .zdz .s, body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .zdz.wolne .d { color: #e0837b; }
-        body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .zdz .i { color: #aaa196; }
-        body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .kal-marker { color: #c9c2b6; }
-        body.night-mode .paper-sheet #calendar-swipe-zone.kal-scienny .calendar-cell .user-event { color: #e5e7eb !important; }
     </style>
+    <link rel="stylesheet" href="wyglady.css">
 </head>
 <body>
 
@@ -847,8 +765,8 @@
 
             <header data-w="dzis" class="flex flex-col md:flex-row gap-8 mb-6 border-b-2 border-dashed border-[#57534e] pb-4 relative z-10">
                 <div class="relative shrink-0 mx-auto md:mx-0 mt-4">
-                    <div class="wire-clip-container"><div class="wire-clip-part clip-outer"></div><div class="wire-clip-part clip-inner"></div></div>
-                    <div class="w-32 h-40 bg-[#cfc6b8] border border-gray-600 shadow-md relative rotate-[-2deg] flex items-center justify-center overflow-hidden cursor-pointer group" onclick="document.getElementById('photo-upload').click()">
+                    <div class="foto-kartka w-32 h-40 relative rotate-[-2deg] flex items-center justify-center cursor-pointer group" onclick="document.getElementById('photo-upload').click()">
+                        <svg class="foto-spin" viewBox="0 0 128 160" fill="none" aria-hidden="true"><path d="M16.875 0V27.55A7.125 7.125 0 0 0 31.125 27.55V0" stroke="#2a1c0c" stroke-width="2.85" opacity=".2" transform="translate(1.2 1.6)"/><path d="M10.700 0V-4.750A13.300 13.300 0 0 1 37.300 -4.750V0M16.875 0V27.55A7.125 7.125 0 0 0 31.125 27.55V0" stroke="#59534b" stroke-width="2.85"/></svg>
                         <img id="user-photo" src="" class="w-full h-full object-cover hidden">
                         <div id="photo-placeholder" class="text-center p-2 opacity-60 group-hover:opacity-100 transition"><span class="text-xs font-bold block mb-1">FOTOGRAFIA</span><span class="text-[10px] uppercase">(kliknij)</span></div>
                         <input type="file" id="photo-upload" class="hidden" accept="image/*" onchange="loadPhoto(this)">
@@ -889,7 +807,7 @@
                     <div data-w="dyscyplina" class="m-sekcja"><h3>Dyscyplina</h3><div id="dysc-box"></div></div>
                     <div data-w="kuchnia" class="m-sekcja"><h3>Kuchnia</h3><div id="kuch-box"></div></div>
                     <div data-w="dzis" class="corkboard">
-                        <h3 class="text-sm font-bold uppercase mb-2 text-[#1c1917] text-center border-b-2 border-[#1c1917] pb-1 font-['Oswald'] drop-shadow-sm">Tablica Ogłoszeń (Przypięte Akta)</h3>
+                        <h3 class="tab-szarfa"><b>TABLICA OGŁOSZEŃ</b><small>przypięte akta</small></h3>
                         <div class="pinned-note-container p-4 text-center"></div>
                     </div>
 
@@ -952,7 +870,7 @@
 
                     <div data-w="dzis" id="akta-przycisk" class="mt-4 border-t-2 border-dashed border-[#57534e] pt-6 pb-2">
                         <h3 class="text-sm font-bold uppercase text-[#8c1c1c] mb-3 pl-2 border-l-4 border-[#8c1c1c]">Zarządzanie Aktami</h3>
-                        <button onclick="setTimeout(() => this.blur(), 100); openModalUI('archive-fullscreen')" class="w-full transition shadow-[6px_6px_0px_rgba(0,0,0,0.4)] active:translate-y-1 active:shadow-[3px_3px_0px_rgba(0,0,0,0.6)] md:hover:translate-y-1 md:hover:shadow-[3px_3px_0px_rgba(0,0,0,0.6)] overflow-hidden border-4 border-[#1a1a1a] bg-[#292524] p-0 cursor-pointer mb-4"><img src="tablicanotatek.png" alt="Notatnik Archiwalny" class="w-full h-auto block"></button>
+                        <button class="szuflada" onclick="setTimeout(() => this.blur(), 100); openModalUI('archive-fullscreen')" aria-label="Notatnik archiwalny"><img src="grafika/szuflada.webp" alt="" width="1110" height="552"></button>
                     </div>
 
                     <div data-w="cele" class="mt-6 border-t-4 double border-gray-500 pt-4 bg-[#fefce840] p-4 shadow-inner relative">
@@ -967,21 +885,17 @@
                 </div>
 
                 <div class="lg:col-span-5 space-y-6 relative z-10">
-                    <div data-w="kalendarz" id="calendar-swipe-zone" class="kal-scienny bg-white/30 p-2 border border-gray-500 shadow-sm relative touch-pan-y">
-                        <div class="absolute -top-2 left-1/2 transform -translate-x-1/2 w-3 h-3 rounded-full bg-[#444] border-2 border-[#222] shadow-[2px_3px_5px_rgba(0,0,0,0.5)] z-20"></div>
-                        <div class="kal-pasek flex justify-between items-center mb-2 border-b border-gray-500 pb-1 mt-2">
-                            <button onclick="changeMonth(-1)" class="font-bold hover:text-[#8c1c1c] active:text-[#8c1c1c] px-2 text-lg hover:bg-gray-300 active:bg-gray-300 transition">&lt;</button>
-                            <div class="kal-srodek">
-                            <h3 id="calendar-month-year" class="text-center font-bold uppercase text-xs cursor-pointer hover:bg-gray-400 active:bg-gray-400 px-2 py-1 rounded transition" onclick="openJumpDateModal()" title="Zmień miesiąc/rok"></h3></div>
-                            <button onclick="changeMonth(1)" class="font-bold hover:text-[#8c1c1c] active:text-[#8c1c1c] px-2 text-lg hover:bg-gray-300 active:bg-gray-300 transition">&gt;</button>
-                        </div>
-                        <div class="kal-gora">
-                            <div id="kal-bok-l" class="bok"></div>
-                            <div id="zdzierak" class="zdz" onclick="otworzDzisiaj()" role="button" aria-label="Dzisiejszy dzień – pokaż wezwania na dziś"></div>
-                            <div id="kal-bok-p" class="bok"></div>
+                    <div data-w="kalendarz" id="calendar-swipe-zone" class="relative touch-pan-y">
+                        <i class="kal-tas l"></i><i class="kal-tas p"></i>
+                        <div id="kal-obraz" onclick="otworzDzisiaj()" role="button" aria-label="Dzisiejszy dzień – pokaż wezwania na dziś"></div>
+                        <div id="kal-dzis"></div>
+                        <div class="kal-pasek">
+                            <button onclick="changeMonth(-1)" aria-label="Poprzedni miesiąc">‹</button>
+                            <h3 id="calendar-month-year" onclick="openJumpDateModal()" title="Zmień miesiąc/rok"></h3>
+                            <button onclick="changeMonth(1)" aria-label="Następny miesiąc">›</button>
                         </div>
                         <div id="calendar-grid" class="calendar-grid"></div>
-                        <p class="text-[8px] text-center mt-2 text-gray-600 uppercase leading-tight">Wskazówka: Możesz przewijać miesiące palcem ↔<br>lub kliknąć w miesiąc u góry.</p>
+                        <div id="kal-info"></div>
                     </div>
                     
                     <div data-w="samokrytyka" class="border-2 border-gray-500 p-3 bg-white/20 relative shadow-sm">
@@ -1331,13 +1245,13 @@
                         if (n) {
                             const cleanText = esc(plainText(n.content).replace(/\s+/g, ' ').trim());
                             const rot = (index % 2 === 0 ? -1 : 1) * ((index % 3) + 1);
-                            const oldPaperColors = ['#f5eedc', '#e4ded4', '#ecdac2', '#dce0d9', '#e8d3cc', '#e5e1b8'];
+                            const oldPaperColors = ['#f5eedc', '#e6dfcd', '#ebdcb8', '#dedcc6', '#e8d7b8', '#e5e1b8'];
                             const bgColor = oldPaperColors[index % 6];
                             
-                            html += `<div class="pinned-paper" style="transform: rotate(${rot}deg); background-color: ${bgColor};" onclick="viewNoteInternal(${Number(n.id)})"><div class="corkboard-pin"></div><strong class="text-[#8c1c1c] text-[10px] sm:text-xs uppercase block mb-1 tracking-wider border-b border-gray-400 pb-1 leading-tight line-clamp-2 break-words">${esc(n.title || 'DOKUMENT POUFNY')}</strong><div class="text-[9px] sm:text-[10px] line-clamp-4 overflow-hidden text-ellipsis flex-1 break-words whitespace-normal leading-tight leading-[16px]">${cleanText.substring(0, 100)}${cleanText.length > 100 ? '...' : ''}</div></div>`;
+                            html += `<div class="pinned-paper" style="transform: rotate(${rot}deg); background-color: ${bgColor};" onclick="viewNoteInternal(${Number(n.id)})"><div class="corkboard-pin"></div><strong class="text-[#8c1c1c] text-[10px] sm:text-xs uppercase block mb-1 tracking-wider border-b border-[#a39679] pb-1 leading-tight line-clamp-2 break-words">${esc(n.title || 'DOKUMENT POUFNY')}</strong><div class="text-[9px] sm:text-[10px] line-clamp-4 overflow-hidden text-ellipsis flex-1 break-words whitespace-normal leading-tight leading-[16px]">${cleanText.substring(0, 100)}${cleanText.length > 100 ? '...' : ''}</div></div>`;
                         }
                     }); el.innerHTML = html;
-                } else { el.className = "pinned-note-container p-4 text-center"; el.innerHTML = '<span class="text-[#1c1917] text-[10px] font-mono italic">Brak przypiętych ogłoszeń. Wejdź do Składnicy Akt i kliknij "PRZYPNIJ" przy wybranej notatce.</span>'; }
+                } else { el.className = "pinned-note-container p-4 text-center"; el.innerHTML = '<span class="tab-pusta">Brak przypiętych ogłoszeń. Wejdź do Składnicy Akt i kliknij "PRZYPNIJ" przy wybranej notatce.</span>'; }
             });
         }
 
@@ -1557,7 +1471,7 @@
                 if(evs.length > 0) { c.classList.add('active'); h += `<div class="event-marker"></div>`; }
                 
                 dayHolidays.forEach(hol => {
-                    h += `<div class="cal-event-text holiday-${hol.type} selectable-text" title="${hol.name}">${hol.name}</div>`;
+                    h += `<div class="cal-event-text holiday-${hol.type} selectable-text" title="${hol.name}">${SWIETA_KROTKO[hol.name] || hol.name}</div>`;
                 });
 
                 evs.slice(0, 2).forEach(ev => { h += `<div class="cal-event-text user-event selectable-text">${esc(ev.text)}</div>`; }); 

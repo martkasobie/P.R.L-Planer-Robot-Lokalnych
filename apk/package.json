@@ -17,7 +17,10 @@
     "@capawesome/capacitor-live-update": "^9.2.0"
   },
   "devDependencies": {
+    "@fontsource/abril-fatface": "^6.0.0",
+    "@fontsource/caveat": "^6.0.2",
     "@fontsource/courier-prime": "^6.0.0",
+    "@fontsource/old-standard-tt": "^6.0.2",
     "@fontsource/oswald": "^6.0.1",
     "@fontsource/rye": "^6.0.0",
     "@fontsource/special-elite": "^6.0.0",

@@ -77,6 +77,17 @@ window.requestFCMToken = async () => {
 
 // ---------- WIDŻETY ----------
 let widKlucz = null;
+// kalendarz na widżety: dwa miesiące wstecz (strzałki) i rok naprzód; święta jak na stronie, w krótkiej wersji
+function kalendarz() {
+    const wpisy = {}, swieta = {}, t = new Date(), od = new Date(t.getFullYear(), t.getMonth() - 2, 1), dod = new Date(t.getFullYear(), t.getMonth() + 13, 1);
+    if (state.events && Object.keys(state.events).length) for (const d = new Date(od); d < dod; d.setDate(d.getDate() + 1)) {
+        const e = getEventsForDate(d.getDate(), d.getMonth() + 1, d.getFullYear()); if (e.length) wpisy[ymd(d)] = e.slice(0, 6).map(x => String(x.text).slice(0, 40));
+    }
+    for (let r = od.getFullYear(); r <= dod.getFullYear(); r++) getHolidays(r).forEach(h => {
+        const d = new Date(r, h.m - 1, h.d); if (d >= od && d < dod) (swieta[ymd(d)] = swieta[ymd(d)] || []).push([(SWIETA_KROTKO[h.name] || h.name).replaceAll('\u00ad', ''), h.isFree ? 1 : 0, /^Niedz/.test(h.name) ? 1 : 0]);
+    });
+    return { wpisy, swieta };
+}
 async function widzety() {
     const obiady = {}, k = state.kuch;
     if (k && k.plan) Object.keys(k.plan).forEach(t => { if (t < ymd(mPoczatekTyg())) return; const p = parseYmd(t); Object.keys(k.plan[t]).forEach(i => { const d = new Date(p); d.setDate(d.getDate() + +i); obiady[ymd(d)] = k.plan[t][i]; }); });
@@ -86,7 +97,7 @@ async function widzety() {
     const dane = JSON.stringify({
         zadania: otwarte.slice(0, 8).map(t => String(t.text).slice(0, 80)), ile: otwarte.length, obiady, log,
         nawyki: s ? s.nawyki.map(n => ({ id: n.id, r: n.robie, g: n.godz || '', dni: n.dni, c: dNorma(n) })) : [],
-        style: ust().widzety
+        ...kalendarz(), style: ust().widzety
     });
     if (dane === widKlucz) return; widKlucz = dane;
     await cicho(Telefon.widzety({ dane }));
@@ -102,12 +113,15 @@ async function otworz(cel) {
     if (sp && sp.style.display !== 'none') { sp.style.display = 'none'; applyNightMode(); }
     while (modalStack.length) { const przed = modalStack.length; const id = modalStack[przed - 1]; if (id === 'archive-fullscreen') exitArchive(); else closeModalUI(id); if (modalStack.length >= przed) break; }
     if (cel === 'notatka') { openModalUI('archive-fullscreen'); createNewNoteMobile(); return; }
-    wbUstaw(['kuchnia', 'dyscyplina', 'gazeta', 'kalendarz'].includes(cel) ? cel : cel === 'stop' ? 'dyscyplina' : 'dzis');
+    wbUstaw(['kuchnia', 'dyscyplina', 'gazeta', 'kalendarz'].includes(cel) ? cel : cel === 'stop' || cel === 'start' ? 'dyscyplina' : /^dzien-/.test(cel) ? 'kalendarz' : 'dzis');
     if (cel === 'zadanie') { const t = document.getElementById('task-input'); let ile = 0;
         // cofanie historii po zmianie działu zdejmuje zaznaczenie z opóźnieniem, więc przez chwilę pilnujemy pola
         const pole = () => { if (wbWidok !== 'dzis' || modalStack.length) return; if (!ile || document.activeElement !== t) { t.scrollIntoView({ block: 'center' }); t.focus(); cicho(Telefon.klawiatura().then(() => { if (document.activeElement !== t) t.focus(); })); } if (++ile < 9) setTimeout(pole, 280); };
         t.addEventListener('pointerdown', () => { ile = 99; }, { once: true }); pole(); }
     if (cel === 'stop' && state.dysc && state.dysc.timer) dStop();
+    if (cel === 'start' && !(state.dysc && state.dysc.timer)) { const n = dWybrany(); if (n) dStart(n.id); else showToast('Nie ma już nawyku na dziś.'); }
+    const dz = /^dzien-(\d{4})-(\d\d)-(\d\d)$/.exec(cel || '');
+    if (dz) { const [r, m, d] = dz.slice(1).map(Number); state.viewDate = new Date(r, m - 1, d); renderCalendar(); openEventModal(`${d}-${m}-${r}`); }
 }
 async function odbierz() {
     const o = await Telefon.odbierz();
@@ -169,7 +183,13 @@ async function nowosci(recznie) {
 let zgody = {}, wlaczanie = null; // zgoda, po którą właśnie poszliśmy do ustawień
 const ZGODY_SKUPIENIA = [['skupienie', 'Nie przeszkadzać', 'żeby w czasie Skupienia nie przychodziły powiadomienia'], ['wglad', 'Dostęp do danych o użyciu', 'żeby Skupienie wiedziało, że otwierasz inną aplikację'], ['nakladka', 'Wyświetlanie nad innymi aplikacjami', 'żeby Skupienie mogło ją zasłonić i wrócić do planera']];
 const STYLE = [['maszynopis', 'Maszynopis z kalką'], ['kwity', 'Kwity i bilety'], ['szafa', 'Szafa kartotekowa'], ['szuflada', 'Drewniana szuflada']];
-const WIDZETY = [['meldunek', 'Meldunek dnia', 'zadania, obiad i nawyki na dziś'], ['dyscyplina', 'Dyscyplina', 'nawyki i minutnik']];
+const WIDZETY = [
+    ['meldunek', 'Meldunek dnia', 'zadania, obiad i nawyki na dziś', [...STYLE, ['d3', 'Tablica odjazdów'], ['d4b', 'Telewizor']]],
+    ['dyscyplina', 'Dyscyplina', 'nawyki i minutnik', [...STYLE, ['b2', 'Radiobudzik'], ['b5', 'Świecące cyfry'], ['k2', 'Minutnik jajko'], ['k4', 'Minutnik stołowy'], ['n2', 'Budzik podróżny']]]
+];
+// kalendarz ma jeden wygląd w trzech wielkościach, każda to osobny widżet
+const KALENDARZE = [['kal1', 'Dzisiaj', 'mały, 2 na 2 pola'], ['kal2', 'Najbliższe dni', 'średni, 4 na 2 pola'], ['kal3', 'Cały miesiąc', 'duży, 4 na 4 pola, strzałki zmieniają miesiąc']];
+const styleWid = w => (WIDZETY.find(x => x[0] === w) || [])[3] || [];
 const przel = (k, wl, opis) => `<div class="d-zly${wl ? ' on' : ''}"><button class="d-przel" onclick="prlTelefon('${k}')" role="switch" aria-checked="${wl}" aria-label="${opis}"><i></i></button>`;
 window.prlSkupienie = () => { const wl = !!ust().skupienie; return `<div class="t-skup">${przel('skupienie', wl, 'Skupienie')}<b>Skupienie</b><span>${!wl ? '– minutnik bez wyciszania' : ust().blokada ? '– cisza, tykanie i blokada innych aplikacji' : '– cisza i tykanie'}</span></div></div>`; };
 function telRender() {
@@ -191,7 +211,8 @@ function telRender() {
             ${przel('tykaj', u.tykaj, 'Tykanie')}<b>Tykanie</b><span>zegar tyka, także przy zgaszonym ekranie</span></div>
             <p class="m-op">Rozmowy telefoniczne i budzik działają zawsze. Skupienie kończy się samo z minutnikiem albo po naciśnięciu Stop.</p></div>
         <div class="d-druk t-kar"><div class="t">Widżety</div>
-            ${WIDZETY.map(([w, n, op]) => `<div class="t-wid2"><div class="t-pod">${n}<small>${op}</small></div><div class="t-gal" data-wid="${w}">${STYLE.map(([k, st]) => `<button class="${u.widzety[w] === k ? 'akt' : ''}" onclick="prlWidzet('${w}','${k}')" aria-label="${n}, ${st}: podgląd"><i><img data-pod="${w}|${k}" src="${podglady[w + '|' + k] || 'widzety/' + k + '.webp'}" alt=""></i><span>${st}</span></button>`).join('')}</div></div>`).join('')}
+            ${WIDZETY.map(([w, n, op, style]) => `<div class="t-wid2"><div class="t-pod">${n}<small>${op}</small></div><div class="t-gal" data-wid="${w}">${style.map(([k, st]) => `<button class="${u.widzety[w] === k ? 'akt' : ''}" onclick="prlWidzet('${w}','${k}')" aria-label="${n}, ${st}: podgląd"><i><img data-pod="${w}|${k}" src="${podglady[w + '|' + k] || 'widzety/' + k + '.webp'}" alt=""></i><span>${st}</span></button>`).join('')}</div></div>`).join('')}
+            <div class="t-wid2"><div class="t-pod">Kalendarz<small>obrazek zmienia się z porą roku</small></div><div class="t-gal">${KALENDARZE.map(([k, st]) => `<button onclick="prlWidzet('${k}','${k}')" aria-label="Kalendarz, ${st}: podgląd"><i><img data-pod="${k}|${k}" src="${podglady[k + '|' + k] || 'widzety/' + k + '.webp'}" alt=""></i><span>${st}</span></button>`).join('')}</div></div>
             <p class="m-op">Dotknij wyglądu, żeby zobaczyć go w dużym podglądzie i wybrać. Czerwona ramka to wygląd używany teraz.</p></div>
         <div class="d-druk t-kar"><div class="t">Wersja<small>wydanie ${TA.wydanie} • nr ${TA.numer} • aplikacja ${zgody.wersja || ''}</small></div><p class="m-op">${stanWersji || 'Nowe wersje pobierają się same, w tle.'}</p>
             <div class="t-wid">${nowa ? `<button class="d-btn r" onclick="prlTelefon('wlacz')">Włącz teraz</button>` : `<button class="d-btn j" onclick="prlTelefon('sprawdz')">Sprawdź aktualizacje</button>`}</div></div>`;
@@ -200,17 +221,18 @@ function telRender() {
 const podglady = {}; let podgladyKlucz = null;
 async function wczytajPodglady() {
     if (podgladyKlucz === widKlucz && Object.keys(podglady).length) return; podgladyKlucz = widKlucz;
-    for (const [w] of WIDZETY) for (const [k] of STYLE) {
+    for (const [w, k] of [...WIDZETY.flatMap(([w, , , st]) => st.map(([k]) => [w, k])), ...KALENDARZE.map(([k]) => [k, k])]) {
         try { podglady[w + '|' + k] = (await Telefon.podgladWidzetu({ ktory: w, styl: k })).obraz; } catch (e) { continue; }
         document.querySelectorAll(`img[data-pod="${w}|${k}"]`).forEach(i => { i.src = podglady[w + '|' + k]; });
     }
 }
 window.prlWidzet = (w, k) => {
-    const i = STYLE.findIndex(s => s[0] === k), n = STYLE.length, obok = d => STYLE[(i + d + n) % n][0], uz = ust().widzety[w] === k;
-    mOkno('t-podglad', `<h3 class="m-tyt">${WIDZETY.find(x => x[0] === w)[1]}</h3>
-        <div class="t-duzy"><button onclick="prlWidzet('${w}','${obok(-1)}')" aria-label="Poprzedni wygląd">‹</button><i><img data-pod="${w}|${k}" src="${podglady[w + '|' + k] || 'widzety/' + k + '.webp'}" alt="Podgląd widżetu"></i><button onclick="prlWidzet('${w}','${obok(1)}')" aria-label="Następny wygląd">›</button></div>
-        <p class="t-nazwa"><b>${STYLE[i][1]}</b><span>${i + 1} z ${n}${uz ? ' • używany teraz' : ''}</span></p>
-        <div class="m-pr"><button class="d-btn j" onclick="mZamknij('t-podglad')">Zamknij</button><span class="t-2">${uz ? '' : `<button class="d-btn" onclick="prlTelefon('styl-${w}','${k}'); prlWidzet('${w}','${k}')">Wybierz</button>`}<button class="d-btn r" onclick="prlTelefon('styl-${w}','${k}'); mZamknij('t-podglad'); prlTelefon('w-${w}')">Na ekran</button></span></div>`);
+    const kal = KALENDARZE.some(x => x[0] === w), lista = kal ? KALENDARZE : styleWid(w), i = lista.findIndex(s => s[0] === k), n = lista.length, uz = !kal && ust().widzety[w] === k;
+    const obok = d => { const s = lista[(i + d + n) % n][0]; return `prlWidzet('${kal ? s : w}','${s}')`; };
+    mOkno('t-podglad', `<h3 class="m-tyt">${kal ? 'Kalendarz' : WIDZETY.find(x => x[0] === w)[1]}</h3>
+        <div class="t-duzy"><button onclick="${obok(-1)}" aria-label="Poprzedni wygląd">‹</button><i><img data-pod="${w}|${k}" src="${podglady[w + '|' + k] || 'widzety/' + k + '.webp'}" alt="Podgląd widżetu"></i><button onclick="${obok(1)}" aria-label="Następny wygląd">›</button></div>
+        <p class="t-nazwa"><b>${lista[i][1]}</b><span>${kal ? lista[i][2] : `${i + 1} z ${n}`}${uz ? ' • używany teraz' : ''}</span></p>
+        <div class="m-pr"><button class="d-btn j" onclick="mZamknij('t-podglad')">Zamknij</button><span class="t-2">${uz || kal ? '' : `<button class="d-btn" onclick="prlTelefon('styl-${w}','${k}'); prlWidzet('${w}','${k}')">Wybierz</button>`}<button class="d-btn r" onclick="${kal ? '' : `prlTelefon('styl-${w}','${k}'); `}mZamknij('t-podglad'); prlTelefon('w-${w}')">Na ekran</button></span></div>`).firstElementChild.classList.add('t-okno');
 };
 async function odswiezZgody() {
     const bylo = zgody.budziki;
@@ -237,7 +259,7 @@ window.prlTelefon = async (co, w) => {
     if (co === 'z-powiadomienia') { await window.requestFCMToken(); return odswiezZgody(); }
     if (co.startsWith('z-')) return cicho(Telefon.ustawienia({ ktore: co.slice(2) }));
     if (co.startsWith('w-')) { const r = await Telefon.dodajWidzet({ ktory: co.slice(2) }).catch(() => ({})); if (!r.ok) showAlert('Przytrzymaj palec na pustym miejscu ekranu głównego, wybierz „Widżety”, a potem P.R.L.'); return; }
-    if (co.startsWith('styl-') && STYLE.some(s => s[0] === w)) { WIDZETY.forEach(([k]) => { if (co === 'styl-wszystkie' || co === 'styl-' + k) u.widzety[k] = w; }); return zapisz(); }
+    if (co.startsWith('styl-')) { WIDZETY.forEach(([k]) => { if ((co === 'styl-wszystkie' || co === 'styl-' + k) && styleWid(k).some(s => s[0] === w)) u.widzety[k] = w; }); return zapisz(); }
     if (co === 'sprawdz') return nowosci(true);
     if (co === 'wlacz') { await saveState(); return LiveUpdate.reload(); }
 };

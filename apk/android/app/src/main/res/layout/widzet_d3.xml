@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- jak widzet.xml: obraz ma dokładną wielkość w pikselach, a reszta trzyma się jego krawędzi -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/tlo" android:layout_width="match_parent" android:layout_height="match_parent">
+    <RelativeLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center">
+        <ImageView android:id="@+id/obraz" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="P.R.L." />
+        <FrameLayout android:id="@+id/ramka_tarcza" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignStart="@id/obraz" android:layout_alignTop="@id/obraz" android:layout_alignEnd="@id/obraz" android:layout_alignBottom="@id/obraz">
+            <AnalogClock android:layout_width="match_parent" android:layout_height="match_parent" android:dial="@drawable/w_pusta" android:hand_hour="@drawable/w_d3_godz" android:hand_minute="@drawable/w_d3_min" />
+        </FrameLayout>
+        <FrameLayout android:id="@+id/ramka_dodaj" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignStart="@id/obraz" android:layout_alignTop="@id/obraz" android:layout_alignEnd="@id/obraz" android:layout_alignBottom="@id/obraz">
+            <TextView android:id="@+id/dodaj" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="Nowe zadanie" />
+        </FrameLayout>
+    </RelativeLayout>
+</FrameLayout>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- jak widzet.xml: obraz ma dokładną wielkość w pikselach, a reszta trzyma się jego krawędzi -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/tlo" android:layout_width="match_parent" android:layout_height="match_parent">
+    <RelativeLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center">
+        <ImageView android:id="@+id/obraz" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="P.R.L." />
+        <FrameLayout android:id="@+id/ramka_pasek" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignStart="@id/obraz" android:layout_alignTop="@id/obraz" android:layout_alignEnd="@id/obraz" android:layout_alignBottom="@id/obraz">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal">
+                <TextView android:id="@+id/wstecz" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="Poprzedni miesiąc" />
+                <TextView android:id="@+id/miesiac" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="2" android:contentDescription="Bieżący miesiąc" />
+                <TextView android:id="@+id/naprzod" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="Następny miesiąc" />
+            </LinearLayout>
+        </FrameLayout>
+        <FrameLayout android:id="@+id/ramka_dni" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignStart="@id/obraz" android:layout_alignTop="@id/obraz" android:layout_alignEnd="@id/obraz" android:layout_alignBottom="@id/obraz">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+                <LinearLayout android:id="@+id/rzad1" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+                    <TextView android:id="@+id/d0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d4" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d5" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d6" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/rzad2" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+                    <TextView android:id="@+id/d7" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d8" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d9" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d10" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d11" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d12" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d13" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/rzad3" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+                    <TextView android:id="@+id/d14" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d15" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d16" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d17" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d18" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d19" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d20" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/rzad4" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+                    <TextView android:id="@+id/d21" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d22" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d23" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d24" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d25" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d26" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d27" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/rzad5" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+                    <TextView android:id="@+id/d28" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d29" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d30" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d31" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d32" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d33" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d34" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/rzad6" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+                    <TextView android:id="@+id/d35" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d36" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d37" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d38" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d39" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d40" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <TextView android:id="@+id/d41" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                </LinearLayout>
+            </LinearLayout>
+        </FrameLayout>
+    </RelativeLayout>
+</FrameLayout>

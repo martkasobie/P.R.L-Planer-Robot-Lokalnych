@@ -3,7 +3,7 @@
 Style ogólne (już w aplikacji próbnej, można mieszać między widżetami):
 3 Maszynopis z kalką, 6 Kwity i bilety, 10 Szafa kartotekowa, 10A Drewniana szuflada.
 
-Dodatkowe wyglądy TYLKO dla widżetu Dyscyplina (wybrane, jeszcze NIE wbudowane):
+Dodatkowe wyglądy TYLKO dla widżetu Dyscyplina (wybrane, wbudowane):
 
 | Nr | Nazwa | Kiedy minutnik stoi | Kiedy odlicza |
 |----|-------|---------------------|---------------|
@@ -15,7 +15,7 @@ Dodatkowe wyglądy TYLKO dla widżetu Dyscyplina (wybrane, jeszcze NIE wbudowane
 
 Odrzucone: B1, B3, B4, B6, B7, B8, N1, N3, K1, K3.
 
-## Dodatkowe wyglądy TYLKO dla widżetu Meldunek dnia (wybrane, jeszcze NIE wbudowane)
+## Dodatkowe wyglądy TYLKO dla widżetu Meldunek dnia (wybrane, wbudowane)
 
 | Nr | Nazwa | Szczegóły |
 |----|-------|-----------|
@@ -29,7 +29,7 @@ Nie wybrane: D1 kasownik, D2 gazetka ścienna, D4a telewizor szary. Podgląd: `m
 Podgląd: `wybrane.webp`. Rysunki: `bud.py` (B2, baza B5), `bud2.py` (B5), `mech.py` (K2, K4, N2), całość składa `wybrane.py`.
 Czcionki do podglądu: @fontsource/roboto, roboto-condensed, roboto-mono, oswald.
 
-## Strona Dziś: okienko „Fotografia” (wybrane, jeszcze NIE wbudowane)
+## Strona Dziś: okienko „Fotografia” (wybrane, wbudowane)
 
 Z1: zwykła kartka w jednym kolorze, trochę jaśniejsza od oryginału (#e3dbce), ciepły szary brzeg zamiast niebieskawego.
 Spinacz jak w oryginale (jeden ciemnoszary kolor #59534b), ale mniejszy, przy lewym brzegu; dolny łuk zaczyna się dwoma końcami
@@ -38,25 +38,25 @@ Zdjęcie wypełnia całą kartkę i zostaje w swoich kolorach. W nocy kartka w c
 Kod: `spin.py` (funkcja `spin`), style `CSSJ` w `agrafka3.py`.
 Odrzucone: legitymacja, album, klisza, przepustki, agrafki, spinacz z konturem (Z2).
 
-## Przegląd Poranny (wybrane, jeszcze NIE wbudowane)
+## Przegląd Poranny (wybrane, wbudowane)
 
 H1 (`gaz2.py`, funkcja `h1`): układ gazety zakładowej (G3), tytuł w jednej linii krojem Abril Fatface z G4, czerwony, prosto na papierze,
 pod nim podwójna kreska; tytuł artykułu gruby (Oswald), hasło dnia na czarnym polu, ramki „Plan dnia” i „W numerze”.
 Długie tytuły: zmniejszać litery. Ilustracje rastrowe z puli dobieranej do tematu (artykuły przychodzą bez zdjęć).
 Portfel, paragon z kiosku, pieczątka po prawej i ośle ucho zostają bez zmian.
 
-## Tablica ogłoszeń na stronie Dziś (wybrane, jeszcze NIE wbudowane)
+## Tablica ogłoszeń na stronie Dziś (wybrane, wbudowane)
 
 T5 z CZARNĄ szarfą (`tab2.py`): szarfa #1f1b18, duże „TABLICA OGŁOSZEŃ” i małe „przypięte akta” (bez nawiasu), kropki rosnące ku dołowi jak raster,
 podwójna czarna ramka jak z druku. Podpowiedź na pustej tablicy na karteczce. Kartki z pinezkami bez zmian, poza kolorami:
 kreska pod tytułem niebieskawa -> szarobrązowa, papier #dce0d9 -> jasny oliwkowy.
 
-## Kartka zaopatrzenia (wybrane, jeszcze NIE wbudowane)
+## Kartka zaopatrzenia (wybrane, wbudowane)
 
 C1 Miodowa (`kart.py`, zestaw 'C1'): papier #d3a85f, druk #5a1a12, środek #ecd6a4, zdobyte odcinki wypełnione #5a1a12 z napisem #f3e2ba,
 puste odcinki #8a5f2c. Rysunek, zagięcia, włókna i wycięcia bez zmian. Noc: te same kolory przyciemnione.
 
-## Dyscyplina: Plan nawyków (wybrane 29.12.2026, jeszcze NIE wbudowane)
+## Dyscyplina: Plan nawyków (wybrane 29.12.2026, wbudowane)
 
 V1 Miodowe (`nawyk4.py`, zestaw 'V1'): jeden wspólny minutnik w cienkim pasku (minuty #d9ad62 / #2a160c, sekundy #5a1a12 / #f3e2ba),
 jeden przycisk START -> STOP, pod nim zwykła lista BEZ kratek. Po pełnym czasie nawyk zalicza się sam (także przy zamkniętej aplikacji),
@@ -67,7 +67,7 @@ USTALONE 30.12.2026 (zaakceptowane przez właścicielkę):
 1. STOP przed czasem, ale po wpisanym minimum: nawyk się zalicza (z faktyczną liczbą minut).
 2. „Zaliczam bez minutnika” schowane po stuknięciu w nazwę, obok „Zmień” i „Usuń”.
 
-## Strona Dziś: przycisk „Notatnik archiwalny” (wybrane 30.12.2026, jeszcze NIE wbudowane)
+## Strona Dziś: przycisk „Notatnik archiwalny” (wybrane 30.12.2026, wbudowane)
 
 6G (`notat6.py`, funkcja `g`): wysunięta metalowa szuflada (stary cynk, długi uchwyt), na froncie dotychczasowa tabliczka wycięta
 z czarnego tła (`no_wyc.webp`). Pięć przybrudzonych beżowych teczek A–D, E–K, L–O (pusta), P–S, T–Ż, lekko przechylonych w lewo i w prawo,
@@ -75,7 +75,7 @@ kartki wystają tylko odrobinę. BEZ czerwieni, różu, zieleni i spinacza. W no
 Cały obrazek jest przyciskiem i otwiera notatnik jak dotąd.
 Bez odpowiedzi: ruch akt po naciśnięciu; zmiana różowawych czerwonych napisów w nocy (#e0837b) na ceglaste (#c9694f).
 
-## Kuchnia: zeszyt z przepisami (wybrane 30.12.2026, jeszcze NIE wbudowane)
+## Kuchnia: zeszyt z przepisami (wybrane 30.12.2026, wbudowane)
 
 P1 Zeszyt w kratkę (`przepisy.py`: b1 otwarty przepis, c1 zapisywanie): przepis otwiera się do CZYTANIA, kartki w bok, zakładki Zupy/Obiady/Ciasta/Inne,
 „Do zakupów”, „Na obiad”, „Zmień”. Zapisywanie wprost na stronie, aplikacja sama rozpoznaje składniki i sposób; „Wklej tekst”.
@@ -95,7 +95,7 @@ Zastępuje wyrywaną kartkę (zdzierak); wszystkie funkcje zostają: wezwania dz
 - CAŁOŚĆ w aplikacji (dzień i noc): `kalapp.py`, wstawia obrazek, dzień tygodnia z datą, pasek miesiąca, siatkę i pola z informacjami pod spodem do prawdziwego `#calendar-swipe-zone`; wpis jako etykieta #d1d5db (nie całe pole), w nocy szara, święta w dwóch linijkach, taśma w rogach.
 - JESIEŃ WYBRANA: J1, jeżyk z jabłkiem, muchomory i spadające liście (`kalend6.py`, funkcja `j1`); przyjęta razem z całością 30.12.
 
-## Widżety kalendarza (wybrane 30.12.2026, jeszcze NIE wbudowane)
+## Widżety kalendarza (wybrane 30.12.2026, wbudowane)
 
 Wszystkie TRZY, z wydzieranką zmieniającą się z porą roku. Obrazek zawsze CAŁY, bez ucinania (cały bałwanek z sankami, oba bociany).
 - KW1 Dzisiaj, 2x2 (`kalwid2.py`, `kw1b`): obrazek, pod nim liczba dnia, dzień tygodnia, liczba wezwań i pierwsze z nich.
@@ -110,7 +110,14 @@ Stuknięcie otwiera kalendarz, w KW3 stuknięcie w dzień otwiera ten dzień. Zm
 - Bez okien „zapisano notatkę” i „za mało czasu”. Gotowanie na tydzień usunięte. Jadłospis bez wymuszonych wielkich liter.
 - Ikona w całości z ramką, bez ikony przy otwieraniu, skróty po przytrzymaniu ikony, naprawiony pasek komunikatów na dole.
 
+## Wbudowanie (31.12.2026, po udanej próbie poprawek działania)
+
+- Strona: `wyglady.css`, `grafika/`; eksport grafiki: `eksp_kal.py`, `eksp_dzis.py`, `eksp_okl.py`.
+- Widżety: `eksport2.py` robi tła i opisy B2, B5, K2, K4, N2, D3, D4b i KW1-KW3 (w kodzie `kal1`-`kal3`). NIE uruchamiać całego `eksport.py`: odtwarza usunięty jadłospis.
+- `podglad-java/`: rysowanie widżetów prawdziwym kodem Javy bez telefonu (atrapy klas Androida). Ruchomych części ekranu głównego nie sprawdza, od tego jest emulator.
+- Czerwienie w trybie nocnym strony zmienione z różowawych na ceglaste (#cc6f54), z inicjatywy Claude; do potwierdzenia.
+
 ## Następne kroki
 
-Właścicielka wraca z dalszymi poprawkami wizualnymi. Potem wbudować wszystko z tego pliku naraz (strona + widżety), sprawdzić, nowa próbna aplikacja.
+Próba na emulatorze z nowymi wyglądami, potem próbna aplikacja dla właścicielki.
 Czeka też pytanie o przeniesienie danych ze starej aplikacji do nowej przy pierwszym uruchomieniu.

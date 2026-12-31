@@ -68,6 +68,19 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widzet_dyscyplina" />
         </receiver>
 
+        <receiver android:name=".WidzetDzis" android:exported="false" android:label="Kalendarz: dzisiaj">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widzet_dzis" />
+        </receiver>
+        <receiver android:name=".WidzetDni" android:exported="false" android:label="Kalendarz: najbliższe dni">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widzet_dni" />
+        </receiver>
+        <receiver android:name=".WidzetMiesiac" android:exported="false" android:label="Kalendarz: cały miesiąc">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widzet_miesiac" />
+        </receiver>
+
         <service android:name=".Skupienie" android:exported="false" android:foregroundServiceType="specialUse|mediaPlayback">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Focus timer started by the user: until the time is up it returns the user from other apps to the planner. Calls and alarms always work." />
         </service>
