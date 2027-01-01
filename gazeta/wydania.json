@@ -1,6 +1,30 @@
 {
   "wydania": [
     {
+      "data": "2027-01-02",
+      "wydrukowano": "2027-01-01T16:48:02.120Z",
+      "artykuly": [
+        {
+          "id": "946d62bd2572",
+          "tytul": "Rok 2027 - Rokiem Polskiej Nauki dla upamiętnienia 160. rocznicy urodzin Marii Skłodowskiej-Curie",
+          "wstep": "Jak zaznaczono w uchwale przyjętej przez Sejm we wrześniu 2026 r., Skłodowska-Curie to jedna „z najwybitniejszych postaci w historii nauki światowej, której dorobek na trwałe zmienił oblicze współczesnej fizyki i chemii”.",
+          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116643%2Crok-2027-rokiem-polskiej-nauki-dla-upamietnienia-160-rocznicy-urodzin-marii",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2027-01-01T08:08:00.000Z"
+        },
+        {
+          "id": "cff4d4e8d757",
+          "tytul": "Lekarka weterynarii: większość zwierząt boi się huków i wystrzałów",
+          "wstep": "Eksperci z Uniwersytetu Przyrodniczego we Wrocławiu (UPWr) radzą, jak zadbać o zwierzęta podczas nocy sylwestrowej. Świętowanie, któremu towarzyszą nagła i ciągła ekspozycja na hałas oraz błyski, jest przyczyną ogromnego stresu u większości zwierząt domowych i dziko żyjących.",
+          "link": "https://naukawpolsce.pl/aktualnosci/news%2C116640%2Clekarka-weterynarii-wiekszosc-zwierzat-boi-sie-hukow-i-wystrzalow.html",
+          "zrodlo": "Nauka w Polsce",
+          "jezyk": "pl",
+          "opublikowano": "2026-12-31T11:59:00.000Z"
+        }
+      ]
+    },
+    {
       "data": "2027-01-01",
       "wydrukowano": "2026-12-31T17:57:27.652Z",
       "artykuly": [
