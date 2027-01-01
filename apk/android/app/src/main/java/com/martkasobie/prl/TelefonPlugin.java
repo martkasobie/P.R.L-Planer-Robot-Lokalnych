@@ -217,6 +217,7 @@ public class TelefonPlugin extends Plugin {
     public void widzety(PluginCall call) {
         getContext().getSharedPreferences("widzety", Context.MODE_PRIVATE).edit().putString("dane", call.getString("dane", "{}")).apply();
         Widzet.odswiezWszystkie(getContext());
+        Skupienie.nowyWyglad();
         call.resolve();
     }
 

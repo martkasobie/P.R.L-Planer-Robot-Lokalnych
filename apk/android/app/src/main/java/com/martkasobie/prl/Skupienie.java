@@ -44,7 +44,7 @@ import java.util.Set;
 /**
  * Pełne skupienie na czas minutnika: tyka zegar (także przy zgaszonym ekranie), a otwarcie innej aplikacji zawraca do planera.
  * Zawsze wolno zadzwonić, odebrać rozmowę i wyłączyć budzik. Kończy się samo razem z minutnikiem albo po naciśnięciu Stop.
- * Ta sama usługa pilnuje zwykłego minutnika: wtedy nie tyka i niczego nie blokuje, tylko dzwoni na koniec.
+ * Ta sama usługa pilnuje zwykłego minutnika: wtedy niczego nie blokuje, a tyka tylko, gdy ktoś tego chce. Dzwoni zawsze.
  */
 public class Skupienie extends Service {
 
@@ -58,6 +58,8 @@ public class Skupienie extends Service {
     private final Runnable powrot = () -> otworz(new Intent(this, MainActivity.class).setAction(Intent.ACTION_MAIN).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
     private final Set<String> wolno = new HashSet<>();
     private AudioTrack zegar;
+    /** Czyim głosem teraz tyka. */
+    private String tykaJak = "";
     private MediaPlayer alarm;
     /** Głośność budzika sprzed alarmu, -1 gdy jej nie ruszaliśmy. */
     private int glosnosc = -1;
@@ -93,7 +95,9 @@ public class Skupienie extends Service {
         s.ucisz();
         if (s.alarm != null) return true;
         try {
-            s.alarm = MediaPlayer.create(s, R.raw.dzwonek, Minutnik.ALARM, s.getSystemService(AudioManager.class).generateAudioSessionId());
+            String jak = Dzwieki.styl(s);
+            Log.i(ZNAK, "alarm jak " + jak);
+            s.alarm = MediaPlayer.create(s, Dzwieki.alarm(jak), Minutnik.ALARM, s.getSystemService(AudioManager.class).generateAudioSessionId());
             s.alarm.setWakeMode(s, PowerManager.PARTIAL_WAKE_LOCK);
             s.alarm.setLooping(true);
             s.podglosnij();
@@ -105,6 +109,17 @@ public class Skupienie extends Service {
         }
         s.petla.postDelayed(s::stopSelf, Minutnik.ALARM_MS);
         return true;
+    }
+
+    /** Zmiana widżetu w trakcie odliczania zmienia też tykanie. */
+    static void nowyWyglad() {
+        Skupienie s = dziala;
+        if (s == null) return;
+        s.petla.post(() -> {
+            if (s.zegar == null || s.tykaJak.equals(Dzwieki.styl(s))) return;
+            s.ucisz();
+            s.tykaj();
+        });
     }
 
     static boolean dziala() {
@@ -168,7 +183,7 @@ public class Skupienie extends Service {
     @Override
     public int onStartCommand(Intent i, int flagi, int id) {
         SharedPreferences s = Minutnik.stan(this);
-        boolean rozruch = i != null && i.getBooleanExtra(ROZRUCH, false), pelne = s.getBoolean("chceSkupienie", false), tyka = pelne && s.getBoolean("tykanie", true) && !rozruch;
+        boolean rozruch = i != null && i.getBooleanExtra(ROZRUCH, false), pelne = s.getBoolean("chceSkupienie", false), tyka = s.getBoolean("tykanie", true) && !rozruch;
         int rodzaj = 0;
         if (Build.VERSION.SDK_INT >= 34) rodzaj = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE;
         if (Build.VERSION.SDK_INT >= 29 && tyka) rodzaj |= ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK;
@@ -222,10 +237,13 @@ public class Skupienie extends Service {
         czuwanie.acquire(ile + Minutnik.ALARM_MS + 5000);
     }
 
-    // ---- tykanie: dwie sekundy w pętli odtwarza sam układ dźwięku, więc aplikacja nie musi się budzić
+    // ---- tykanie: kilka sekund w pętli odtwarza sam układ dźwięku, więc aplikacja nie musi się budzić
     private void tykaj() {
-        if (zegar != null) return;
-        try (InputStream w = getResources().openRawResource(R.raw.tykanie)) {
+        String jak = Dzwieki.styl(this);
+        if (zegar != null && jak.equals(tykaJak)) return;
+        ucisz();
+        tykaJak = jak;
+        try (InputStream w = getResources().openRawResource(Dzwieki.tykanie(jak))) {
             byte[] b = new byte[w.available()];
             int n = 0;
             for (int r; n < b.length && (r = w.read(b, n, b.length - n)) > 0; ) n += r;
@@ -239,6 +257,7 @@ public class Skupienie extends Service {
             zegar.write(b, 44, ile);
             zegar.setLoopPoints(0, ile / 2, -1);
             zegar.play();
+            Log.i(ZNAK, "tyka jak " + jak);
         } catch (Exception e) {
             Log.w(ZNAK, "Bez tykania: " + e);
             ucisz();

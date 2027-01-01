@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
     <title>P.R.L - Planer Robót Lokalnych</title>
     
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -695,9 +695,9 @@
             </div>
             <div id="pane-editor" class="archive-pane">
                 <div class="nt-nagl">
-                    <div class="nt-rzad"><button class="nt-wstecz" onclick="goBackFromEditor()">◀ WSTECZ</button><button id="note-waz" class="nt-waz" onclick="toggleWazna()" aria-pressed="false">WAŻNE <i class="nt-zak"></i></button></div>
+                    <div class="nt-rzad"><button class="nt-wstecz" onclick="goBackFromEditor()">◀ WSTECZ</button><select id="note-folder-select" aria-label="Teczka"></select><button id="note-waz" class="nt-waz" onclick="toggleWazna()" aria-pressed="false">WAŻNE <i class="nt-zak"></i></button></div>
                     <input type="text" id="note-title-input" placeholder="TYTUŁ DOKUMENTU..." aria-label="Tytuł">
-                    <div class="nt-rzad"><textarea id="note-tags-input" rows="1" placeholder="#tagi (np. #ważne)..." aria-label="Tagi"></textarea><select id="note-folder-select" aria-label="Teczka"></select></div>
+                    <textarea id="note-tags-input" rows="1" oninput="dopasujTagi()" placeholder="#tagi (np. #ważne)..." aria-label="Tagi"></textarea>
                 </div>
                 <div class="nt-arkusz"><div id="note-editor" contenteditable="true" oninput="scheduleSave();" onkeyup="sanitizeEditor(this);" class="custom-scrollbar prl-editor" placeholder="Tutaj wprowadź treść notatki służbowej..."></div></div>
                 <div class="nt-narz"><div class="nt-para"><button onclick="applyZakreslacz()">Zaznacz</button><button onclick="forceCleanEditor()">Odznacz</button></div><button onclick="document.getElementById('note-photo-upload').click()">Foto</button><input type="file" id="note-photo-upload" class="hidden" accept="image/*" onchange="insertPhotoToNote(this)"><button id="btn-cancel-edit" onclick="clearEditor()">Anuluj</button><button class="nt-zapisz" onclick="saveCurrentNote()">Zapisz</button></div>
@@ -1487,7 +1487,9 @@
         }
         function removeEventSeries(sourceKey, eventId) { if(state.events[sourceKey]) { state.events[sourceKey] = state.events[sourceKey].filter(e => e.id !== eventId); if(state.events[sourceKey].length === 0) delete state.events[sourceKey]; saveState(); renderCalendar(); openEventModal(currentEditingDateKey); } }
 
-        function switchArchivePane(paneId, pushToHistory = false) { document.querySelectorAll('.archive-pane').forEach(p => p.classList.remove('active-pane')); document.getElementById('pane-' + paneId).classList.add('active-pane'); if (paneId !== 'editor' && modalStack.includes('archive-pane-editor')) { modalStack = modalStack.filter(m => m !== 'archive-pane-editor'); navUstal(); } if (window.innerWidth < 768 && pushToHistory && paneId === 'editor') { if (!modalStack.includes('archive-pane-editor')) modalStack.push('archive-pane-editor'); navUstal(); } }
+        // pole tagów rośnie razem z nimi, żeby żaden się nie schował
+        function dopasujTagi() { const t = document.getElementById('note-tags-input'); if (!t || !t.offsetParent) return; t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
+        function switchArchivePane(paneId, pushToHistory = false) { document.querySelectorAll('.archive-pane').forEach(p => p.classList.remove('active-pane')); document.getElementById('pane-' + paneId).classList.add('active-pane'); if (paneId !== 'editor' && modalStack.includes('archive-pane-editor')) { modalStack = modalStack.filter(m => m !== 'archive-pane-editor'); navUstal(); } if (window.innerWidth < 768 && pushToHistory && paneId === 'editor') { if (!modalStack.includes('archive-pane-editor')) modalStack.push('archive-pane-editor'); navUstal(); } if (paneId === 'editor') dopasujTagi(); }
         function goBackFromEditor() { if (modalStack[modalStack.length - 1] === 'archive-pane-editor') { zamknijWarstwe('archive-pane-editor'); navUstal(); } else { switchArchivePane('list', false); } }
         function toggleFolderDrawer() { if(document.activeElement) document.activeElement.blur(); const drawer = document.getElementById('pane-folders'); const overlay = document.getElementById('folder-drawer-overlay'); const isOpen = drawer.classList.contains('open'); if (!isOpen) { drawer.classList.add('open'); overlay.classList.add('active'); modalStack.push('folder-drawer'); navUstal(); } else { if (modalStack.includes('folder-drawer')) { zamknijWarstwe('folder-drawer'); navUstal(); } else { drawer.classList.remove('open'); overlay.classList.remove('active'); } } }
         function createNewFolder() { if(document.activeElement) document.activeElement.blur(); const name = prompt("Podaj nazwę dla nowej teczki akt:"); if(name && name.trim()) { const newId = 'folder_' + Date.now(); state.folders.push({ id: newId, name: name.trim().toUpperCase() }); saveState(); renderArchiveFolders(); } }
