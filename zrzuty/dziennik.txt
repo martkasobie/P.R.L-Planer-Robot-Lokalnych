@@ -1,0 +1,20 @@
+warning telefon: aktualizacja HTTP 404
+warning telefon: aktualizacja HTTP 404
+warning telefon: aktualizacja HTTP 404
+warning telefon: aktualizacja HTTP 404
+warning telefon: aktualizacja HTTP 404
+warning telefon: aktualizacja HTTP 404
+warning telefon: aktualizacja HTTP 404
+warning telefon: aktualizacja HTTP 404
+warning telefon: aktualizacja HTTP 404
+warning telefon: aktualizacja HTTP 404
+warning telefon: aktualizacja HTTP 404
+error [{"name":"message","type":"string","value":"Share canceled"}]
+error [{"name":"message","type":"string","value":"Share canceled"}]
+warning telefon: aktualizacja HTTP 404
+warning telefon: aktualizacja HTTP 404
+error [{"name":"message","type":"string","value":"Unable to resolve host \"github.com\": No address associated with hostname"},{"name":"code","type":"string","value":"UnknownHostException"}]
+error [{"name":"message","type":"string","value":"Unable to resolve host \"github.com\": No address associated with hostname"},{"name":"code","type":"string","value":"UnknownHostException"}]
+warning telefon: aktualizacja Unable to resolve host "github.com": No address associated with hostname
+warning telefon: aktualizacja Unable to resolve host "github.com": No address associated with hostname
+

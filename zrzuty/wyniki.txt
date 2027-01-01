@@ -1,0 +1,71 @@
+OK  obrazki 
+OK  zgody {"interfejs":5,"wersja":"2.0 próba","powiadomienia":true,"skupienie":true,"budziki":true,"wglad":true,"nakladka":true,"bateria":false}
+OK  zaplanowane 31 [[1000,"DYSCYPLINA • Nauka","Fri Jan 01 07:30:00 UTC 2027"],[1022,"DYSCYPLINA • Nauka","Mon Jan 11 07:30:00 UTC 2027"],[1021,"DYSCYPLINA • Czytam książkę","Sun Jan 10 21:00:00 UTC 2027"],[1020,"DYSCYPLINA • Nauka","Sun Jan 10 07:30:00 UTC 2027"]]
+OK  obrazki nowych wyglądów 
+OK  przed skupieniem 0
+OK  skupienie bez pytań, gdy są zgody 
+OK  cisza włączona 1
+OK  usługa skupienia działa 
+OK  tykanie gra 
+OK  inna aplikacja zawraca do planera topResumedActivity=ActivityRecord{82146795 u0 com.martkasobie.prl.proba/com.martkasobie.prl.MainActivity t8}
+OK  drugi raz też zawraca topResumedActivity=ActivityRecord{82146795 u0 com.martkasobie.prl.proba/com.martkasobie.prl.MainActivity t8}
+OK  telefon wolno otworzyć topResumedActivity=ActivityRecord{30749373 u0 com.google.android.dialer/com.android.dialer.main.impl.MainActivity t10}
+OK  ekran główny wolno topResumedActivity=ActivityRecord{34844662 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t6}
+OK  tyka przy zgaszonym ekranie mWakefulness=Asleep
+OK  alarm po czasie 87 s od startu (miało być ok. 87)
+OK  alarm dzwoni w kółko 
+OK  po czasie koniec ciszy, tykania i blokady 0,false
+OK  po czasie inne aplikacje działają topResumedActivity=ActivityRecord{32728156 u0 com.android.settings/.homepage.SettingsHomepageActivity t9}
+OK  przycisk wyłącza alarm true
+OK  nawyk zaliczony, czas już nie leci [null,{"min":2,"godz":"00:56","zly":false}]
+OK  zasłona pokazana 1 na zdjęciu
+OK  planer widoczny po powrocie 1 140,28,28 | 59,54,50
+OK  planer widoczny po otwarciu 1 140,28,28
+OK  zasłona pokazana 2 w dzienniku
+OK  planer widoczny po powrocie 2 140,28,28 | 59,54,50
+OK  planer widoczny po otwarciu 2 140,28,28
+OK  bez skupienia: bez ciszy i blokady, ale tyka 0,true,[false,{"id":"c","start":1798765065482,"cel":1}]
+OK  zmiana widżetu zmienia tykanie n2 → k2
+OK  tykanie można wyłączyć 
+ZLE telefon wyciszony, budzik ściszony 6
+OK  alarm przy zamkniętej aplikacji 
+OK  alarm gra przy wyciszonym telefonie 
+OK  alarm brzmi jak wybrany widżet 
+ZLE na czas alarmu jest głośniej głośność budzika 6 → 6, dzwonek 0
+OK  zaliczone po otwarciu [null,{"min":1,"godz":"00:58","zly":false}]
+OK  dotknięcie aplikacji ucisza alarm 
+OK  po alarmie głośność jak przedtem 6
+OK  stop: bez okna i bez alarmu 
+OK  nie ma żadnej zgody {"interfejs":5,"wersja":"2.0 próba","powiadomienia":false,"skupienie":false,"budziki":false,"wglad":false,"nakladka":false,"bateria":false}
+ZLE Skupienie pyta i pozwala zostać przy minutniku 
+ZLE okno zamknięte 
+OK  bez zgód: tyka, nie wycisza 
+OK  bez zgód: inne aplikacje działają topResumedActivity=ActivityRecord{32728156 u0 com.android.settings/.homepage.SettingsHomepageActivity t9}
+OK  bez zgód: alarm na czas przy uśpionym telefonie 60 s (miało być 60)
+OK  bez zgód: alarm dzwoni w kółko 
+OK  bez zgód: nawyk zaliczony [null,{"min":1,"godz":"01:00","zly":false}]
+OK  bez zgód: dotknięcie ucisza 
+OK  skrót Nowe zadanie ["dzis","task-input"]
+OK  klawiatura czeka na zadanie 
+OK  skrót Nowa notatka przy zamkniętej aplikacji 
+OK  skrót Kuchnia kuchnia
+OK  syrena przy zamkniętej aplikacji na 01:04, przyszła 01:04:01
+OK  wejście z widżetu 1622 ms po wczytaniu
+OK  cofnij do Dziś 
+OK  cofnij z Dziś wychodzi topResumedActivity=ActivityRecord{34844662 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t6}
+OK  udostępniony link confirm-modal
+OK  kopia w Dokumentach -rw-rw---- 1 u0_a209 media_rw 16838 2027-01-01 01:04 PRL_Akta_20270101.json
+OK  rezygnacja z wysyłania nic nie zapisuje 
+OK  podgląd wszystkich widżetów 11 
+OK  jajko kręci się z czasem 475 zmienionych punktów w 40 s
+OK  przycisk Stop z widżetu 
+OK  przycisk Start z widżetu 
+OK  dzień z kalendarza 
+OK  widżety na ekranie 5
+OK  strzałka zmienia miesiąc 
+OK  ekran główny rysuje widżety bez błędów 
+OK  stop wyłącza skupienie 0
+OK  nowa wersja po ponownym otwarciu, akta na miejscu ["NOWA","v999",5]
+OK  nowa wersja zostaje 
+OK  działa bez internetu [true,true,14,5]
+OK  wyjątki strony ["warning telefon: aktualizacja HTTP 404","warning telefon: aktualizacja HTTP 404","warning telefon: aktualizacja HTTP 404","warning telefon: aktualizacja HTTP 404","warning telefon: aktualizacja HTTP 404"]
