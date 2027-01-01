@@ -150,3 +150,4 @@ Czeka też pytanie o przeniesienie danych ze starej aplikacji do nowej przy pier
   - Samokrytyka: wersja 1, bez ramek. Okno „Ważne odcinki”: gładkie, ciemniejsze (#d9caa8), z bordowym paskiem.
   - Dziś: bez przycisku „Noc” (zostaje ikona księżyca), „Dokument ścisłego zarachowania” i „Radiowęzeł” jednej szerokości, zdjęcie do 1100 px.
 - Pisanie w notatniku: nr 2, ta sama kartka co przy czytaniu, w linie. Dokument ścisłego zarachowania: przekrzywiona, lekko starta pieczątka.
+- Papier w notatniku archiwalnym (pisanie i czytanie): nr 1, gładki maszynowy. Gazeta: najjaśniejszy szary (1), lekko zmięty, wariant do wyboru.
