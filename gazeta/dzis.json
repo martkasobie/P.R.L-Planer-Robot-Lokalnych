@@ -1,61 +1,24 @@
 {
-  "data": "2027-01-01",
-  "wydrukowano": "2026-12-31T17:57:27.652Z",
+  "data": "2027-01-02",
+  "wydrukowano": "2027-01-01T16:48:02.120Z",
   "artykuly": [
     {
-      "id": "7ce7cbbd1e69",
-      "tytul": "Setki znalezisk w średniowiecznym grodzisku w Górach Słonnych",
-      "wstep": "Niewielkie grodzisko położone w Górach Słonnych od wieków wzbudzało zainteresowanie okolicznych mieszkańców. Jak opisuje w przekazanej PAP informacji dr Piotr Kotowicz, archeolog z Muzeum Historycznego w Sanoku, relikty ziemnych wałów i fosy pobudzały ich wyobraźnię, która wiązała obiekt z nieudanymi inwestycjami…",
-      "link": "https://naukawpolsce.pl/aktualnosci/news%2C116652%2Csetki-znalezisk-w-sredniowiecznym-grodzisku-w-gorach-slonnych.html",
+      "id": "946d62bd2572",
+      "tytul": "Rok 2027 - Rokiem Polskiej Nauki dla upamiętnienia 160. rocznicy urodzin Marii Skłodowskiej-Curie",
+      "wstep": "Jak zaznaczono w uchwale przyjętej przez Sejm we wrześniu 2026 r., Skłodowska-Curie to jedna „z najwybitniejszych postaci w historii nauki światowej, której dorobek na trwałe zmienił oblicze współczesnej fizyki i chemii”.",
+      "link": "https://naukawpolsce.pl/aktualnosci/news%2C116643%2Crok-2027-rokiem-polskiej-nauki-dla-upamietnienia-160-rocznicy-urodzin-marii",
       "zrodlo": "Nauka w Polsce",
       "jezyk": "pl",
-      "opublikowano": "2026-12-31T07:10:00.000Z"
+      "opublikowano": "2027-01-01T08:08:00.000Z"
     },
     {
-      "id": "3ae35b0345a3",
-      "tytul": "Medioznawczyni dla PAP: romans z nieprawdą groźniejszy niż fake newsy",
-      "wstep": "Autorka książki „Fake news w mediach. Skąd się biorą nieprawdziwe informacje w prasie, radiu i telewizji? Uwarunkowania, przyczyny, przykłady” zwróciła uwagę, że „świadomie spreparowany fake news to w tradycyjnych mediach rzadkość – mało kto decyduje się na publikację kłamstwa z pełną premedytacją”.",
-      "link": "https://naukawpolsce.pl/aktualnosci/news%2C116616%2Cmedioznawczyni-dla-pap-romans-z-nieprawda-grozniejszy-niz-fake-newsy.html",
-      "zrodlo": "Nauka w Polsce",
-      "jezyk": "pl",
-      "opublikowano": "2026-12-31T06:01:00.000Z"
-    },
-    {
-      "id": "6b07e9b93a09",
+      "id": "cff4d4e8d757",
       "tytul": "Lekarka weterynarii: większość zwierząt boi się huków i wystrzałów",
       "wstep": "Eksperci z Uniwersytetu Przyrodniczego we Wrocławiu (UPWr) radzą, jak zadbać o zwierzęta podczas nocy sylwestrowej. Świętowanie, któremu towarzyszą nagła i ciągła ekspozycja na hałas oraz błyski, jest przyczyną ogromnego stresu u większości zwierząt domowych i dziko żyjących.",
-      "link": "https://scienceinpoland.pap.pl/aktualnosci/news%2C116640%2Clekarka-weterynarii-wiekszosc-zwierzat-boi-sie-hukow-i-wystrzalow.html",
+      "link": "https://naukawpolsce.pl/aktualnosci/news%2C116640%2Clekarka-weterynarii-wiekszosc-zwierzat-boi-sie-hukow-i-wystrzalow.html",
       "zrodlo": "Nauka w Polsce",
       "jezyk": "pl",
       "opublikowano": "2026-12-31T11:59:00.000Z"
-    },
-    {
-      "id": "75b02fa7ec20",
-      "tytul": "Domniemany „Matematyczny kamień z Rosetty” udostępniony w kodzie Lean. Trwa weryfikacja",
-      "wstep": "W repozytorium na GitHubie nowy anonimowy użytkownik o nicku constantterm opublikował w języku Lean repozytorium, które ma - zgodnie z opisem - dowodzić bardzo ważnego zagadnienia matematycznego. Chodzi o fragment programu Langlandsa (tzw.",
-      "link": "https://scienceinpoland.pap.pl/aktualnosci/news%2C116649%2Cdomniemany-matematyczny-kamien-z-rosetty-udostepniony-w-kodzie-lean-trwa",
-      "zrodlo": "Nauka w Polsce",
-      "jezyk": "pl",
-      "opublikowano": "2026-12-31T11:20:00.000Z"
-    },
-    {
-      "id": "23d79b58db53",
-      "tytul": "Eksperci: na początku roku jest więcej zachowań samobójczych; zwracajmy uwagę na sygnały ostrzegawcze",
-      "wstep": "Z danych Komendy Głównej Policji (KGP) wynika, że w ostatnich trzech latach 1 stycznia odnotowywano średnio o 66 proc. więcej zachowań samobójczych niż w dniach poza okresem świąteczno-noworocznym. Podobnie niepokojące jest metaanaliza 28 badań, opublikowana w 2025 r.",
-      "link": "https://scienceinpoland.pap.pl/aktualnosci/news%2C116637%2Ceksperci-na-poczatku-roku-jest-wiecej-zachowan-samobojczych-zwracajmy-uwage",
-      "zrodlo": "Nauka w Polsce",
-      "jezyk": "pl",
-      "opublikowano": "2026-12-31T10:50:00.000Z"
-    },
-    {
-      "id": "3ea1439448b1",
-      "tytul": "Neurolog: przewlekłe niedosypianie osłabia pracę mózgu i może sygnalizować choroby",
-      "wstep": "Sen nie jest okresem bezczynności mózgu. W jego trakcie dochodzi m.in. do utrwalania wspomnień i porządkowania informacji zdobytych w ciągu dnia. Zmienia się również aktywność poszczególnych obszarów mózgu, a część zachodzących procesów ma znaczenie dla jego prawidłowego funkcjonowania.",
-      "link": "https://scienceinpoland.pap.pl/aktualnosci/news%2C116638%2Cneurolog-przewlekle-niedosypianie-oslabia-prace-mozgu-i-moze-sygnalizowac",
-      "zrodlo": "Nauka w Polsce",
-      "jezyk": "pl",
-      "opublikowano": "2026-12-31T08:50:00.000Z"
     }
-  ],
-  "dodrukowano": "2026-12-31T23:42:49.137Z"
+  ]
 }
